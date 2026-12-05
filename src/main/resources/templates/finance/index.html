@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('Keuangan')}"></th:block>
+</head>
+<body class="app-body" th:attr="data-onboarding-completed=${onboardingCompleted}">
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Manajemen Keuangan')}"></header>
+        <main class="page-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="page-header">
+                <div>
+                    <h1>Keuangan &amp; Arus Kas</h1>
+                    <p>Penjualan POS tercatat otomatis. Gunakan tombol di bawah untuk pemasukan non-penjualan &amp; pengeluaran.</p>
+                </div>
+                <div class="page-actions">
+                    <button type="button" class="btn btn-success btn-sm" data-modal-open="incomeModal"><i data-lucide="plus"></i> Pemasukan</button>
+                    <button type="button" class="btn btn-danger btn-sm" data-modal-open="expenseModal"><i data-lucide="minus"></i> Pengeluaran</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-modal-open="accountModal"><i data-lucide="landmark"></i> Akun Kas</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-modal-open="expCatModal"><i data-lucide="tags"></i> Kategori Biaya</button>
+                </div>
+            </div>
+
+            <!-- Saldo Akun Kas & Rekening -->
+            <div class="stats-grid cols-3">
+                <div class="stat-card" th:each="item : ${accountsWithBalance}">
+                    <div>
+                        <div class="stat-label" th:text="${item.account.name} + ' (' + ${item.account.accountType} + ')'">Kas Utama</div>
+                        <div class="stat-value" th:text="'Rp ' + ${#numbers.formatDecimal(item.balance, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
+                        <div class="stat-sub" th:text="'Saldo awal: Rp ' + ${#numbers.formatDecimal(item.account.openingBalance, 1, 'POINT', 0, 'COMMA')}"></div>
+                    </div>
+                    <span class="stat-icon blue"><i data-lucide="wallet"></i></span>
+                </div>
+            </div>
+
+            <!-- Riwayat Pergerakan Uang -->
+            <div class="panel" style="margin-bottom:1.25rem;">
+                <div class="panel-head">
+                    <h2>Riwayat Pergerakan Uang</h2>
+                </div>
+                <div class="table-wrap" th:if="${!#lists.isEmpty(movements)}">
+                    <table class="table">
+                        <thead>
+                        <tr><th>Waktu</th><th>Akun</th><th>Arah</th><th>Keterangan</th><th class="text-right">Nominal</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="m : ${movements}">
+                            <td th:text="${#temporals.format(m.createdAt, 'dd MMM yyyy HH:mm')}">-</td>
+                            <td class="fw-600" th:text="${m.cashAccount.name}">Kas</td>
+                            <td>
+                                <span class="badge" th:classappend="${m.direction == 'IN' ? 'badge-green' : 'badge-red'}"
+                                      th:text="${m.direction == 'IN' ? 'MASUK' : 'KELUAR'}">IN</span>
+                            </td>
+                            <td th:text="${m.description}">-</td>
+                            <td class="text-right fw-600" th:classappend="${m.direction == 'IN' ? ' text-green' : ' text-red'}"
+                                th:text="(${m.direction == 'IN' ? '+ ' : '- '}) + 'Rp ' + ${#numbers.formatDecimal(m.amount, 1, 'POINT', 0, 'COMMA')}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(movements)}">
+                    <i data-lucide="wallet"></i>
+                    <h3>Belum ada pergerakan uang</h3>
+                    <p>Transaksi kasir, pemasukan manual, dan pengeluaran akan tampil di sini.</p>
+                </div>
+            </div>
+
+            <!-- Pengeluaran & Pemasukan Manual -->
+            <div class="grid-2 grid-2-equal">
+                <div class="panel">
+                    <div class="panel-head"><h2>Pengeluaran Terbaru</h2></div>
+                    <div class="table-wrap" th:if="${!#lists.isEmpty(expenses)}">
+                        <table class="table">
+                            <thead><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th class="text-right">Nominal</th></tr></thead>
+                            <tbody>
+                            <tr th:each="e : ${expenses}">
+                                <td th:text="${e.expenseDate}">-</td>
+                                <td><span class="badge badge-gray" th:text="${e.category != null ? e.category.name : 'Umum'}"></span></td>
+                                <td th:text="${e.description}">-</td>
+                                <td class="text-right text-red" th:text="'Rp ' + ${#numbers.formatDecimal(e.amount, 1, 'POINT', 0, 'COMMA')}"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="empty-state" th:if="${#lists.isEmpty(expenses)}"><p>Belum ada pengeluaran tercatat.</p></div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head"><h2>Pemasukan Manual Terbaru</h2></div>
+                    <div class="table-wrap" th:if="${!#lists.isEmpty(incomes)}">
+                        <table class="table">
+                            <thead><tr><th>Tanggal</th><th>Akun</th><th>Keterangan</th><th class="text-right">Nominal</th></tr></thead>
+                            <tbody>
+                            <tr th:each="i : ${incomes}">
+                                <td th:text="${i.incomeDate}">-</td>
+                                <td th:text="${i.cashAccount.name}">-</td>
+                                <td th:text="${i.description}">-</td>
+                                <td class="text-right text-green" th:text="'Rp ' + ${#numbers.formatDecimal(i.amount, 1, 'POINT', 0, 'COMMA')}"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="empty-state" th:if="${#lists.isEmpty(incomes)}"><p>Belum ada pemasukan manual tercatat.</p></div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Modal Pemasukan Manual -->
+<div class="modal-backdrop" id="incomeModal">
+    <div class="modal">
+        <div class="modal-head"><h3>Catat Pemasukan Manual</h3><button type="button" class="btn btn-ghost btn-sm" data-modal-close="incomeModal"><i data-lucide="x"></i></button></div>
+        <form th:action="@{/finance/income}" method="post">
+            <div class="modal-body">
+                <div class="alert alert-info" style="margin-bottom:1rem;"><i data-lucide="info"></i><span>Jangan mencatat ulang penjualan kasir di sini karena penjualan POS sudah otomatis masuk kas.</span></div>
+                <div class="form-group">
+                    <label class="form-label">Akun Penerima *</label>
+                    <select class="form-control" name="cashAccountId" required>
+                        <option th:each="a : ${activeAccounts}" th:value="${a.id}" th:text="${a.name}"></option>
+                    </select>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label">Nominal (Rp) *</label>
+                        <input type="number" step="0.01" min="1" class="form-control" name="amount" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Tanggal *</label>
+                        <input type="date" class="form-control" name="incomeDate" th:value="${today}" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Keterangan *</label>
+                    <input type="text" class="form-control" name="description" required placeholder="Contoh: Tambahan modal usaha">
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-secondary btn-sm" data-modal-close="incomeModal">Batal</button>
+                <button type="submit" class="btn btn-success btn-sm">Simpan Pemasukan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Pengeluaran -->
+<div class="modal-backdrop" id="expenseModal">
+    <div class="modal">
+        <div class="modal-head"><h3>Catat Pengeluaran</h3><button type="button" class="btn btn-ghost btn-sm" data-modal-close="expenseModal"><i data-lucide="x"></i></button></div>
+        <form th:action="@{/finance/expenses}" method="post">
+            <div class="modal-body">
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label">Kategori</label>
+                        <select class="form-control" name="categoryId">
+                            <option value="">-- Pilih Kategori --</option>
+                            <option th:each="c : ${expenseCategories}" th:value="${c.id}" th:text="${c.name}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Sumber Akun *</label>
+                        <select class="form-control" name="cashAccountId" required>
+                            <option th:each="a : ${activeAccounts}" th:value="${a.id}" th:text="${a.name}"></option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label">Nominal (Rp) *</label>
+                        <input type="number" step="0.01" min="1" class="form-control" name="amount" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Tanggal *</label>
+                        <input type="date" class="form-control" name="expenseDate" th:value="${today}" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Keterangan *</label>
+                    <input type="text" class="form-control" name="description" required placeholder="Contoh: Bayar listrik bulan ini">
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-secondary btn-sm" data-modal-close="expenseModal">Batal</button>
+                <button type="submit" class="btn btn-danger btn-sm">Simpan Pengeluaran</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Akun Kas -->
+<div class="modal-backdrop" id="accountModal">
+    <div class="modal">
+        <div class="modal-head"><h3>Tambah Akun Kas / Rekening</h3><button type="button" class="btn btn-ghost btn-sm" data-modal-close="accountModal"><i data-lucide="x"></i></button></div>
+        <form th:action="@{/finance/accounts}" method="post">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Nama Akun *</label>
+                    <input type="text" class="form-control" name="name" required placeholder="Contoh: BCA Operasional / GoPay">
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label">Jenis *</label>
+                        <select class="form-control" name="accountType" required>
+                            <option value="CASH">Tunai (CASH)</option>
+                            <option value="BANK">Rekening Bank (BANK)</option>
+                            <option value="EWALLET">E-Wallet / QRIS (EWALLET)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Saldo Awal (Rp)</label>
+                        <input type="number" step="0.01" min="0" class="form-control" name="openingBalance" value="0">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-secondary btn-sm" data-modal-close="accountModal">Batal</button>
+                <button type="submit" class="btn btn-primary btn-sm">Simpan Akun</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Kategori Biaya -->
+<div class="modal-backdrop" id="expCatModal">
+    <div class="modal">
+        <div class="modal-head"><h3>Tambah Kategori Pengeluaran</h3><button type="button" class="btn btn-ghost btn-sm" data-modal-close="expCatModal"><i data-lucide="x"></i></button></div>
+        <form th:action="@{/finance/expense-categories}" method="post">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Nama Kategori *</label>
+                    <input type="text" class="form-control" name="name" required placeholder="Contoh: Transportasi / Kemasan">
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-secondary btn-sm" data-modal-close="expCatModal">Batal</button>
+                <button type="submit" class="btn btn-primary btn-sm">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: onboarding}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('Pengguna & Activity Log')}"></th:block>
+</head>
+<body class="app-body" th:attr="data-onboarding-completed=${onboardingCompleted}">
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Manajemen Pengguna')}"></header>
+        <main class="page-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="page-header">
+                <div>
+                    <h1>Pengguna &amp; Hak Akses</h1>
+                    <p>Kelola akun Owner, Admin, dan Kasir untuk usaha Anda serta pantau catatan aktivitas.</p>
+                </div>
+                <button type="button" class="btn btn-primary" onclick="openUserModal()"><i data-lucide="user-plus"></i> Tambah Pengguna</button>
+            </div>
+
+            <div class="panel" style="margin-bottom:1.25rem;">
+                <div class="panel-head"><h2>Daftar Akun</h2></div>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th>Nama</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th class="text-right">Aksi</th></tr></thead>
+                        <tbody>
+                        <tr th:each="u : ${users}">
+                            <td class="fw-600" th:text="${u.name}">Nama</td>
+                            <td th:text="${u.username}">user</td>
+                            <td class="text-muted" th:text="${u.email != null ? u.email : '-'}">-</td>
+                            <td><span class="badge badge-blue" th:text="${u.role.name}">ROLE</span></td>
+                            <td>
+                                <span class="badge" th:classappend="${u.isActive ? 'badge-green' : 'badge-red'}"
+                                      th:text="${u.isActive ? 'Aktif' : 'Nonaktif'}">Aktif</span>
+                            </td>
+                            <td class="text-right" style="white-space:nowrap;">
+                                <button type="button" class="btn btn-secondary btn-sm"
+                                        th:data-id="${u.id}" th:data-name="${u.name}" th:data-username="${u.username}"
+                                        th:data-email="${u.email}" th:data-role="${u.role.id}"
+                                        onclick="editUser(this)">Edit</button>
+                                <form th:if="${u.id != currentUser.userId}" th:action="@{/users/{id}/toggle(id=${u.id})}" method="post" style="display:inline;">
+                                    <button type="submit" class="btn btn-ghost btn-sm"
+                                            th:text="${u.isActive ? 'Nonaktifkan' : 'Aktifkan'}"></button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Activity Logs -->
+            <div class="panel">
+                <div class="panel-head"><h2>Riwayat Aktivitas (Activity Log)</h2></div>
+                <div class="table-wrap" th:if="${!#lists.isEmpty(logs)}">
+                    <table class="table">
+                        <thead><tr><th>Waktu</th><th>Pengguna</th><th>Aksi</th><th>Keterangan</th></tr></thead>
+                        <tbody>
+                        <tr th:each="l : ${logs}">
+                            <td th:text="${#temporals.format(l.createdAt, 'dd MMM yyyy HH:mm')}">-</td>
+                            <td class="fw-600" th:text="${l.user != null ? l.user.name : 'Sistem'}">-</td>
+                            <td><span class="badge badge-gray" th:text="${l.action}">ACTION</span></td>
+                            <td class="text-muted" th:text="${l.description}">-</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(logs)}"><p>Belum ada catatan aktivitas.</p></div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Modal Tambah/Edit User -->
+<div class="modal-backdrop" id="userModal">
+    <div class="modal">
+        <div class="modal-head"><h3 id="uModalTitle">Tambah Pengguna</h3><button type="button" class="btn btn-ghost btn-sm" data-modal-close="userModal"><i data-lucide="x"></i></button></div>
+        <form th:action="@{/users/save}" method="post">
+            <div class="modal-body">
+                <input type="hidden" name="id" id="uId">
+                <div class="form-group"><label class="form-label">Nama Lengkap *</label><input class="form-control" name="name" id="uName" required></div>
+                <div class="form-grid-2">
+                    <div class="form-group"><label class="form-label">Username *</label><input class="form-control" name="username" id="uUsername" required></div>
+                    <div class="form-group"><label class="form-label">Email (opsional)</label><input type="email" class="form-control" name="email" id="uEmail"></div>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label">Role *</label>
+                        <select class="form-control" name="roleId" id="uRole" required>
+                            <option th:each="r : ${roles}" th:value="${r.id}" th:text="${r.name} + ' - ' + ${r.description}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" id="uPassLabel">Password *</label>
+                        <input type="password" class="form-control" name="password" id="uPassword" placeholder="Min. 6 karakter">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-secondary btn-sm" data-modal-close="userModal">Batal</button>
+                <button type="submit" class="btn btn-primary btn-sm">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: onboarding}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    function openUserModal() {
+        document.getElementById('uModalTitle').textContent = 'Tambah Pengguna';
+        document.getElementById('uId').value = '';
+        document.getElementById('uName').value = '';
+        document.getElementById('uUsername').value = '';
+        document.getElementById('uEmail').value = '';
+        document.getElementById('uPassword').value = '';
+        document.getElementById('uPassword').required = true;
+        document.getElementById('uPassLabel').textContent = 'Password *';
+        CF.openModal('userModal');
+    }
+    function editUser(btn) {
+        document.getElementById('uModalTitle').textContent = 'Edit Pengguna';
+        document.getElementById('uId').value = btn.dataset.id || '';
+        document.getElementById('uName').value = btn.dataset.name || '';
+        document.getElementById('uUsername').value = btn.dataset.username || '';
+        document.getElementById('uEmail').value = btn.dataset.email || '';
+        document.getElementById('uRole').value = btn.dataset.role || '';
+        document.getElementById('uPassword').value = '';
+        document.getElementById('uPassword').required = false;
+        document.getElementById('uPassLabel').textContent = 'Password Baru (kosongkan jika tetap)';
+        CF.openModal('userModal');
+    }
+</script>
+</body>
+</html>

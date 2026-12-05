@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('Inventaris & Stok')}"></th:block>
+</head>
+<body class="app-body" th:attr="data-onboarding-completed=${onboardingCompleted}">
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Inventaris & Stok')}"></header>
+        <main class="page-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="page-header">
+                <div>
+                    <h1>Inventaris &amp; Pergerakan Stok</h1>
+                    <p>Catat stok masuk, stok keluar, dan pantau produk yang hampir habis.</p>
+                </div>
+                <div class="page-actions">
+                    <button type="button" class="btn btn-primary" data-modal-open="stockModal">
+                        <i data-lucide="arrow-up-down"></i> Sesuaikan Stok
+                    </button>
+                </div>
+            </div>
+
+            <!-- Peringatan stok menipis -->
+            <div class="panel" style="margin-bottom:1.25rem;" th:if="${!#lists.isEmpty(lowStockProducts)}">
+                <div class="panel-head">
+                    <h2 style="color:var(--red-600);">Peringatan Stok Menipis (<span th:text="${#lists.size(lowStockProducts)}">0</span>)</h2>
+                </div>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                        <tr><th>SKU</th><th>Produk</th><th class="text-right">Stok Saat Ini</th><th class="text-right">Minimum</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="p : ${lowStockProducts}">
+                            <td class="text-muted" th:text="${p.sku}">SKU</td>
+                            <td class="fw-600" th:text="${p.name}">Nama</td>
+                            <td class="text-right"><span class="badge badge-red" th:text="${#numbers.formatDecimal(p.stock, 1, 0)} + ' ' + ${p.unit}">0</span></td>
+                            <td class="text-right" th:text="${#numbers.formatDecimal(p.minimumStock, 1, 0)}">0</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Riwayat pergerakan stok -->
+            <div class="panel">
+                <div class="panel-head">
+                    <h2>Riwayat Pergerakan Stok Terbaru</h2>
+                </div>
+                <div class="table-wrap" th:if="${!#lists.isEmpty(movements)}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Waktu</th>
+                            <th>Produk</th>
+                            <th>Jenis</th>
+                            <th>Arah</th>
+                            <th class="text-right">Jumlah</th>
+                            <th>Catatan</th>
+                            <th>Petugas</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="m : ${movements}">
+                            <td th:text="${#temporals.format(m.createdAt, 'dd MMM yyyy HH:mm')}">-</td>
+                            <td class="fw-600" th:text="${m.product.name}">Produk</td>
+                            <td><span class="badge badge-gray" th:text="${m.movementType}">SALE</span></td>
+                            <td>
+                                <span class="badge" th:classappend="${m.direction == 'IN' ? 'badge-green' : 'badge-red'}"
+                                      th:text="${m.direction == 'IN' ? 'MASUK' : 'KELUAR'}">IN</span>
+                            </td>
+                            <td class="text-right fw-600" th:text="${#numbers.formatDecimal(m.quantity, 1, 0)} + ' ' + ${m.product.unit}">0</td>
+                            <td class="text-muted" th:text="${m.notes != null ? m.notes : '-'}">-</td>
+                            <td th:text="${m.user != null ? m.user.name : '-'}">-</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(movements)}">
+                    <i data-lucide="boxes"></i>
+                    <h3>Belum ada pergerakan stok</h3>
+                    <p>Riwayat otomatis tercatat saat ada penjualan, pembelian, atau penyesuaian stok.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Modal Penyesuaian Stok -->
+<div class="modal-backdrop" id="stockModal">
+    <div class="modal">
+        <div class="modal-head">
+            <h3>Stok Masuk / Keluar Manual</h3>
+            <button type="button" class="btn btn-ghost btn-sm" data-modal-close="stockModal"><i data-lucide="x"></i></button>
+        </div>
+        <form th:action="@{/inventory/adjust}" method="post">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label" for="smProduct">Produk *</label>
+                    <select class="form-control" id="smProduct" name="productId" required>
+                        <option value="">-- Pilih Produk --</option>
+                        <option th:each="p : ${products}" th:value="${p.id}"
+                                th:text="${p.name} + ' (Stok: ' + ${#numbers.formatDecimal(p.stock, 1, 0)} + ' ' + ${p.unit} + ')'"></option>
+                    </select>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="smDir">Jenis Pergerakan *</label>
+                        <select class="form-control" id="smDir" name="direction" required>
+                            <option value="IN">Stok Masuk (+)</option>
+                            <option value="OUT">Stok Keluar (-)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="smQty">Jumlah *</label>
+                        <input class="form-control" type="number" step="0.001" min="0.001" id="smQty" name="quantity" required placeholder="Contoh: 10">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="smNotes">Catatan</label>
+                    <input class="form-control" type="text" id="smNotes" name="notes" placeholder="Contoh: Stok opname / barang rusak">
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-secondary btn-sm" data-modal-close="stockModal">Batal</button>
+                <button type="submit" class="btn btn-primary btn-sm">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: onboarding}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

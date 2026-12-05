@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('Kategori Produk')}"></th:block>
+</head>
+<body class="app-body" th:attr="data-onboarding-completed=${onboardingCompleted}">
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Kategori Produk')}"></header>
+        <main class="page-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="page-header">
+                <div>
+                    <h1>Kategori Produk</h1>
+                    <p>Kelompokkan produk agar lebih mudah dicari di halaman kasir dan laporan.</p>
+                </div>
+                <div class="page-actions">
+                    <button type="button" class="btn btn-primary" onclick="openCategoryModal()">
+                        <i data-lucide="plus"></i> Tambah Kategori
+                    </button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="table-wrap" th:if="${!#lists.isEmpty(categories)}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Nama Kategori</th>
+                            <th>Deskripsi</th>
+                            <th class="text-right">Aksi</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="c : ${categories}">
+                            <td class="fw-600" th:text="${c.name}">Makanan</td>
+                            <td class="text-muted" th:text="${c.description != null && !c.description.isEmpty() ? c.description : '-'}">-</td>
+                            <td class="text-right" style="white-space:nowrap;">
+                                <button type="button" class="btn btn-secondary btn-sm"
+                                        th:data-id="${c.id}" th:data-name="${c.name}" th:data-desc="${c.description}"
+                                        onclick="editCategory(this)">Edit</button>
+                                <form th:action="@{/categories/{id}/delete(id=${c.id})}" method="post" style="display:inline;"
+                                      onsubmit="return confirm('Hapus kategori ini?');">
+                                    <button type="submit" class="btn btn-ghost btn-sm text-red">Hapus</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(categories)}">
+                    <i data-lucide="tags"></i>
+                    <h3>Belum ada kategori</h3>
+                    <p>Buat kategori pertama Anda, misalnya Makanan, Minuman, atau Kebutuhan Pokok.</p>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openCategoryModal()">Tambah Kategori</button>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Modal Tambah/Edit Kategori -->
+<div class="modal-backdrop" id="categoryModal">
+    <div class="modal">
+        <div class="modal-head">
+            <h3 id="catModalTitle">Tambah Kategori</h3>
+            <button type="button" class="btn btn-ghost btn-sm" data-modal-close="categoryModal"><i data-lucide="x"></i></button>
+        </div>
+        <form th:action="@{/categories/save}" method="post">
+            <div class="modal-body">
+                <input type="hidden" name="id" id="catId">
+                <div class="form-group">
+                    <label class="form-label" for="catName">Nama Kategori *</label>
+                    <input class="form-control" type="text" id="catName" name="name" required placeholder="Contoh: Minuman">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="catDesc">Deskripsi (opsional)</label>
+                    <textarea class="form-control" id="catDesc" name="description" rows="3" placeholder="Keterangan singkat kategori"></textarea>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-secondary btn-sm" data-modal-close="categoryModal">Batal</button>
+                <button type="submit" class="btn btn-primary btn-sm">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: onboarding}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    function openCategoryModal() {
+        document.getElementById('catModalTitle').textContent = 'Tambah Kategori';
+        document.getElementById('catId').value = '';
+        document.getElementById('catName').value = '';
+        document.getElementById('catDesc').value = '';
+        CF.openModal('categoryModal');
+    }
+    function editCategory(btn) {
+        document.getElementById('catModalTitle').textContent = 'Edit Kategori';
+        document.getElementById('catId').value = btn.dataset.id || '';
+        document.getElementById('catName').value = btn.dataset.name || '';
+        document.getElementById('catDesc').value = btn.dataset.desc || '';
+        CF.openModal('categoryModal');
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('Produk')}"></th:block>
+</head>
+<body class="app-body" th:attr="data-onboarding-completed=${onboardingCompleted}">
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Manajemen Produk')}"></header>
+        <main class="page-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="page-header">
+                <div>
+                    <h1>Daftar Produk</h1>
+                    <p>Kelola katalog barang, harga modal, harga jual, dan batas minimum stok.</p>
+                </div>
+                <div class="page-actions">
+                    <a th:href="@{/categories}" class="btn btn-secondary"><i data-lucide="tags"></i> Kategori</a>
+                    <button type="button" class="btn btn-primary" onclick="openProductModal()"><i data-lucide="plus"></i> Tambah Produk</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <div class="input-icon" style="flex:1;max-width:340px;">
+                        <i data-lucide="search"></i>
+                        <input type="text" class="form-control" id="productSearch" placeholder="Cari nama atau SKU produk...">
+                    </div>
+                    <span class="badge badge-blue" th:text="${#lists.size(products)} + ' produk'">0 produk</span>
+                </div>
+
+                <div class="table-wrap" th:if="${!#lists.isEmpty(products)}">
+                    <table class="table" id="productTable">
+                        <thead>
+                        <tr>
+                            <th>SKU</th>
+                            <th>Nama Produk</th>
+                            <th>Kategori</th>
+                            <th class="text-right">Harga Modal</th>
+                            <th class="text-right">Harga Jual</th>
+                            <th class="text-right">Stok</th>
+                            <th>Status</th>
+                            <th class="text-right">Aksi</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="p : ${products}">
+                            <td class="text-muted" th:text="${p.sku}">SKU-01</td>
+                            <td class="fw-600" th:text="${p.name}">Produk</td>
+                            <td th:text="${p.category != null ? p.category.name : '-'}">-</td>
+                            <td class="text-right" th:text="'Rp ' + ${#numbers.formatDecimal(p.purchasePrice, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                            <td class="text-right fw-600" th:text="'Rp ' + ${#numbers.formatDecimal(p.sellingPrice, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                            <td class="text-right">
+                                <span class="badge"
+                                      th:classappend="${p.stock.compareTo(p.minimumStock) <= 0 ? 'badge-red' : 'badge-green'}"
+                                      th:text="${#numbers.formatDecimal(p.stock, 1, 0)} + ' ' + ${p.unit}">0 pcs</span>
+                            </td>
+                            <td>
+                                <span class="badge" th:classappend="${p.isActive ? 'badge-blue' : 'badge-gray'}"
+                                      th:text="${p.isActive ? 'Aktif' : 'Nonaktif'}">Aktif</span>
+                            </td>
+                            <td class="text-right" style="white-space:nowrap;">
+                                <button type="button" class="btn btn-secondary btn-sm"
+                                        th:data-id="${p.id}"
+                                        th:data-category="${p.category != null ? p.category.id : ''}"
+                                        th:data-sku="${p.sku}"
+                                        th:data-name="${p.name}"
+                                        th:data-purchase="${p.purchasePrice}"
+                                        th:data-selling="${p.sellingPrice}"
+                                        th:data-stock="${p.stock}"
+                                        th:data-min="${p.minimumStock}"
+                                        th:data-unit="${p.unit}"
+                                        onclick="editProduct(this)">Edit</button>
+                                <form th:action="@{/products/{id}/toggle(id=${p.id})}" method="post" style="display:inline;">
+                                    <button type="submit" class="btn btn-ghost btn-sm"
+                                            th:text="${p.isActive ? 'Nonaktifkan' : 'Aktifkan'}">Nonaktifkan</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(products)}">
+                    <i data-lucide="package"></i>
+                    <h3>Belum ada produk</h3>
+                    <p>Tambahkan produk pertama Anda agar dapat langsung dijual di halaman Kasir.</p>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openProductModal()">Tambah Produk</button>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Modal Tambah/Edit Produk -->
+<div class="modal-backdrop" id="productModal">
+    <div class="modal modal-lg">
+        <div class="modal-head">
+            <h3 id="prodModalTitle">Tambah Produk</h3>
+            <button type="button" class="btn btn-ghost btn-sm" data-modal-close="productModal"><i data-lucide="x"></i></button>
+        </div>
+        <form th:action="@{/products/save}" method="post">
+            <div class="modal-body">
+                <input type="hidden" name="id" id="prodId">
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="prodSku">SKU / Kode Produk *</label>
+                        <input class="form-control" type="text" id="prodSku" name="sku" required placeholder="Contoh: KOPI-001">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="prodCategory">Kategori</label>
+                        <select class="form-control" id="prodCategory" name="categoryId">
+                            <option value="">-- Tanpa Kategori --</option>
+                            <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="prodName">Nama Produk *</label>
+                    <input class="form-control" type="text" id="prodName" name="name" required placeholder="Contoh: Es Kopi Susu Gula Aren">
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="prodPurchase">Harga Modal (Rp) *</label>
+                        <input class="form-control" type="number" step="0.01" min="0" id="prodPurchase" name="purchasePrice" value="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="prodSelling">Harga Jual (Rp) *</label>
+                        <input class="form-control" type="number" step="0.01" min="0" id="prodSelling" name="sellingPrice" required>
+                    </div>
+                </div>
+                <div class="form-grid-3">
+                    <div class="form-group" id="stockFieldWrap">
+                        <label class="form-label" for="prodStock">Stok Awal</label>
+                        <input class="form-control" type="number" step="0.001" min="0" id="prodStock" name="stock" value="0">
+                        <span class="form-hint">Perubahan stok selanjutnya dilakukan di menu Inventaris.</span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="prodMin">Minimum Stok</label>
+                        <input class="form-control" type="number" step="0.001" min="0" id="prodMin" name="minimumStock" value="5">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="prodUnit">Satuan</label>
+                        <input class="form-control" type="text" id="prodUnit" name="unit" value="pcs" placeholder="pcs, kg, cup">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-secondary btn-sm" data-modal-close="productModal">Batal</button>
+                <button type="submit" class="btn btn-primary btn-sm">Simpan Produk</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: onboarding}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    function openProductModal() {
+        document.getElementById('prodModalTitle').textContent = 'Tambah Produk';
+        document.getElementById('prodId').value = '';
+        document.getElementById('prodSku').value = '';
+        document.getElementById('prodCategory').value = '';
+        document.getElementById('prodName').value = '';
+        document.getElementById('prodPurchase').value = '0';
+        document.getElementById('prodSelling').value = '';
+        document.getElementById('prodStock').value = '0';
+        document.getElementById('prodMin').value = '5';
+        document.getElementById('prodUnit').value = 'pcs';
+        document.getElementById('stockFieldWrap').style.display = 'flex';
+        CF.openModal('productModal');
+    }
+    function editProduct(btn) {
+        document.getElementById('prodModalTitle').textContent = 'Edit Produk';
+        document.getElementById('prodId').value = btn.dataset.id || '';
+        document.getElementById('prodSku').value = btn.dataset.sku || '';
+        document.getElementById('prodCategory').value = btn.dataset.category || '';
+        document.getElementById('prodName').value = btn.dataset.name || '';
+        document.getElementById('prodPurchase').value = btn.dataset.purchase || '0';
+        document.getElementById('prodSelling').value = btn.dataset.selling || '0';
+        document.getElementById('prodStock').value = btn.dataset.stock || '0';
+        document.getElementById('prodMin').value = btn.dataset.min || '0';
+        document.getElementById('prodUnit').value = btn.dataset.unit || 'pcs';
+        document.getElementById('stockFieldWrap').style.display = 'none';
+        CF.openModal('productModal');
+    }
+    const searchInput = document.getElementById('productSearch');
+    if (searchInput) {
+        searchInput.addEventListener('input', () => {
+            const q = searchInput.value.toLowerCase();
+            document.querySelectorAll('#productTable tbody tr').forEach(tr => {
+                tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+            });
+        });
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('Pengaturan Usaha')}"></th:block>
+</head>
+<body class="app-body" th:attr="data-onboarding-completed=${onboardingCompleted}">
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Pengaturan Usaha')}"></header>
+        <main class="page-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="page-header">
+                <div>
+                    <h1>Pengaturan Usaha</h1>
+                    <p>Atur identitas bisnis, pajak transaksi, dan tampilan struk belanja.</p>
+                </div>
+            </div>
+
+            <div class="panel" style="max-width:780px;">
+                <form th:action="@{/settings/save}" method="post" enctype="multipart/form-data">
+                    <div class="panel-body">
+                        <h3 style="margin-bottom:1rem;">Informasi Bisnis</h3>
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label class="form-label" for="bizName">Nama Usaha *</label>
+                                <input class="form-control" id="bizName" name="name" th:value="${business.name}" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="bizPhone">Nomor Telepon</label>
+                                <input class="form-control" id="bizPhone" name="phone" th:value="${business.phone}">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="bizAddress">Alamat Usaha</label>
+                            <textarea class="form-control" id="bizAddress" name="address" rows="2" th:text="${business.address}"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="logoFile">Logo Usaha (PNG/JPG/WEBP, maks 2MB)</label>
+                            <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+                                <img th:if="${business.logo != null && !business.logo.isEmpty()}" th:src="${business.logo}"
+                                     alt="Logo" style="width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid var(--color-border);">
+                                <input type="file" class="form-control" id="logoFile" name="logoFile" accept="image/*" style="max-width:340px;">
+                            </div>
+                        </div>
+
+                        <hr style="border:0;border-top:1px solid var(--color-border);margin:1.5rem 0;">
+                        <h3 style="margin-bottom:1rem;">Pajak, Mata Uang &amp; Struk</h3>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label class="form-label">Mata Uang</label>
+                                <input class="form-control" name="currency" th:value="${setting.currency != null ? setting.currency : 'IDR'}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Zona Waktu</label>
+                                <input class="form-control" name="timezone" th:value="${setting.timezone != null ? setting.timezone : 'Asia/Jakarta'}">
+                            </div>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label class="form-label">Aktifkan Pajak Otomatis (PPN)</label>
+                                <select class="form-control" name="taxEnabled">
+                                    <option value="false" th:selected="${setting.taxEnabled != true}">Tidak Aktif</option>
+                                    <option value="true" th:selected="${setting.taxEnabled == true}">Aktif</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Tarif Pajak (%)</label>
+                                <input type="number" step="0.01" min="0" max="100" class="form-control" name="taxRate"
+                                       th:value="${setting.taxRate != null ? setting.taxRate : 0}">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="receiptFooter">Catatan Kaki Struk</label>
+                            <textarea class="form-control" id="receiptFooter" name="receiptFooter" rows="2"
+                                      placeholder="Contoh: Terima kasih telah berbelanja! Barang yang sudah dibeli tidak dapat dikembalikan."
+                                      th:text="${setting.receiptFooter}"></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary"><i data-lucide="save"></i> Simpan Pengaturan</button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: onboarding}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

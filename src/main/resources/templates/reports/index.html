@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('Laporan Bisnis')}"></th:block>
+</head>
+<body class="app-body" th:attr="data-onboarding-completed=${onboardingCompleted}">
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Laporan Bisnis & Keuangan')}"></header>
+        <main class="page-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="page-header">
+                <div>
+                    <h1>Laporan Bisnis</h1>
+                    <p th:text="'Periode ' + ${startDate} + ' sampai ' + ${endDate}">Periode laporan</p>
+                </div>
+                <div class="page-actions">
+                    <a th:href="@{/reports/export/pdf(startDate=${startDate},endDate=${endDate})}" class="btn btn-danger btn-sm">
+                        <i data-lucide="file-text"></i> Ekspor PDF
+                    </a>
+                    <a th:href="@{/reports/export/excel(startDate=${startDate},endDate=${endDate})}" class="btn btn-success btn-sm">
+                        <i data-lucide="file-spreadsheet"></i> Ekspor Excel
+                    </a>
+                </div>
+            </div>
+
+            <form method="get" th:action="@{/reports}" class="filter-bar">
+                <div class="form-group">
+                    <label class="form-label" for="startDate">Dari Tanggal</label>
+                    <input type="date" class="form-control" id="startDate" name="startDate" th:value="${startDate}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="endDate">Sampai Tanggal</label>
+                    <input type="date" class="form-control" id="endDate" name="endDate" th:value="${endDate}">
+                </div>
+                <button type="submit" class="btn btn-primary"><i data-lucide="filter"></i> Tampilkan</button>
+            </form>
+
+            <!-- Laba Rugi -->
+            <div class="stats-grid cols-4">
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">Penjualan Bersih</div>
+                        <div class="stat-value" th:text="'Rp ' + ${#numbers.formatDecimal(totalSales, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
+                        <div class="stat-sub" th:text="'HPP: Rp ' + ${#numbers.formatDecimal(totalCogs, 1, 'POINT', 0, 'COMMA')}"></div>
+                    </div>
+                    <span class="stat-icon blue"><i data-lucide="shopping-bag"></i></span>
+                </div>
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">Laba Kotor</div>
+                        <div class="stat-value" th:text="'Rp ' + ${#numbers.formatDecimal(grossProfit, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
+                        <div class="stat-sub">Penjualan - HPP</div>
+                    </div>
+                    <span class="stat-icon green"><i data-lucide="trending-up"></i></span>
+                </div>
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">Pengeluaran</div>
+                        <div class="stat-value text-red" th:text="'Rp ' + ${#numbers.formatDecimal(totalExpenses, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
+                        <div class="stat-sub" th:text="'Pemasukan lain: Rp ' + ${#numbers.formatDecimal(totalManualIncome, 1, 'POINT', 0, 'COMMA')}"></div>
+                    </div>
+                    <span class="stat-icon red"><i data-lucide="trending-down"></i></span>
+                </div>
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">Estimasi Laba Bersih</div>
+                        <div class="stat-value text-green" th:text="'Rp ' + ${#numbers.formatDecimal(netProfit, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
+                        <div class="stat-sub">Laba kotor + lain - biaya</div>
+                    </div>
+                    <span class="stat-icon yellow"><i data-lucide="award"></i></span>
+                </div>
+            </div>
+
+            <!-- Metode Pembayaran & Aktivitas Kasir -->
+            <div class="grid-2 grid-2-equal">
+                <div class="panel">
+                    <div class="panel-head"><h2>Laporan Metode Pembayaran</h2></div>
+                    <div class="table-wrap" th:if="${!#lists.isEmpty(paymentSummary)}">
+                        <table class="table">
+                            <thead><tr><th>Metode</th><th class="text-right">Jumlah</th><th class="text-right">Total</th></tr></thead>
+                            <tbody>
+                            <tr th:each="ps : ${paymentSummary}">
+                                <td class="fw-600" th:text="${ps[0]}">CASH</td>
+                                <td class="text-right" th:text="${ps[1]}">0</td>
+                                <td class="text-right fw-600" th:text="'Rp ' + ${#numbers.formatDecimal(ps[2], 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="empty-state" th:if="${#lists.isEmpty(paymentSummary)}"><p>Belum ada pembayaran pada periode ini.</p></div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head"><h2>Laporan Aktivitas Kasir</h2></div>
+                    <div class="table-wrap" th:if="${!#lists.isEmpty(cashierStats)}">
+                        <table class="table">
+                            <thead><tr><th>Kasir</th><th class="text-right">Transaksi</th><th class="text-right">Total Penjualan</th></tr></thead>
+                            <tbody>
+                            <tr th:each="cs : ${cashierStats}">
+                                <td class="fw-600" th:text="${cs.name}">Kasir</td>
+                                <td class="text-right" th:text="${cs.count}">0</td>
+                                <td class="text-right fw-600" th:text="'Rp ' + ${#numbers.formatDecimal(cs.total, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="empty-state" th:if="${#lists.isEmpty(cashierStats)}"><p>Belum ada aktivitas kasir pada periode ini.</p></div>
+                </div>
+            </div>
+
+            <!-- Laporan Stok -->
+            <div class="panel">
+                <div class="panel-head"><h2>Laporan Stok Produk</h2></div>
+                <div class="table-wrap" th:if="${!#lists.isEmpty(products)}">
+                    <table class="table">
+                        <thead><tr><th>SKU</th><th>Produk</th><th class="text-right">Harga Modal</th><th class="text-right">Stok</th><th class="text-right">Nilai Stok</th></tr></thead>
+                        <tbody>
+                        <tr th:each="p : ${products}">
+                            <td class="text-muted" th:text="${p.sku}">SKU</td>
+                            <td class="fw-600" th:text="${p.name}">Produk</td>
+                            <td class="text-right" th:text="'Rp ' + ${#numbers.formatDecimal(p.purchasePrice, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                            <td class="text-right" th:text="${#numbers.formatDecimal(p.stock, 1, 0)} + ' ' + ${p.unit}">0</td>
+                            <td class="text-right fw-600" th:text="'Rp ' + ${#numbers.formatDecimal(p.purchasePrice.multiply(p.stock), 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(products)}"><p>Belum ada produk terdaftar.</p></div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: onboarding}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('Pelanggan')}"></th:block>
+</head>
+<body class="app-body" th:attr="data-onboarding-completed=${onboardingCompleted}">
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Manajemen Pelanggan')}"></header>
+        <main class="page-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="page-header">
+                <div>
+                    <h1>Daftar Pelanggan</h1>
+                    <p>Simpan informasi kontak dan pantau riwayat pembelian pelanggan.</p>
+                </div>
+                <button type="button" class="btn btn-primary" onclick="openCustomerModal()"><i data-lucide="user-plus"></i> Tambah Pelanggan</button>
+            </div>
+
+            <div class="panel" th:if="${selectedCustomer != null}" style="margin-bottom:1.25rem;">
+                <div class="panel-head">
+                    <h2 th:text="'Riwayat Pembelian: ' + ${selectedCustomer.name}">Riwayat</h2>
+                    <a th:href="@{/customers}" class="btn btn-ghost btn-sm">Tutup</a>
+                </div>
+                <div class="table-wrap" th:if="${!#lists.isEmpty(customerSales)}">
+                    <table class="table">
+                        <thead><tr><th>Invoice</th><th>Tanggal</th><th class="text-right">Total</th><th>Status</th><th class="text-right">Aksi</th></tr></thead>
+                        <tbody>
+                        <tr th:each="s : ${customerSales}">
+                            <td class="fw-600" th:text="${s.invoiceNumber}"></td>
+                            <td th:text="${#temporals.format(s.createdAt, 'dd MMM yyyy HH:mm')}"></td>
+                            <td class="text-right fw-600" th:text="'Rp ' + ${#numbers.formatDecimal(s.total, 1, 'POINT', 0, 'COMMA')}"></td>
+                            <td><span class="badge" th:classappend="${s.status == 'COMPLETED' ? 'badge-green' : 'badge-red'}" th:text="${s.status}"></span></td>
+                            <td class="text-right"><a th:href="@{/transactions/{id}(id=${s.id})}" class="btn btn-ghost btn-sm">Struk</a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(customerSales)}"><p>Pelanggan ini belum memiliki riwayat transaksi.</p></div>
+            </div>
+
+            <div class="panel">
+                <div class="table-wrap" th:if="${!#lists.isEmpty(customers)}">
+                    <table class="table">
+                        <thead><tr><th>Nama</th><th>Telepon</th><th>Alamat</th><th>Catatan</th><th class="text-right">Aksi</th></tr></thead>
+                        <tbody>
+                        <tr th:each="c : ${customers}">
+                            <td class="fw-600" th:text="${c.name}">Nama</td>
+                            <td th:text="${c.phone != null && !c.phone.isEmpty() ? c.phone : '-'}">-</td>
+                            <td class="text-muted" th:text="${c.address != null && !c.address.isEmpty() ? c.address : '-'}">-</td>
+                            <td class="text-muted" th:text="${c.notes != null && !c.notes.isEmpty() ? c.notes : '-'}">-</td>
+                            <td class="text-right" style="white-space:nowrap;">
+                                <a th:href="@{/customers(detailId=${c.id})}" class="btn btn-ghost btn-sm">Riwayat</a>
+                                <button type="button" class="btn btn-secondary btn-sm"
+                                        th:data-id="${c.id}" th:data-name="${c.name}" th:data-phone="${c.phone}"
+                                        th:data-address="${c.address}" th:data-notes="${c.notes}"
+                                        onclick="editCustomer(this)">Edit</button>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(customers)}">
+                    <i data-lucide="users"></i>
+                    <h3>Belum ada pelanggan</h3>
+                    <p>Tambahkan pelanggan untuk mempermudah pencatatan riwayat transaksi.</p>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openCustomerModal()">Tambah Pelanggan</button>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="customerModal">
+    <div class="modal">
+        <div class="modal-head"><h3 id="custTitle">Tambah Pelanggan</h3><button type="button" class="btn btn-ghost btn-sm" data-modal-close="customerModal"><i data-lucide="x"></i></button></div>
+        <form th:action="@{/customers/save}" method="post">
+            <div class="modal-body">
+                <input type="hidden" name="id" id="custId">
+                <div class="form-group"><label class="form-label">Nama Pelanggan *</label><input class="form-control" name="name" id="custName" required></div>
+                <div class="form-group"><label class="form-label">Nomor Telepon</label><input class="form-control" name="phone" id="custPhone"></div>
+                <div class="form-group"><label class="form-label">Alamat</label><textarea class="form-control" name="address" id="custAddress" rows="2"></textarea></div>
+                <div class="form-group"><label class="form-label">Catatan</label><input class="form-control" name="notes" id="custNotes"></div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-secondary btn-sm" data-modal-close="customerModal">Batal</button>
+                <button type="submit" class="btn btn-primary btn-sm">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: onboarding}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    function openCustomerModal() {
+        document.getElementById('custTitle').textContent = 'Tambah Pelanggan';
+        ['custId','custName','custPhone','custAddress','custNotes'].forEach(i => document.getElementById(i).value = '');
+        CF.openModal('customerModal');
+    }
+    function editCustomer(btn) {
+        document.getElementById('custTitle').textContent = 'Edit Pelanggan';
+        document.getElementById('custId').value = btn.dataset.id || '';
+        document.getElementById('custName').value = btn.dataset.name || '';
+        document.getElementById('custPhone').value = btn.dataset.phone || '';
+        document.getElementById('custAddress').value = btn.dataset.address || '';
+        document.getElementById('custNotes').value = btn.dataset.notes || '';
+        CF.openModal('customerModal');
+    }
+</script>
+</body>
+</html>

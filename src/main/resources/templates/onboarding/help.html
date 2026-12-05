@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('Pusat Bantuan')}"></th:block>
+</head>
+<body class="app-body" th:attr="data-onboarding-completed=${onboardingCompleted}">
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Pusat Bantuan & Panduan')}"></header>
+        <main class="page-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="page-header">
+                <div>
+                    <h1>Pusat Bantuan</h1>
+                    <p th:text="'Panduan penggunaan khusus untuk peran ' + ${currentUser.roleName} + '.'">Panduan penggunaan</p>
+                </div>
+                <button type="button" class="btn btn-primary" onclick="CF.startOnboarding(true)">
+                    <i data-lucide="compass"></i> Buka Ulang Panduan Interaktif
+                </button>
+            </div>
+
+            <div class="panel" style="margin-bottom:1.25rem;">
+                <div class="panel-head">
+                    <h2 th:text="'Langkah Penggunaan (' + ${currentUser.roleName} + ')'">Langkah Penggunaan</h2>
+                </div>
+                <div class="panel-body">
+                    <div style="display:grid;gap:.85rem;">
+                        <div th:each="s, st : ${roleSteps}" style="display:flex;align-items:flex-start;gap:1rem;padding:.9rem;border:1px solid var(--color-border);border-radius:var(--radius);">
+                            <span class="stat-icon blue" style="width:40px;height:40px;"><i th:attr="data-lucide=${s.icon}"></i></span>
+                            <div style="flex:1;">
+                                <div class="fw-600" th:text="(${st.index + 1}) + '. ' + ${s.title}">Langkah</div>
+                                <p class="text-muted" style="font-size:var(--fs-sm);margin-top:.2rem;" th:text="${s.description}"></p>
+                            </div>
+                            <a th:href="@{${s.url}}" class="btn btn-secondary btn-sm">Buka</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head"><h2>Pertanyaan Umum (FAQ)</h2></div>
+                <div class="panel-body" style="display:grid;gap:1rem;">
+                    <div>
+                        <div class="fw-600">Apakah penjualan dari Kasir perlu dicatat ulang di menu Keuangan?</div>
+                        <p class="text-muted" style="font-size:var(--fs-sm);margin-top:.2rem;">Tidak. Setiap pembayaran di Kasir otomatis menambah saldo akun kas/rekening yang dipilih dan masuk ke riwayat pergerakan uang.</p>
+                    </div>
+                    <div>
+                        <div class="fw-600">Bagaimana cara membatalkan transaksi yang salah input?</div>
+                        <p class="text-muted" style="font-size:var(--fs-sm);margin-top:.2rem;">Owner atau Admin dapat membuka detail transaksi di menu Riwayat Transaksi lalu klik "Batalkan Transaksi". Stok barang dan saldo kas akan otomatis dikembalikan secara aman.</p>
+                    </div>
+                    <div>
+                        <div class="fw-600">Bagaimana cara mengunduh laporan ke PDF atau Excel?</div>
+                        <p class="text-muted" style="font-size:var(--fs-sm);margin-top:.2rem;">Buka menu Laporan, pilih rentang tanggal yang diinginkan, lalu klik tombol Ekspor PDF atau Ekspor Excel di pojok kanan atas.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: onboarding}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

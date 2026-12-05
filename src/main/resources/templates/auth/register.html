@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/public :: head('Daftar Akun')}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+</head>
+<body class="auth">
+
+<div class="auth-layout">
+    <aside class="auth-aside" aria-hidden="true">
+        <div class="auth-aside-inner">
+            <a th:replace="~{fragments/public :: logo}"></a>
+            <div class="auth-aside-copy">
+                <h2>Mulai kelola bisnis Anda secara teratur hari ini.</h2>
+                <p>Satu akun untuk kasir, stok barang, pencatatan kas, dan laporan usaha.</p>
+            </div>
+            <ul class="auth-points">
+                <li><i data-lucide="check-circle-2"></i> Otomatis siap pakai dengan akun Kas Utama</li>
+                <li><i data-lucide="check-circle-2"></i> Panduan interaktif khusus pemilik usaha</li>
+                <li><i data-lucide="check-circle-2"></i> Tambahkan akun Admin &amp; Kasir kapan saja</li>
+            </ul>
+        </div>
+    </aside>
+
+    <main class="auth-main">
+        <div class="auth-card">
+            <div class="auth-mobile-logo"><a th:replace="~{fragments/public :: logo}"></a></div>
+
+            <h1>Buat akun CASHFLOW</h1>
+            <p class="auth-sub">Daftarkan usaha Anda dan mulai dalam hitungan menit.</p>
+
+            <div th:if="${errorMessage}" class="alert alert-danger" role="alert">
+                <i data-lucide="alert-circle"></i>
+                <span th:text="${errorMessage}">Terjadi kesalahan</span>
+            </div>
+
+            <form th:action="@{/register}" th:object="${registerRequest}" method="post" novalidate>
+                <div class="form-group">
+                    <label class="form-label" for="businessName">Nama Usaha *</label>
+                    <div class="input-icon">
+                        <i data-lucide="store"></i>
+                        <input class="form-control" type="text" id="businessName" th:field="*{businessName}"
+                               placeholder="Contoh: Toko Berkah Jaya" required autofocus>
+                    </div>
+                    <span class="form-error" th:if="${#fields.hasErrors('businessName')}" th:errors="*{businessName}"></span>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="name">Nama Pemilik *</label>
+                        <div class="input-icon">
+                            <i data-lucide="user"></i>
+                            <input class="form-control" type="text" id="name" th:field="*{name}"
+                                   placeholder="Nama lengkap" required>
+                        </div>
+                        <span class="form-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="username">Username *</label>
+                        <div class="input-icon">
+                            <i data-lucide="at-sign"></i>
+                            <input class="form-control" type="text" id="username" th:field="*{username}"
+                                   placeholder="contoh: budi_toko" required>
+                        </div>
+                        <span class="form-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></span>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="email">Email (opsional)</label>
+                        <div class="input-icon">
+                            <i data-lucide="mail"></i>
+                            <input class="form-control" type="email" id="email" th:field="*{email}"
+                                   placeholder="nama@usaha.com">
+                        </div>
+                        <span class="form-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="phone">No. Telepon</label>
+                        <div class="input-icon">
+                            <i data-lucide="phone"></i>
+                            <input class="form-control" type="text" id="phone" th:field="*{phone}"
+                                   placeholder="08xxxxxxxxxx">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="password">Password *</label>
+                        <div class="input-icon">
+                            <i data-lucide="lock"></i>
+                            <input class="form-control" type="password" id="password" th:field="*{password}"
+                                   placeholder="Min. 6 karakter" required>
+                            <button type="button" class="input-action" data-toggle-password="password" aria-label="Tampilkan password">
+                                <i data-lucide="eye"></i>
+                            </button>
+                        </div>
+                        <span class="form-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="confirmPassword">Ulangi Password *</label>
+                        <div class="input-icon">
+                            <i data-lucide="lock"></i>
+                            <input class="form-control" type="password" id="confirmPassword" th:field="*{confirmPassword}"
+                                   placeholder="Ulangi password" required>
+                            <button type="button" class="input-action" data-toggle-password="confirmPassword" aria-label="Tampilkan password">
+                                <i data-lucide="eye"></i>
+                            </button>
+                        </div>
+                        <span class="form-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg btn-block">Daftar Sekarang <i data-lucide="arrow-right"></i></button>
+            </form>
+
+            <p class="auth-switch">Sudah punya akun? <a th:href="@{/login}">Masuk di sini</a></p>
+            <p class="auth-back"><a th:href="@{/}"><i data-lucide="arrow-left"></i> Kembali ke beranda</a></p>
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/public :: scripts}"></th:block>
+<script th:src="@{/js/auth.js}"></script>
+</body>
+</html>

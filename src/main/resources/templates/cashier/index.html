@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('Kasir (POS)')}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/pos.css}">
+</head>
+<body class="app-body" th:attr="data-onboarding-completed=${onboardingCompleted}">
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Kasir (Point of Sale)')}"></header>
+        <main class="page-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="pos-layout">
+                <!-- Kiri: Pencarian, Kategori & Daftar Produk -->
+                <div>
+                    <div class="pos-controls">
+                        <div class="input-icon">
+                            <i data-lucide="search"></i>
+                            <input type="text" class="form-control" id="posSearch" placeholder="Cari produk berdasarkan nama atau SKU...">
+                        </div>
+                        <div class="pos-cats">
+                            <button type="button" class="pos-cat is-active" data-cat="ALL">Semua</button>
+                            <button type="button" class="pos-cat" th:each="c : ${categories}"
+                                    th:data-cat="${c.id}" th:text="${c.name}">Kategori</button>
+                        </div>
+                    </div>
+
+                    <div class="pos-grid" id="posGrid"
+                         th:data-tax-enabled="${taxEnabled}"
+                         th:data-tax-rate="${taxRate}"
+                         th:if="${!#lists.isEmpty(products)}">
+                        <button type="button" class="pos-card"
+                                th:each="p : ${products}"
+                                th:classappend="${p.stock.compareTo(T(java.math.BigDecimal).ZERO) <= 0 ? ' is-out' : ''}"
+                                th:data-id="${p.id}"
+                                th:data-name="${p.name}"
+                                th:data-sku="${p.sku}"
+                                th:data-price="${p.sellingPrice}"
+                                th:data-stock="${p.stock}"
+                                th:data-category="${p.category != null ? p.category.id : ''}">
+                            <span class="pos-card-sku" th:text="${p.sku}">SKU</span>
+                            <span class="pos-card-name" th:text="${p.name}">Produk</span>
+                            <div class="pos-card-foot">
+                                <span class="pos-card-price" th:text="'Rp ' + ${#numbers.formatDecimal(p.sellingPrice, 1, 'POINT', 0, 'COMMA')}">Rp 0</span>
+                                <span class="pos-card-stock"
+                                      th:classappend="${p.stock.compareTo(p.minimumStock) <= 0 ? ' low' : ''}"
+                                      th:text="${#numbers.formatDecimal(p.stock, 1, 0)} + ' ' + ${p.unit}">0</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div class="panel" th:if="${#lists.isEmpty(products)}">
+                        <div class="empty-state">
+                            <i data-lucide="package"></i>
+                            <h3>Belum ada produk aktif</h3>
+                            <p>Tambahkan produk terlebih dahulu di menu Produk sebelum melayani transaksi.</p>
+                            <a th:href="@{/products}" class="btn btn-primary btn-sm">Tambah Produk</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kanan: Keranjang & Pembayaran -->
+                <div class="pos-cart">
+                    <div class="pos-cart-head">
+                        <div>
+                            <strong>Keranjang Belanja</strong>
+                            <span class="badge badge-blue" id="cartCount" style="margin-left:.4rem;">0 item</span>
+                        </div>
+                        <button type="button" class="btn btn-ghost btn-sm text-red" id="posClearBtn">Kosongkan</button>
+                    </div>
+
+                    <div class="pos-cart-items" id="cartItems"></div>
+
+                    <div class="pos-summary">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label class="form-label" for="posCustomer" style="font-size:12px;">Pelanggan (opsional)</label>
+                            <select class="form-control" id="posCustomer">
+                                <option value="">Pelanggan Umum</option>
+                                <option th:each="c : ${customers}" th:value="${c.id}" th:text="${c.name}"></option>
+                            </select>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label class="form-label" for="posDiscount" style="font-size:12px;">Diskon (Rp)</label>
+                                <input type="number" class="form-control" id="posDiscount" min="0" value="0">
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label class="form-label" for="posAccount" style="font-size:12px;">Masuk ke Akun</label>
+                                <select class="form-control" id="posAccount">
+                                    <option th:each="a : ${cashAccounts}" th:value="${a.id}" th:text="${a.name} + ' (' + ${a.accountType} + ')'"></option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="form-label" style="font-size:12px;margin-bottom:.35rem;">Metode Pembayaran</div>
+                            <div class="pay-methods">
+                                <button type="button" class="pay-method is-active" data-method="CASH"><i data-lucide="banknote" style="width:15px;height:15px;"></i> Tunai</button>
+                                <button type="button" class="pay-method" data-method="QRIS"><i data-lucide="qr-code" style="width:15px;height:15px;"></i> QRIS</button>
+                                <button type="button" class="pay-method" data-method="BANK_TRANSFER"><i data-lucide="landmark" style="width:15px;height:15px;"></i> Transfer</button>
+                                <button type="button" class="pay-method" data-method="EWALLET"><i data-lucide="smartphone" style="width:15px;height:15px;"></i> E-Wallet</button>
+                            </div>
+                        </div>
+
+                        <div class="sum-row"><span>Subtotal</span><strong id="sumSubtotal">Rp 0</strong></div>
+                        <div class="sum-row" th:if="${taxEnabled}">
+                            <span th:text="'Pajak (' + ${taxRate} + '%)'">Pajak</span><strong id="sumTax">Rp 0</strong>
+                        </div>
+                        <div class="sum-row sum-total"><span>Total Bayar</span><span id="sumTotal">Rp 0</span></div>
+
+                        <div class="form-group" style="margin-bottom:0;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;">
+                                <label class="form-label" for="posPaid" style="font-size:12px;">Uang Diterima (Rp)</label>
+                                <button type="button" class="btn btn-ghost btn-sm" id="btnExact" style="min-height:26px;padding:0 .5rem;">Uang Pas</button>
+                            </div>
+                            <input type="number" class="form-control" id="posPaid" min="0" placeholder="Masukkan nominal bayar">
+                        </div>
+
+                        <div class="form-group" id="refWrap" style="margin-bottom:0;display:none;">
+                            <label class="form-label" for="posRef" style="font-size:12px;">No. Referensi (opsional)</label>
+                            <input type="text" class="form-control" id="posRef" placeholder="Contoh: TRX-88219">
+                        </div>
+
+                        <div class="change-box" id="changeWrap">
+                            <span>Kembalian</span>
+                            <span id="posChange">Rp 0</span>
+                        </div>
+
+                        <button type="button" class="btn btn-success btn-lg btn-block" id="posPayBtn" disabled>
+                            <i data-lucide="check-circle-2"></i> Simpan &amp; Bayar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: onboarding}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/pos.js}"></script>
+</body>
+</html>

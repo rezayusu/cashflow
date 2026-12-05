@@ -1,0 +1,48 @@
+/* =========================================================
+   CASHFLOW — Halaman autentikasi
+   ========================================================= */
+.auth { background: var(--white); }
+.auth-layout { min-height: 100vh; display: grid; grid-template-columns: 1fr; }
+
+.auth-aside { display: none; position: relative; overflow: hidden; color: var(--white);
+  background: radial-gradient(circle at 80% 10%, rgba(255,255,255,.15), transparent 40%), linear-gradient(150deg, var(--blue-600), var(--blue-900)); }
+.auth-aside::after { content: ""; position: absolute; inset: 0; opacity: .25;
+  background-image: linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px);
+  background-size: 44px 44px; mask-image: linear-gradient(to bottom, #000, transparent 85%); -webkit-mask-image: linear-gradient(to bottom, #000, transparent 85%); }
+.auth-aside-inner { position: relative; z-index: 1; height: 100%; padding: 3rem; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; }
+.auth-aside .logo { color: var(--white); }
+.auth-aside .logo span em { color: #BFDBFE; }
+.auth-aside .logo-mark { background: rgba(255,255,255,.18); box-shadow: none; }
+.auth-aside-copy h2 { color: var(--white); font-size: 2rem; letter-spacing: -.02em; max-width: 440px; }
+.auth-aside-copy p { color: var(--blue-100); margin-top: .75rem; }
+.auth-points { display: grid; gap: .8rem; }
+.auth-points li { display: flex; gap: .6rem; align-items: center; color: var(--blue-50); font-size: var(--fs-sm); }
+.auth-points svg { width: 18px; height: 18px; color: #86EFAC; }
+
+.auth-main { display: flex; align-items: center; justify-content: center; padding: 2rem 1.25rem; background: var(--gray-50); }
+.auth-card { width: 100%; max-width: 420px; background: var(--white); border: 1px solid var(--color-border); border-radius: var(--radius-xl); padding: 2rem 1.5rem; box-shadow: var(--shadow); animation: fade-up .45s var(--ease); }
+.auth-mobile-logo { margin-bottom: 1.5rem; }
+.auth-card h1 { font-size: var(--fs-2xl); letter-spacing: -.02em; }
+.auth-sub { color: var(--color-muted); font-size: var(--fs-sm); margin: .35rem 0 1.5rem; }
+.auth-card .alert { margin-bottom: 1rem; }
+.checkbox { display: flex; align-items: center; gap: .5rem; margin: .25rem 0 1.25rem; font-size: var(--fs-sm); color: var(--gray-600); cursor: pointer; }
+.checkbox input { width: 18px; height: 18px; accent-color: var(--color-primary); }
+.auth-switch { margin-top: 1.5rem; text-align: center; font-size: var(--fs-sm); color: var(--gray-600); }
+.auth-switch a { font-weight: 600; }
+.auth-back { margin-top: .75rem; text-align: center; font-size: var(--fs-sm); }
+.auth-back a { display: inline-flex; align-items: center; gap: .35rem; color: var(--gray-500); }
+.auth-back a:hover { color: var(--gray-800); }
+.auth-back svg { width: 16px; height: 16px; }
+.form-row { display: grid; gap: 0 1rem; }
+
+@media (min-width: 560px) {
+  .auth-card { padding: 2.5rem 2.25rem; }
+  .form-row { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 1024px) {
+  .auth-layout { grid-template-columns: 1fr 1fr; }
+  .auth-aside { display: block; }
+  .auth-mobile-logo { display: none; }
+  .auth-card { box-shadow: none; border: 0; background: transparent; }
+  .auth-main { background: var(--white); }
+}

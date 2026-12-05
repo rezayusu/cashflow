@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/public :: head('Masuk')}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+</head>
+<body class="auth">
+
+<div class="auth-layout">
+    <!-- Panel kiri (desktop) -->
+    <aside class="auth-aside" aria-hidden="true">
+        <div class="auth-aside-inner">
+            <a th:replace="~{fragments/public :: logo}"></a>
+            <div class="auth-aside-copy">
+                <h2>Semua aktivitas bisnis Anda, tercatat rapi dalam satu tempat.</h2>
+                <p>Penjualan, stok, dan keuangan saling terhubung secara otomatis.</p>
+            </div>
+            <ul class="auth-points">
+                <li><i data-lucide="check-circle-2"></i> Kasir cepat dengan berbagai metode pembayaran</li>
+                <li><i data-lucide="check-circle-2"></i> Stok berkurang otomatis setiap penjualan</li>
+                <li><i data-lucide="check-circle-2"></i> Laporan laba rugi siap diekspor</li>
+            </ul>
+        </div>
+    </aside>
+
+    <!-- Form -->
+    <main class="auth-main">
+        <div class="auth-card">
+            <div class="auth-mobile-logo"><a th:replace="~{fragments/public :: logo}"></a></div>
+
+            <h1>Selamat datang kembali</h1>
+            <p class="auth-sub">Masuk untuk melanjutkan ke dashboard CASHFLOW.</p>
+
+            <div th:if="${param.error}" class="alert alert-danger" role="alert">
+                <i data-lucide="alert-circle"></i>
+                <span>Username atau password salah, atau akun Anda sedang dinonaktifkan.</span>
+            </div>
+            <div th:if="${param.logout}" class="alert alert-success" role="status">
+                <i data-lucide="check-circle-2"></i>
+                <span>Anda berhasil keluar.</span>
+            </div>
+            <div th:if="${param.registered}" class="alert alert-success" role="status">
+                <i data-lucide="check-circle-2"></i>
+                <span>Akun berhasil dibuat. Silakan masuk.</span>
+            </div>
+            <div th:if="${param.expired}" class="alert alert-warning" role="status">
+                <i data-lucide="clock"></i>
+                <span>Sesi Anda telah berakhir. Silakan masuk kembali.</span>
+            </div>
+
+            <form th:action="@{/login}" method="post" id="loginForm" novalidate>
+                <div class="form-group">
+                    <label class="form-label" for="username">Username atau email</label>
+                    <div class="input-icon">
+                        <i data-lucide="user"></i>
+                        <input class="form-control" type="text" id="username" name="username"
+                               autocomplete="username" placeholder="contoh: budi" required autofocus>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <div class="input-icon">
+                        <i data-lucide="lock"></i>
+                        <input class="form-control" type="password" id="password" name="password"
+                               autocomplete="current-password" placeholder="Masukkan password" required>
+                        <button type="button" class="input-action" data-toggle-password="password" aria-label="Tampilkan password">
+                            <i data-lucide="eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg btn-block">Masuk <i data-lucide="arrow-right"></i></button>
+            </form>
+
+            <p class="auth-switch">Belum punya akun? <a th:href="@{/register}">Daftar sekarang</a></p>
+            <p class="auth-back"><a th:href="@{/}"><i data-lucide="arrow-left"></i> Kembali ke beranda</a></p>
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/public :: scripts}"></th:block>
+<script th:src="@{/js/auth.js}"></script>
+</body>
+</html>

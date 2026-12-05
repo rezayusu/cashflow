@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('Supplier')}"></th:block>
+</head>
+<body class="app-body" th:attr="data-onboarding-completed=${onboardingCompleted}">
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Manajemen Supplier')}"></header>
+        <main class="page-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="page-header">
+                <div>
+                    <h1>Daftar Supplier</h1>
+                    <p>Kelola data pemasok barang dan riwayat pembelian stok.</p>
+                </div>
+                <button type="button" class="btn btn-primary" onclick="openSupplierModal()"><i data-lucide="plus"></i> Tambah Supplier</button>
+            </div>
+
+            <div class="panel" th:if="${selectedSupplier != null}" style="margin-bottom:1.25rem;">
+                <div class="panel-head">
+                    <h2 th:text="'Riwayat Pembelian dari ' + ${selectedSupplier.name}">Riwayat</h2>
+                    <a th:href="@{/suppliers}" class="btn btn-ghost btn-sm">Tutup</a>
+                </div>
+                <div class="table-wrap" th:if="${!#lists.isEmpty(supplierPurchases)}">
+                    <table class="table">
+                        <thead><tr><th>No. PO</th><th>Tanggal</th><th class="text-right">Total</th><th>Status</th></tr></thead>
+                        <tbody>
+                        <tr th:each="p : ${supplierPurchases}">
+                            <td class="fw-600" th:text="${p.invoiceNumber}"></td>
+                            <td th:text="${p.purchaseDate}"></td>
+                            <td class="text-right fw-600" th:text="'Rp ' + ${#numbers.formatDecimal(p.total, 1, 'POINT', 0, 'COMMA')}"></td>
+                            <td><span class="badge" th:classappend="${p.status == 'RECEIVED' ? 'badge-green' : 'badge-yellow'}" th:text="${p.status}"></span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(supplierPurchases)}"><p>Belum ada riwayat pembelian dari supplier ini.</p></div>
+            </div>
+
+            <div class="panel">
+                <div class="table-wrap" th:if="${!#lists.isEmpty(suppliers)}">
+                    <table class="table">
+                        <thead><tr><th>Nama Supplier</th><th>Telepon</th><th>Alamat</th><th>Catatan</th><th class="text-right">Aksi</th></tr></thead>
+                        <tbody>
+                        <tr th:each="s : ${suppliers}">
+                            <td class="fw-600" th:text="${s.name}">Nama</td>
+                            <td th:text="${s.phone != null && !s.phone.isEmpty() ? s.phone : '-'}">-</td>
+                            <td class="text-muted" th:text="${s.address != null && !s.address.isEmpty() ? s.address : '-'}">-</td>
+                            <td class="text-muted" th:text="${s.notes != null && !s.notes.isEmpty() ? s.notes : '-'}">-</td>
+                            <td class="text-right" style="white-space:nowrap;">
+                                <a th:href="@{/suppliers(detailId=${s.id})}" class="btn btn-ghost btn-sm">Riwayat</a>
+                                <button type="button" class="btn btn-secondary btn-sm"
+                                        th:data-id="${s.id}" th:data-name="${s.name}" th:data-phone="${s.phone}"
+                                        th:data-address="${s.address}" th:data-notes="${s.notes}"
+                                        onclick="editSupplier(this)">Edit</button>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(suppliers)}">
+                    <i data-lucide="truck"></i>
+                    <h3>Belum ada supplier</h3>
+                    <p>Tambahkan supplier untuk mencatat pembelian dan pengadaan stok barang.</p>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openSupplierModal()">Tambah Supplier</button>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="supplierModal">
+    <div class="modal">
+        <div class="modal-head"><h3 id="supTitle">Tambah Supplier</h3><button type="button" class="btn btn-ghost btn-sm" data-modal-close="supplierModal"><i data-lucide="x"></i></button></div>
+        <form th:action="@{/suppliers/save}" method="post">
+            <div class="modal-body">
+                <input type="hidden" name="id" id="supId">
+                <div class="form-group"><label class="form-label">Nama Supplier *</label><input class="form-control" name="name" id="supName" required></div>
+                <div class="form-group"><label class="form-label">Nomor Telepon</label><input class="form-control" name="phone" id="supPhone"></div>
+                <div class="form-group"><label class="form-label">Alamat</label><textarea class="form-control" name="address" id="supAddress" rows="2"></textarea></div>
+                <div class="form-group"><label class="form-label">Catatan</label><input class="form-control" name="notes" id="supNotes"></div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-secondary btn-sm" data-modal-close="supplierModal">Batal</button>
+                <button type="submit" class="btn btn-primary btn-sm">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: onboarding}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    function openSupplierModal() {
+        document.getElementById('supTitle').textContent = 'Tambah Supplier';
+        ['supId','supName','supPhone','supAddress','supNotes'].forEach(i => document.getElementById(i).value = '');
+        CF.openModal('supplierModal');
+    }
+    function editSupplier(btn) {
+        document.getElementById('supTitle').textContent = 'Edit Supplier';
+        document.getElementById('supId').value = btn.dataset.id || '';
+        document.getElementById('supName').value = btn.dataset.name || '';
+        document.getElementById('supPhone').value = btn.dataset.phone || '';
+        document.getElementById('supAddress').value = btn.dataset.address || '';
+        document.getElementById('supNotes').value = btn.dataset.notes || '';
+        CF.openModal('supplierModal');
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/public :: head('Kelola Bisnis Lebih Mudah')}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/landing.css}">
+</head>
+<body class="landing">
+
+<!-- Scroll progress bar -->
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+<!-- ================= NAVBAR ================= -->
+<header class="nav" id="nav">
+    <div class="container nav-inner">
+        <a th:replace="~{fragments/public :: logo}"></a>
+
+        <nav class="nav-links" aria-label="Navigasi utama">
+            <a href="#beranda" class="is-active">Beranda</a>
+            <a href="#fitur">Fitur</a>
+            <a href="#keunggulan">Keunggulan</a>
+            <a href="#cara-kerja">Cara Kerja</a>
+            <a href="#faq">FAQ</a>
+        </nav>
+
+        <div class="nav-actions">
+            <a th:href="@{/login}" class="btn btn-ghost">Login</a>
+            <a th:href="@{/register}" class="btn btn-primary">Daftar Gratis</a>
+        </div>
+
+        <button class="nav-toggle" id="navToggle" aria-label="Buka menu" aria-expanded="false" aria-controls="mobileMenu">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+
+    <div class="mobile-menu" id="mobileMenu" hidden>
+        <nav aria-label="Navigasi mobile">
+            <a href="#beranda">Beranda</a>
+            <a href="#fitur">Fitur</a>
+            <a href="#keunggulan">Keunggulan</a>
+            <a href="#cara-kerja">Cara Kerja</a>
+            <a href="#faq">FAQ</a>
+        </nav>
+        <div class="mobile-menu-actions">
+            <a th:href="@{/login}" class="btn btn-secondary btn-block">Login</a>
+            <a th:href="@{/register}" class="btn btn-primary btn-block">Daftar Gratis</a>
+        </div>
+    </div>
+</header>
+
+<main>
+<!-- ================= HERO ================= -->
+<section class="hero" id="beranda">
+    <div class="hero-bg" aria-hidden="true">
+        <div class="hero-grid"></div>
+        <div class="hero-glow glow-1"></div>
+        <div class="hero-glow glow-2"></div>
+    </div>
+
+    <div class="container hero-inner">
+        <a href="#fitur" class="hero-pill">
+            <span class="badge badge-blue">Baru</span>
+            Kasir, stok &amp; keuangan dalam satu aplikasi
+            <i data-lucide="arrow-right"></i>
+        </a>
+
+        <h1 class="hero-title">
+            Kelola Bisnis Lebih Mudah,<br>
+            <span class="text-gradient dia-text" data-dia-text
+                  data-dia-colors="#60A5FA,#2563EB,#0EA5E9,#34D399,#16A34A"
+                  data-dia-gradient="#2563EB 0%,#0EA5E9 60%,#16A34A 100%">Pantau Keuangan Lebih Terarah.</span>
+        </h1>
+
+        <p class="hero-desc">
+            CASHFLOW membantu toko, kafe, restoran, dan UMKM mencatat penjualan, mengatur stok,
+            dan memantau pemasukan serta pengeluaran — tanpa perlu paham akuntansi.
+        </p>
+
+        <div class="hero-cta">
+            <a th:href="@{/register}" class="btn btn-primary btn-lg">
+                Mulai Sekarang <i data-lucide="arrow-right"></i>
+            </a>
+            <a href="#fitur" class="btn btn-secondary btn-lg">
+                <i data-lucide="play-circle"></i> Pelajari Fitur
+            </a>
+        </div>
+
+        <ul class="hero-trust">
+            <li><i data-lucide="check-circle-2"></i> Gratis untuk memulai</li>
+            <li><i data-lucide="check-circle-2"></i> Tanpa instalasi</li>
+            <li><i data-lucide="check-circle-2"></i> Laptop &amp; smartphone</li>
+        </ul>
+
+        <!-- Preview dashboard interaktif -->
+        <div class="preview reveal" aria-label="Pratinjau interaktif aplikasi CASHFLOW">
+            <div class="pv-mobile-tabs" role="tablist" aria-label="Pilih tampilan pratinjau">
+                <button type="button" class="pv-tab is-active" data-pv="dashboard">Dashboard</button>
+                <button type="button" class="pv-tab" data-pv="cashier">Kasir POS</button>
+                <button type="button" class="pv-tab" data-pv="stock">Stok</button>
+                <button type="button" class="pv-tab" data-pv="report">Laporan</button>
+            </div>
+            <div class="preview-frame">
+                <div class="preview-bar">
+                    <span></span><span></span><span></span>
+                    <div class="preview-url"><i data-lucide="lock"></i> <span id="pvUrlText">app.cashflow.id/dashboard</span></div>
+                    <span class="pv-live-dot"><i></i> Interaktif — coba klik menu</span>
+                </div>
+                <div class="preview-body">
+                    <aside class="pv-side">
+                        <div class="pv-logo"></div>
+                        <button type="button" class="pv-nav is-active" data-pv="dashboard"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></button>
+                        <button type="button" class="pv-nav" data-pv="cashier"><i data-lucide="shopping-cart"></i><span>Kasir</span></button>
+                        <button type="button" class="pv-nav" data-pv="stock"><i data-lucide="boxes"></i><span>Stok</span></button>
+                        <button type="button" class="pv-nav" data-pv="report"><i data-lucide="bar-chart-3"></i><span>Laporan</span></button>
+                    </aside>
+                    <div class="pv-main">
+                        <!-- Panel 1: Dashboard -->
+                        <div class="pv-panel is-active" data-pv-panel="dashboard">
+                            <div class="pv-head">
+                                <div>
+                                    <div class="pv-h1">Selamat pagi</div>
+                                    <div class="pv-sub">Ringkasan bisnis hari ini</div>
+                                </div>
+                                <div class="pv-btn"><i data-lucide="plus"></i> Transaksi</div>
+                            </div>
+                            <div class="pv-stats">
+                                <div class="pv-stat"><span>Penjualan</span><strong>Rp 4,8 jt</strong><em class="up">▲ 12%</em></div>
+                                <div class="pv-stat"><span>Pemasukan</span><strong>Rp 5,2 jt</strong><em class="up">▲ 8%</em></div>
+                                <div class="pv-stat"><span>Pengeluaran</span><strong>Rp 1,1 jt</strong><em class="down">▼ 3%</em></div>
+                                <div class="pv-stat"><span>Keuntungan</span><strong>Rp 2,4 jt</strong><em class="up">▲ 15%</em></div>
+                            </div>
+                            <div class="pv-row">
+                                <div class="pv-chart">
+                                    <div class="pv-card-title">Grafik Penjualan</div>
+                                    <svg viewBox="0 0 300 110" preserveAspectRatio="none" aria-hidden="true">
+                                        <defs>
+                                            <linearGradient id="pvArea" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="0" stop-color="#2563EB" stop-opacity=".28"/>
+                                                <stop offset="1" stop-color="#2563EB" stop-opacity="0"/>
+                                            </linearGradient>
+                                        </defs>
+                                        <path d="M0 85 C30 80 45 60 75 62 S120 78 150 50 S205 30 230 40 S275 18 300 12 L300 110 L0 110 Z" fill="url(#pvArea)"/>
+                                        <path class="pv-line" d="M0 85 C30 80 45 60 75 62 S120 78 150 50 S205 30 230 40 S275 18 300 12" fill="none" stroke="#2563EB" stroke-width="2.5"/>
+                                    </svg>
+                                </div>
+                                <div class="pv-list">
+                                    <div class="pv-card-title">Produk Terlaris</div>
+                                    <div class="pv-item"><span class="dot b"></span>Kopi Susu<b>128</b></div>
+                                    <div class="pv-item"><span class="dot g"></span>Roti Bakar<b>96</b></div>
+                                    <div class="pv-item"><span class="dot y"></span>Teh Manis<b>74</b></div>
+                                    <div class="pv-item"><span class="dot r"></span>Mie Goreng<b>51</b></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Panel 2: Kasir POS -->
+                        <div class="pv-panel" data-pv-panel="cashier">
+                            <div class="pv-head">
+                                <div>
+                                    <div class="pv-h1">Kasir Digital (POS)</div>
+                                    <div class="pv-sub">Tunai · QRIS · Transfer · E-Wallet</div>
+                                </div>
+                                <div class="pv-btn" style="background:var(--green-600);"><i data-lucide="printer"></i> Cetak Struk</div>
+                            </div>
+                            <div class="pv-row">
+                                <div class="pv-pos-grid">
+                                    <div class="pv-pos-card"><strong>Kopi Susu</strong><span>Rp 22.000</span><small>Stok 48</small></div>
+                                    <div class="pv-pos-card"><strong>Roti Bakar</strong><span>Rp 18.000</span><small>Stok 30</small></div>
+                                    <div class="pv-pos-card"><strong>Matcha Latte</strong><span>Rp 25.000</span><small>Stok 22</small></div>
+                                    <div class="pv-pos-card"><strong>Es Teh Manis</strong><span>Rp 8.000</span><small>Stok 65</small></div>
+                                </div>
+                                <div class="pv-list">
+                                    <div class="pv-card-title">Keranjang (3 item)</div>
+                                    <div class="pv-item"><span>2× Kopi Susu</span><b>Rp 44.000</b></div>
+                                    <div class="pv-item"><span>1× Roti Bakar</span><b>Rp 18.000</b></div>
+                                    <div class="pv-item" style="border-top:1px solid var(--gray-200);margin-top:.35rem;padding-top:.45rem;"><strong>Total</strong><b style="color:var(--blue-600);">Rp 62.000</b></div>
+                                    <div class="pv-item"><span class="dot g"></span>Metode: QRIS<b style="color:var(--green-600);">Lunas</b></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Panel 3: Stok -->
+                        <div class="pv-panel" data-pv-panel="stock">
+                            <div class="pv-head">
+                                <div>
+                                    <div class="pv-h1">Pemantauan Stok Otomatis</div>
+                                    <div class="pv-sub">Peringatan dini sebelum barang habis</div>
+                                </div>
+                                <div class="pv-btn"><i data-lucide="arrow-up-down"></i> Stok Masuk</div>
+                            </div>
+                            <div class="pv-list" style="margin-top:.25rem;">
+                                <div class="pv-card-title">Status Persediaan</div>
+                                <div class="pv-item"><span class="dot r"></span>Gula Pasir (Min. 5 kg)<b style="color:var(--red-600);">Sisa 3 kg · Menipis</b></div>
+                                <div class="pv-item"><span class="dot y"></span>Susu Segar (Min. 10 L)<b style="color:var(--yellow-600);">Sisa 8 L · Segera Restock</b></div>
+                                <div class="pv-item"><span class="dot g"></span>Biji Kopi Arabika<b style="color:var(--green-600);">24 kg · Aman</b></div>
+                                <div class="pv-item"><span class="dot g"></span>Cup 16oz + Tutup<b style="color:var(--green-600);">450 pcs · Aman</b></div>
+                            </div>
+                        </div>
+
+                        <!-- Panel 4: Laporan -->
+                        <div class="pv-panel" data-pv-panel="report">
+                            <div class="pv-head">
+                                <div>
+                                    <div class="pv-h1">Laporan Laba Rugi</div>
+                                    <div class="pv-sub">Siap ekspor ke PDF &amp; Excel</div>
+                                </div>
+                                <div class="pv-btn" style="background:var(--green-600);"><i data-lucide="download"></i> Ekspor Excel</div>
+                            </div>
+                            <div class="pv-stats" style="grid-template-columns:repeat(3,1fr);">
+                                <div class="pv-stat"><span>Omzet Bulan Ini</span><strong>Rp 84,5 jt</strong><em class="up">▲ 18%</em></div>
+                                <div class="pv-stat"><span>HPP &amp; Biaya</span><strong>Rp 52,1 jt</strong><em class="down">Terkendali</em></div>
+                                <div class="pv-stat"><span>Laba Bersih</span><strong style="color:var(--green-600);">Rp 32,4 jt</strong><em class="up">Margin 38%</em></div>
+                            </div>
+                            <div class="pv-list" style="margin-top:.6rem;">
+                                <div class="pv-card-title">Ringkasan Metode Pembayaran</div>
+                                <div class="pv-item"><span class="dot b"></span>QRIS &amp; E-Wallet<b>58% · Rp 49,0 jt</b></div>
+                                <div class="pv-item"><span class="dot g"></span>Tunai (Kas Toko)<b>32% · Rp 27,0 jt</b></div>
+                                <div class="pv-item"><span class="dot y"></span>Transfer Bank<b>10% · Rp 8,5 jt</b></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="float-card fc-1">
+                <span class="fc-icon green"><i data-lucide="check"></i></span>
+                <div><strong>Transaksi berhasil</strong><small>INV-0241 · Rp 86.000</small></div>
+            </div>
+            <div class="float-card fc-2">
+                <span class="fc-icon yellow"><i data-lucide="alert-triangle"></i></span>
+                <div><strong>Stok menipis</strong><small>Gula pasir · sisa 3 kg</small></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= LOGO STRIP / TARGET ================= -->
+<section class="segments">
+    <div class="container">
+        <p>Cocok untuk berbagai jenis usaha</p>
+        <ul>
+            <li><i data-lucide="store"></i> Toko Retail</li>
+            <li><i data-lucide="shopping-basket"></i> Minimarket</li>
+            <li><i data-lucide="coffee"></i> Kafe</li>
+            <li><i data-lucide="utensils"></i> Restoran</li>
+            <li><i data-lucide="home"></i> Bisnis Rumahan</li>
+            <li><i data-lucide="briefcase"></i> UMKM</li>
+        </ul>
+    </div>
+</section>
+
+<!-- ================= FITUR ================= -->
+<section class="section" id="fitur">
+    <div class="container">
+        <div class="section-head reveal">
+            <span class="eyebrow">Fitur Lengkap</span>
+            <h2>Semua yang dibutuhkan bisnis Anda, dalam satu tempat</h2>
+            <p>Tidak perlu lagi buku catatan, kalkulator, dan spreadsheet terpisah. CASHFLOW menghubungkan semuanya secara otomatis.</p>
+        </div>
+
+        <div class="feature-grid">
+            <article class="feature-card reveal">
+                <span class="feature-icon"><i data-lucide="layout-dashboard"></i></span>
+                <h3>Dashboard Bisnis</h3>
+                <p>Lihat penjualan, keuntungan, dan saldo kas secara ringkas setiap hari.</p>
+            </article>
+            <article class="feature-card reveal">
+                <span class="feature-icon"><i data-lucide="scan-line"></i></span>
+                <h3>Kasir Digital</h3>
+                <p>Transaksi cepat dengan tunai, transfer, QRIS, atau e-wallet, lengkap dengan struk.</p>
+            </article>
+            <article class="feature-card reveal">
+                <span class="feature-icon"><i data-lucide="package"></i></span>
+                <h3>Manajemen Produk</h3>
+                <p>Atur kategori, SKU, harga modal, dan harga jual dengan rapi.</p>
+            </article>
+            <article class="feature-card reveal">
+                <span class="feature-icon"><i data-lucide="boxes"></i></span>
+                <h3>Manajemen Stok</h3>
+                <p>Stok berkurang otomatis saat terjual dan ada peringatan saat menipis.</p>
+            </article>
+            <article class="feature-card reveal">
+                <span class="feature-icon"><i data-lucide="wallet"></i></span>
+                <h3>Manajemen Keuangan</h3>
+                <p>Catat pemasukan, pengeluaran, kas, dan rekening bank dalam satu tempat.</p>
+            </article>
+            <article class="feature-card reveal">
+                <span class="feature-icon"><i data-lucide="bar-chart-3"></i></span>
+                <h3>Laporan Bisnis</h3>
+                <p>Laporan penjualan dan laba rugi siap diekspor ke PDF maupun Excel.</p>
+            </article>
+            <article class="feature-card reveal">
+                <span class="feature-icon"><i data-lucide="users"></i></span>
+                <h3>Manajemen Pelanggan</h3>
+                <p>Simpan kontak pelanggan dan lihat riwayat pembelian mereka.</p>
+            </article>
+            <article class="feature-card reveal">
+                <span class="feature-icon"><i data-lucide="truck"></i></span>
+                <h3>Manajemen Supplier</h3>
+                <p>Catat pembelian barang dari supplier dan penerimaan stok.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- ================= KEUNGGULAN ================= -->
+<section class="section section-alt" id="keunggulan">
+    <div class="container advantage">
+        <div class="advantage-text reveal">
+            <span class="eyebrow">Keunggulan</span>
+            <h2>Dibuat untuk pemilik usaha, bukan untuk akuntan</h2>
+            <p>Bahasa yang sederhana, tombol yang jelas, dan perhitungan otomatis. Anda fokus melayani pelanggan, CASHFLOW yang mencatat.</p>
+
+            <ul class="advantage-list">
+                <li>
+                    <span class="adv-icon"><i data-lucide="mouse-pointer-click"></i></span>
+                    <div><h3>Mudah digunakan</h3><p>Panduan interaktif menemani langkah pertama Anda.</p></div>
+                </li>
+                <li>
+                    <span class="adv-icon"><i data-lucide="smartphone"></i></span>
+                    <div><h3>Laptop &amp; smartphone</h3><p>Tampilan menyesuaikan layar, kasir tetap nyaman di HP.</p></div>
+                </li>
+                <li>
+                    <span class="adv-icon"><i data-lucide="folder-kanban"></i></span>
+                    <div><h3>Informasi tersusun rapi</h3><p>Produk, transaksi, dan laporan tertata dalam menu yang ringkas.</p></div>
+                </li>
+                <li>
+                    <span class="adv-icon"><i data-lucide="line-chart"></i></span>
+                    <div><h3>Pemantauan keuangan lebih mudah</h3><p>Bedakan penjualan, keuntungan, dan saldo kas dengan jelas.</p></div>
+                </li>
+                <li>
+                    <span class="adv-icon"><i data-lucide="workflow"></i></span>
+                    <div><h3>Aktivitas terintegrasi</h3><p>Satu transaksi kasir otomatis memperbarui stok dan kas.</p></div>
+                </li>
+            </ul>
+        </div>
+
+        <div class="advantage-visual reveal" aria-hidden="true">
+            <div class="flow-card">
+                <div class="flow-step">
+                    <span class="fs-icon blue"><i data-lucide="shopping-cart"></i></span>
+                    <div><strong>Transaksi kasir</strong><small>3 item · Rp 86.000</small></div>
+                </div>
+                <div class="flow-line"></div>
+                <div class="flow-step">
+                    <span class="fs-icon yellow"><i data-lucide="package-minus"></i></span>
+                    <div><strong>Stok diperbarui</strong><small>Otomatis berkurang</small></div>
+                </div>
+                <div class="flow-line"></div>
+                <div class="flow-step">
+                    <span class="fs-icon green"><i data-lucide="wallet"></i></span>
+                    <div><strong>Kas bertambah</strong><small>Masuk ke akun Kas Toko</small></div>
+                </div>
+                <div class="flow-line"></div>
+                <div class="flow-step">
+                    <span class="fs-icon blue"><i data-lucide="file-bar-chart"></i></span>
+                    <div><strong>Laporan siap</strong><small>Langsung terlihat di dashboard</small></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= CARA KERJA ================= -->
+<section class="section" id="cara-kerja">
+    <div class="container">
+        <div class="section-head reveal">
+            <span class="eyebrow">Cara Kerja</span>
+            <h2>Mulai dalam 5 langkah sederhana</h2>
+            <p>Tidak perlu pelatihan khusus. Ikuti langkah berikut dan bisnis Anda siap berjalan.</p>
+        </div>
+
+        <ol class="steps">
+            <li class="step reveal">
+                <span class="step-num">1</span>
+                <span class="step-icon"><i data-lucide="user-plus"></i></span>
+                <h3>Buat akun</h3>
+                <p>Daftar gratis dengan nama dan email Anda.</p>
+            </li>
+            <li class="step reveal">
+                <span class="step-num">2</span>
+                <span class="step-icon"><i data-lucide="building-2"></i></span>
+                <h3>Lengkapi info bisnis</h3>
+                <p>Isi nama usaha, alamat, dan pengaturan pajak.</p>
+            </li>
+            <li class="step reveal">
+                <span class="step-num">3</span>
+                <span class="step-icon"><i data-lucide="package-plus"></i></span>
+                <h3>Tambahkan produk</h3>
+                <p>Masukkan produk, harga, dan jumlah stok.</p>
+            </li>
+            <li class="step reveal">
+                <span class="step-num">4</span>
+                <span class="step-icon"><i data-lucide="receipt"></i></span>
+                <h3>Mulai transaksi</h3>
+                <p>Layani pelanggan lewat halaman kasir.</p>
+            </li>
+            <li class="step reveal">
+                <span class="step-num">5</span>
+                <span class="step-icon"><i data-lucide="trending-up"></i></span>
+                <h3>Pantau perkembangan</h3>
+                <p>Lihat grafik dan laporan bisnis kapan saja.</p>
+            </li>
+        </ol>
+    </div>
+</section>
+
+<!-- ================= PERAN TIM (INTERAKTIF) ================= -->
+<section class="section section-alt" id="peran">
+    <div class="container">
+        <div class="section-head reveal">
+            <span class="eyebrow">Hak Akses Terpisah</span>
+            <h2>Dirancang khusus untuk setiap peran di tim Anda</h2>
+            <p>Setiap anggota tim mendapatkan tampilan dan izin akses sesuai tanggung jawabnya — lebih aman dan fokus.</p>
+        </div>
+
+        <div class="role-tabs reveal" role="tablist" aria-label="Pilih peran pengguna">
+            <button type="button" class="role-tab is-active" data-role-tab="owner"><i data-lucide="crown"></i> Pemilik Usaha (Owner)</button>
+            <button type="button" class="role-tab" data-role-tab="admin"><i data-lucide="shield-check"></i> Admin Operasional</button>
+            <button type="button" class="role-tab" data-role-tab="cashier"><i data-lucide="shopping-cart"></i> Petugas Kasir</button>
+        </div>
+
+        <div class="role-stage reveal">
+            <div class="role-panel is-active" data-role-panel="owner">
+                <div class="role-info">
+                    <span class="badge badge-blue">Akses Penuh</span>
+                    <h3>Kendali penuh atas keuangan, laporan, dan tim</h3>
+                    <p>Pantau kesehatan bisnis dari mana saja tanpa harus menanyakan rekap manual ke karyawan setiap malam.</p>
+                    <ul class="role-checks">
+                        <li><i data-lucide="check-circle-2"></i> Pantau penjualan, kas, dan estimasi laba bersih real-time</li>
+                        <li><i data-lucide="check-circle-2"></i> Kelola akun Admin &amp; Kasir serta pantau Activity Log</li>
+                        <li><i data-lucide="check-circle-2"></i> Atur pajak otomatis, logo, dan tampilan struk usaha</li>
+                        <li><i data-lucide="check-circle-2"></i> Ekspor laporan bisnis lengkap ke PDF &amp; Excel</li>
+                    </ul>
+                </div>
+                <div class="role-card-visual">
+                    <div class="rv-head"><i data-lucide="crown"></i><span>Ringkasan Owner</span></div>
+                    <div class="rv-metric"><span>Saldo Seluruh Akun</span><strong>Rp 48.250.000</strong></div>
+                    <div class="rv-metric"><span>Laba Bersih Bulan Ini</span><strong class="text-green">+ Rp 14.800.000</strong></div>
+                    <div class="rv-metric"><span>Tim Aktif</span><strong>1 Owner · 1 Admin · 2 Kasir</strong></div>
+                </div>
+            </div>
+
+            <div class="role-panel" data-role-panel="admin">
+                <div class="role-info">
+                    <span class="badge badge-green">Operasional</span>
+                    <h3>Kelola katalog produk, stok, dan supplier dengan rapi</h3>
+                    <p>Cocok untuk kepala toko atau staf administrasi yang bertugas menjaga ketersediaan barang dan data pelanggan.</p>
+                    <ul class="role-checks">
+                        <li><i data-lucide="check-circle-2"></i> Tambah &amp; perbarui kategori, produk, serta harga jual</li>
+                        <li><i data-lucide="check-circle-2"></i> Catat pembelian barang dari supplier &amp; penerimaan stok</li>
+                        <li><i data-lucide="check-circle-2"></i> Pantau peringatan stok menipis dan stok opname</li>
+                        <li><i data-lucide="check-circle-2"></i> Tidak dapat mengubah pengaturan inti usaha atau akun Owner</li>
+                    </ul>
+                </div>
+                <div class="role-card-visual">
+                    <div class="rv-head"><i data-lucide="shield-check"></i><span>Ringkasan Admin</span></div>
+                    <div class="rv-metric"><span>Total Produk Aktif</span><strong>142 Produk</strong></div>
+                    <div class="rv-metric"><span>Perlu Restock</span><strong style="color:var(--yellow-600);">4 Item Menipis</strong></div>
+                    <div class="rv-metric"><span>Pembelian Bulan Ini</span><strong>12 PO Diterima</strong></div>
+                </div>
+            </div>
+
+            <div class="role-panel" data-role-panel="cashier">
+                <div class="role-info">
+                    <span class="badge badge-yellow">Transaksi Cepat</span>
+                    <h3>Fokus melayani pelanggan lebih cepat tanpa salah hitung</h3>
+                    <p>Antarmuka kasir yang bersih dan ramah layar sentuh, mempercepat antrean di jam ramai.</p>
+                    <ul class="role-checks">
+                        <li><i data-lucide="check-circle-2"></i> Cari produk berdasarkan nama, SKU, atau filter kategori</li>
+                        <li><i data-lucide="check-circle-2"></i> Hitung total, diskon, pajak, dan kembalian otomatis</li>
+                        <li><i data-lucide="check-circle-2"></i> Terima Tunai, QRIS, Transfer Bank, dan E-Wallet</li>
+                        <li><i data-lucide="check-circle-2"></i> Cetak struk langsung &amp; lihat riwayat transaksi sendiri</li>
+                    </ul>
+                </div>
+                <div class="role-card-visual">
+                    <div class="rv-head"><i data-lucide="shopping-cart"></i><span>Ringkasan Kasir</span></div>
+                    <div class="rv-metric"><span>Transaksi Shift Ini</span><strong>38 Struk Selesai</strong></div>
+                    <div class="rv-metric"><span>Total Penjualan Shift</span><strong class="text-green">Rp 3.420.000</strong></div>
+                    <div class="rv-metric"><span>Kecepatan Checkout</span><strong>&lt; 10 Detik / Struk</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= PERBANDINGAN MANUAL VS CASHFLOW ================= -->
+<section class="section">
+    <div class="container">
+        <div class="section-head reveal">
+            <span class="eyebrow">Mengapa Beralih?</span>
+            <h2>Tinggalkan pencatatan manual yang rawan selisih</h2>
+            <p>Lihat perbedaan pengelolaan bisnis sebelum dan sesudah menggunakan CASHFLOW.</p>
+        </div>
+
+        <div class="compare-grid">
+            <div class="compare-card is-before reveal">
+                <div class="compare-head">
+                    <span class="compare-badge bad"><i data-lucide="x-circle"></i> Cara Manual</span>
+                    <h3>Buku Catatan &amp; Spreadsheet</h3>
+                </div>
+                <ul>
+                    <li><i data-lucide="x"></i> Harus rekap ulang penjualan dan kas setiap tutup toko</li>
+                    <li><i data-lucide="x"></i> Stok sering selisih karena lupa dicatat saat ramai</li>
+                    <li><i data-lucide="x"></i> Sulit membedakan uang modal, omzet, dan keuntungan bersih</li>
+                    <li><i data-lucide="x"></i> Rawan salah hitung kembalian atau harga jual</li>
+                    <li><i data-lucide="x"></i> Laporan bulanan memakan waktu berjam-jam</li>
+                </ul>
+            </div>
+
+            <div class="compare-card is-after reveal">
+                <div class="compare-head">
+                    <span class="compare-badge good"><i data-lucide="check-circle-2"></i> Dengan CASHFLOW</span>
+                    <h3>Otomatis &amp; Terintegrasi</h3>
+                </div>
+                <ul>
+                    <li><i data-lucide="check"></i> Penjualan kasir langsung masuk ke laporan &amp; saldo kas</li>
+                    <li><i data-lucide="check"></i> Stok berkurang otomatis dengan peringatan stok menipis</li>
+                    <li><i data-lucide="check"></i> Laba kotor, laba bersih, dan saldo kas terpisah jelas</li>
+                    <li><i data-lucide="check"></i> Harga, diskon, pajak, dan kembalian dihitung otomatis</li>
+                    <li><i data-lucide="check"></i> Ekspor laporan ke PDF &amp; Excel cukup dengan 1 klik</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="section section-alt" id="faq">
+    <div class="container faq-wrap">
+        <div class="section-head reveal">
+            <span class="eyebrow">FAQ</span>
+            <h2>Pertanyaan yang sering diajukan</h2>
+            <p>Belum menemukan jawaban? Hubungi tim kami melalui kontak di bawah.</p>
+        </div>
+
+        <div class="faq" id="faqList">
+            <div class="faq-item reveal">
+                <button class="faq-q" aria-expanded="false">
+                    Apakah saya perlu keahlian akuntansi untuk memakai CASHFLOW?
+                    <i data-lucide="chevron-down"></i>
+                </button>
+                <div class="faq-a"><p>Tidak. Semua perhitungan seperti total, kembalian, keuntungan, dan saldo dilakukan otomatis. Anda cukup mencatat transaksi seperti biasa.</p></div>
+            </div>
+            <div class="faq-item reveal">
+                <button class="faq-q" aria-expanded="false">
+                    Bisakah CASHFLOW digunakan di smartphone?
+                    <i data-lucide="chevron-down"></i>
+                </button>
+                <div class="faq-a"><p>Bisa. CASHFLOW berjalan di browser dan tampilannya menyesuaikan layar laptop, tablet, maupun smartphone, termasuk halaman kasir.</p></div>
+            </div>
+            <div class="faq-item reveal">
+                <button class="faq-q" aria-expanded="false">
+                    Apakah karyawan saya bisa memakai akun sendiri?
+                    <i data-lucide="chevron-down"></i>
+                </button>
+                <div class="faq-a"><p>Bisa. Pemilik usaha dapat membuat akun Admin dan Kasir. Setiap peran hanya dapat mengakses menu yang sesuai dengan tugasnya.</p></div>
+            </div>
+            <div class="faq-item reveal">
+                <button class="faq-q" aria-expanded="false">
+                    Metode pembayaran apa saja yang didukung di kasir?
+                    <i data-lucide="chevron-down"></i>
+                </button>
+                <div class="faq-a"><p>Tunai, transfer bank, QRIS, dan e-wallet. Setiap pembayaran otomatis tercatat ke akun kas atau rekening yang sesuai.</p></div>
+            </div>
+            <div class="faq-item reveal">
+                <button class="faq-q" aria-expanded="false">
+                    Apakah laporan bisa diunduh?
+                    <i data-lucide="chevron-down"></i>
+                </button>
+                <div class="faq-a"><p>Ya. Laporan penjualan, pemasukan, pengeluaran, laba rugi, dan stok dapat difilter berdasarkan tanggal lalu diekspor ke PDF atau Excel.</p></div>
+            </div>
+            <div class="faq-item reveal">
+                <button class="faq-q" aria-expanded="false">
+                    Apakah data bisnis saya aman?
+                    <i data-lucide="chevron-down"></i>
+                </button>
+                <div class="faq-a"><p>Password disimpan dalam bentuk terenkripsi, setiap akses diperiksa di server, dan data setiap bisnis dipisahkan sehingga tidak tercampur dengan bisnis lain.</p></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-box reveal">
+            <div>
+                <h2>Siap merapikan bisnis Anda?</h2>
+                <p>Buat akun dalam hitungan menit dan mulai catat transaksi pertama hari ini.</p>
+            </div>
+            <a th:href="@{/register}" class="btn btn-lg btn-white">Mulai Sekarang <i data-lucide="arrow-right"></i></a>
+        </div>
+    </div>
+</section>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer">
+    <div class="container footer-grid">
+        <div class="footer-brand">
+            <a th:replace="~{fragments/public :: logo}"></a>
+            <p>Platform manajemen bisnis dan keuangan all-in-one untuk toko, kafe, restoran, dan UMKM di Indonesia.</p>
+        </div>
+        <div>
+            <h4>Navigasi</h4>
+            <ul>
+                <li><a href="#beranda">Beranda</a></li>
+                <li><a href="#fitur">Fitur</a></li>
+                <li><a href="#keunggulan">Keunggulan</a></li>
+                <li><a href="#cara-kerja">Cara Kerja</a></li>
+                <li><a href="#faq">FAQ</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4>Akun</h4>
+            <ul>
+                <li><a th:href="@{/login}">Login</a></li>
+                <li><a th:href="@{/register}">Daftar</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4>Kontak</h4>
+            <ul class="footer-contact">
+                <li><i data-lucide="mail"></i> <a href="mailto:halo@cashflow.id">halo@cashflow.id</a></li>
+                <li><i data-lucide="phone"></i> <a href="tel:+6281234567890">+62 812-3456-7890</a></li>
+                <li><i data-lucide="map-pin"></i> Jakarta, Indonesia</li>
+            </ul>
+        </div>
+    </div>
+    <div class="container footer-bottom">
+        <p>&copy; <span th:text="${#temporals.year(#temporals.createNow())}">2026</span> CASHFLOW. Seluruh hak cipta dilindungi.</p>
+    </div>
+</footer>
+
+<!-- Back to top -->
+<button type="button" class="back-top" id="backTop" aria-label="Kembali ke atas" hidden>
+    <i data-lucide="arrow-up"></i>
+</button>
+
+<th:block th:replace="~{fragments/public :: scripts}"></th:block>
+<script th:src="@{/js/landing.js}"></script>
+</body>
+</html>
