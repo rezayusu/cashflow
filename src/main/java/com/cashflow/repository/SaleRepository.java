@@ -1,6 +1,7 @@
 package com.cashflow.repository;
 
 import com.cashflow.entity.Sale;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -18,6 +19,37 @@ public interface SaleRepository extends JpaRepository<Sale, Long> {
 
     @Query("SELECT s FROM Sale s LEFT JOIN FETCH s.user LEFT JOIN FETCH s.customer WHERE s.business.id = :businessId AND s.createdAt >= :start AND s.createdAt < :end ORDER BY s.createdAt DESC")
     List<Sale> findByBusinessIdAndPeriod(@Param("businessId") Long businessId, @Param("start") OffsetDateTime start, @Param("end") OffsetDateTime end);
+
+    @Query(value = "SELECT s FROM Sale s LEFT JOIN FETCH s.user u LEFT JOIN FETCH s.customer c " +
+            "WHERE s.business.id = :businessId AND s.createdAt >= :start AND s.createdAt < :end " +
+            "AND (LOWER(s.invoiceNumber) LIKE :pattern OR LOWER(COALESCE(c.name, '')) LIKE :pattern " +
+            "OR LOWER(COALESCE(u.name, '')) LIKE :pattern) ORDER BY s.createdAt DESC",
+            countQuery = "SELECT COUNT(s) FROM Sale s LEFT JOIN s.user u LEFT JOIN s.customer c " +
+                    "WHERE s.business.id = :businessId AND s.createdAt >= :start AND s.createdAt < :end " +
+                    "AND (LOWER(s.invoiceNumber) LIKE :pattern OR LOWER(COALESCE(c.name, '')) LIKE :pattern " +
+                    "OR LOWER(COALESCE(u.name, '')) LIKE :pattern)")
+    Page<Sale> searchByBusinessId(@Param("businessId") Long businessId,
+                                  @Param("start") OffsetDateTime start,
+                                  @Param("end") OffsetDateTime end,
+                                  @Param("pattern") String pattern,
+                                  Pageable pageable);
+
+    @Query(value = "SELECT s FROM Sale s LEFT JOIN FETCH s.user u LEFT JOIN FETCH s.customer c " +
+            "WHERE s.business.id = :businessId AND s.user.id = :userId " +
+            "AND s.createdAt >= :start AND s.createdAt < :end " +
+            "AND (LOWER(s.invoiceNumber) LIKE :pattern OR LOWER(COALESCE(c.name, '')) LIKE :pattern " +
+            "OR LOWER(COALESCE(u.name, '')) LIKE :pattern) ORDER BY s.createdAt DESC",
+            countQuery = "SELECT COUNT(s) FROM Sale s LEFT JOIN s.user u LEFT JOIN s.customer c " +
+                    "WHERE s.business.id = :businessId AND s.user.id = :userId " +
+                    "AND s.createdAt >= :start AND s.createdAt < :end " +
+                    "AND (LOWER(s.invoiceNumber) LIKE :pattern OR LOWER(COALESCE(c.name, '')) LIKE :pattern " +
+                    "OR LOWER(COALESCE(u.name, '')) LIKE :pattern)")
+    Page<Sale> searchByBusinessIdAndUserId(@Param("businessId") Long businessId,
+                                           @Param("userId") Long userId,
+                                           @Param("start") OffsetDateTime start,
+                                           @Param("end") OffsetDateTime end,
+                                           @Param("pattern") String pattern,
+                                           Pageable pageable);
 
     @Query("SELECT s FROM Sale s LEFT JOIN FETCH s.user LEFT JOIN FETCH s.customer WHERE s.business.id = :businessId AND s.user.id = :userId AND s.createdAt >= :start AND s.createdAt < :end ORDER BY s.createdAt DESC")
     List<Sale> findByBusinessIdAndUserIdAndPeriod(@Param("businessId") Long businessId, @Param("userId") Long userId, @Param("start") OffsetDateTime start, @Param("end") OffsetDateTime end);

@@ -9,16 +9,20 @@ import com.cashflow.repository.SaleRepository;
 import com.cashflow.security.CustomUserDetails;
 import com.cashflow.security.SecurityUtil;
 import com.cashflow.service.PosService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
-import java.util.List;
+
 
 @Controller
 @RequestMapping("/transactions")
@@ -44,6 +48,8 @@ public class TransactionController {
     @GetMapping
     public String index(@RequestParam(required = false) LocalDate startDate,
                         @RequestParam(required = false) LocalDate endDate,
+                        @RequestParam(required = false) String q,
+                        @RequestParam(defaultValue = "0") int page,
                         Model model) {
         CustomUserDetails user = SecurityUtil.currentUser();
         LocalDate end = endDate != null ? endDate : LocalDate.now(JAKARTA);
@@ -51,13 +57,27 @@ public class TransactionController {
         OffsetDateTime startDt = start.atStartOfDay(JAKARTA).toOffsetDateTime();
         OffsetDateTime endDt = end.plusDays(1).atStartOfDay(JAKARTA).toOffsetDateTime();
 
-        List<Sale> sales = user.isCashier()
-                ? saleRepository.findByBusinessIdAndUserIdAndPeriod(user.getBusinessId(), user.getUserId(), startDt, endDt)
-                : saleRepository.findByBusinessIdAndPeriod(user.getBusinessId(), startDt, endDt);
+        String keyword = q != null ? q.trim() : "";
+        String pattern = "%" + keyword.toLowerCase() + "%";
+        PageRequest pageable = PageRequest.of(Math.max(page, 0), 20);
 
-        model.addAttribute("sales", sales);
+        Page<Sale> salesPage = user.isCashier()
+                ? saleRepository.searchByBusinessIdAndUserId(user.getBusinessId(), user.getUserId(),
+                        startDt, endDt, pattern, pageable)
+                : saleRepository.searchByBusinessId(user.getBusinessId(), startDt, endDt, pattern, pageable);
+
+        StringBuilder extra = new StringBuilder();
+        extra.append("&startDate=").append(start).append("&endDate=").append(end);
+        if (!keyword.isEmpty()) {
+            extra.append("&q=").append(URLEncoder.encode(keyword, StandardCharsets.UTF_8));
+        }
+
+        model.addAttribute("salesPage", salesPage);
+        model.addAttribute("sales", salesPage.getContent());
         model.addAttribute("startDate", start);
         model.addAttribute("endDate", end);
+        model.addAttribute("q", keyword);
+        model.addAttribute("extraQuery", extra.toString());
         return "transactions/index";
     }
 

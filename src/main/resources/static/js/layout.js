@@ -23,6 +23,28 @@
   if (closeBtn) closeBtn.addEventListener('click', () => toggleSidebar(false));
   if (backdrop) backdrop.addEventListener('click', () => toggleSidebar(false));
 
+  /* ---------- Sidebar desktop pin toggle (default: minimized icon rail) ---------- */
+  const pinBtn = document.getElementById('sidebarPin');
+  function applyPinnedState(pinned) {
+    if (!sidebar) return;
+    sidebar.classList.toggle('is-pinned', pinned);
+    document.body.classList.toggle('sidebar-pinned', pinned);
+    if (pinBtn) {
+      pinBtn.setAttribute('aria-pressed', String(pinned));
+      pinBtn.title = pinned ? 'Lepas kunci sidebar (kembali minimize)' : 'Kunci sidebar agar tetap melebar';
+    }
+  }
+  if (sidebar && pinBtn) {
+    const saved = localStorage.getItem('cf_sidebar_pinned') === 'true';
+    applyPinnedState(saved);
+    pinBtn.addEventListener('click', () => {
+      const next = !sidebar.classList.contains('is-pinned');
+      localStorage.setItem('cf_sidebar_pinned', String(next));
+      applyPinnedState(next);
+      pinBtn.blur();
+    });
+  }
+
   /* ---------- Generic Modal Helpers ---------- */
   CF.openModal = function (id) {
     const el = document.getElementById(id);
@@ -159,5 +181,202 @@
     if (body && body.dataset.onboardingCompleted === 'false') {
       CF.startOnboarding(false);
     }
+  });
+})();
+
+/* =========================================================
+   CASHFLOW — PJAX Smooth Navigation (Pindah Menu Tanpa Reload)
+   ========================================================= */
+(function () {
+  'use strict';
+
+  const GLOBAL_SCRIPTS = ['lucide.min.js', '/js/app.js', '/js/layout.js'];
+  let navBusy = false;
+
+  function ensureBar() {
+    let bar = document.getElementById('pjaxBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'pjaxBar';
+      bar.className = 'pjax-bar';
+      document.body.appendChild(bar);
+    }
+    return bar;
+  }
+
+  function isGlobalScript(src) {
+    return src && GLOBAL_SCRIPTS.some(g => src.includes(g));
+  }
+
+  function syncStylesheets(newDoc) {
+    const existing = new Set(Array.from(document.querySelectorAll('head link[rel="stylesheet"]')).map(l => l.getAttribute('href')));
+    const promises = [];
+    newDoc.querySelectorAll('head link[rel="stylesheet"]').forEach(link => {
+      const href = link.getAttribute('href');
+      if (href && !existing.has(href)) {
+        const el = document.createElement('link');
+        el.rel = 'stylesheet';
+        el.href = href;
+        promises.push(new Promise(resolve => { el.onload = resolve; el.onerror = resolve; }));
+        document.head.appendChild(el);
+      }
+    });
+    return Promise.all(promises);
+  }
+
+  function runPageScripts(newDoc) {
+    // Hapus skrip halaman dinamis sebelumnya
+    document.querySelectorAll('script[data-pjax-script]').forEach(s => s.remove());
+    const scripts = Array.from(newDoc.querySelectorAll('body script')).filter(s => {
+      const src = s.getAttribute('src');
+      return !isGlobalScript(src);
+    });
+
+    return scripts.reduce((chain, oldScript) => chain.then(() => new Promise(resolve => {
+      const src = oldScript.getAttribute('src');
+      // Hindari muat ulang library vendor berat jika sudah ada di halaman
+      if (src && src.includes('chart.umd.min.js') && window.Chart) return resolve();
+      if (src && src.includes('qrcode.min.js') && window.QRCode) return resolve();
+
+      const s = document.createElement('script');
+      s.setAttribute('data-pjax-script', '1');
+      if (src) {
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = resolve;
+        document.body.appendChild(s);
+      } else {
+        s.textContent = oldScript.textContent;
+        document.body.appendChild(s);
+        resolve();
+      }
+    })), Promise.resolve());
+  }
+
+  function updateActiveNav(pathname) {
+    document.querySelectorAll('.sidebar-nav a.nav-item').forEach(a => {
+      const href = new URL(a.href, window.location.origin).pathname;
+      const active = href === '/dashboard'
+        ? pathname === '/dashboard'
+        : pathname === href || pathname.startsWith(href + '/');
+      a.classList.toggle('is-active', active);
+    });
+  }
+
+  async function navigate(url, pushState) {
+    if (navBusy) return;
+    navBusy = true;
+    const bar = ensureBar();
+    const main = document.querySelector('main.page-content');
+    bar.classList.remove('is-done');
+    bar.classList.add('is-loading');
+    if (main) main.classList.add('is-swapping');
+
+    try {
+      const res = await fetch(url, {
+        credentials: 'same-origin',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+      });
+      const finalUrl = res.url || url;
+      const finalPath = new URL(finalUrl, window.location.origin).pathname;
+
+      // Jika dialihkan ke halaman login/publik atau bukan HTML, lakukan reload normal
+      const ctype = res.headers.get('content-type') || '';
+      if (!res.ok || !ctype.includes('text/html') || finalPath === '/login' || finalPath === '/') {
+        window.location.href = finalUrl;
+        return;
+      }
+
+      const html = await res.text();
+      const newDoc = new DOMParser().parseFromString(html, 'text/html');
+      const newMain = newDoc.querySelector('main.page-content');
+      if (!newMain || !main) {
+        window.location.href = finalUrl;
+        return;
+      }
+
+      // 1. Pastikan stylesheet halaman (mis. pos.css) termuat sebelum konten tampil
+      await syncStylesheets(newDoc);
+
+      // 2. Perbarui title, topbar, dan token CSRF meta
+      document.title = newDoc.title || document.title;
+      const newCsrf = newDoc.querySelector('meta[name="_csrf"]');
+      const curCsrf = document.querySelector('meta[name="_csrf"]');
+      if (newCsrf && curCsrf) curCsrf.content = newCsrf.content;
+
+      const curTopTitle = document.querySelector('.topbar-title');
+      const newTopTitle = newDoc.querySelector('.topbar-title');
+      if (curTopTitle && newTopTitle) curTopTitle.textContent = newTopTitle.textContent;
+
+      const curTopRight = document.querySelector('.topbar-right');
+      const newTopRight = newDoc.querySelector('.topbar-right');
+      if (curTopRight && newTopRight) curTopRight.innerHTML = newTopRight.innerHTML;
+
+      // 3. Ganti modal halaman (pertahankan onboardingModal)
+      document.querySelectorAll('body > .modal-backdrop').forEach(m => {
+        if (m.id !== 'onboardingModal') m.remove();
+      });
+      const onboarding = document.getElementById('onboardingModal');
+      newDoc.querySelectorAll('body > .modal-backdrop').forEach(m => {
+        if (m.id !== 'onboardingModal') {
+          const cloned = document.importNode(m, true);
+          if (onboarding) onboarding.before(cloned);
+          else document.body.appendChild(cloned);
+        }
+      });
+
+      // 4. Tukar konten utama dengan animasi masuk halus
+      main.innerHTML = newMain.innerHTML;
+      main.classList.remove('is-swapping', 'is-entered');
+      void main.offsetWidth;
+      main.classList.add('is-entered');
+
+      // 5. Perbarui URL & menu aktif
+      if (pushState) history.pushState({ pjax: true }, '', finalUrl);
+      updateActiveNav(finalPath);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+
+      // Tutup drawer mobile jika sedang terbuka
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebarBackdrop');
+      if (sb && sb.classList.contains('is-open')) {
+        sb.classList.remove('is-open');
+        if (bd) bd.classList.remove('is-open');
+        document.body.style.overflow = '';
+      }
+
+      // 6. Jalankan ulang ikon & skrip halaman baru
+      if (window.CF) CF.icons();
+      await runPageScripts(newDoc);
+      if (window.CF) CF.icons();
+    } catch (_) {
+      window.location.href = url;
+    } finally {
+      navBusy = false;
+      bar.classList.remove('is-loading');
+      bar.classList.add('is-done');
+    }
+  }
+
+  // Intercept klik menu sidebar & tombol Kasir di topbar
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const link = e.target.closest('.sidebar-nav a.nav-item, a.sidebar-biz, .topbar a[href^="/"]');
+    if (!link) return;
+    if (link.target && link.target !== '_self') return;
+    const url = new URL(link.href, window.location.origin);
+    if (url.origin !== window.location.origin) return;
+    if (url.pathname.startsWith('/reports/export/')) return;
+    if (url.pathname === window.location.pathname && url.search === window.location.search) {
+      e.preventDefault();
+      return;
+    }
+    e.preventDefault();
+    navigate(url.href, true);
+  });
+
+  // Dukung tombol Back / Forward browser
+  window.addEventListener('popstate', () => {
+    navigate(window.location.href, false);
   });
 })();

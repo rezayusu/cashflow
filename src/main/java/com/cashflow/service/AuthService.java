@@ -108,4 +108,32 @@ public class AuthService {
                 "Pendaftaran usaha baru: " + business.getName());
         return user;
     }
+
+    @Transactional
+    public void changePassword(Long businessId, Long userId, String currentPassword,
+                               String newPassword, String confirmPassword) {
+        if (currentPassword == null || currentPassword.isBlank()) {
+            throw new BusinessException("Password lama wajib diisi.");
+        }
+        if (newPassword == null || newPassword.length() < 6) {
+            throw new BusinessException("Password baru minimal 6 karakter.");
+        }
+        if (!newPassword.equals(confirmPassword)) {
+            throw new BusinessException("Konfirmasi password baru tidak cocok.");
+        }
+        if (newPassword.equals(currentPassword)) {
+            throw new BusinessException("Password baru tidak boleh sama dengan password lama.");
+        }
+
+        User user = userRepository.findByIdAndBusinessId(userId, businessId)
+                .orElseThrow(() -> new BusinessException("Pengguna tidak ditemukan."));
+        if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
+            throw new BusinessException("Password lama tidak sesuai.");
+        }
+
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+        activityLogService.log(businessId, userId, "CHANGE_PASSWORD",
+                "Pengguna " + user.getUsername() + " mengganti password sendiri");
+    }
 }

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('Detail Pembelian')}"></th:block>
+</head>
+<body class="app-body" th:attr="data-onboarding-completed=${onboardingCompleted}">
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Detail Pembelian')}"></header>
+        <main class="page-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="page-header">
+                <div>
+                    <a th:href="@{/purchases}" class="btn btn-ghost btn-sm" style="margin-bottom:.35rem;"><i data-lucide="arrow-left"></i> Kembali</a>
+                    <h1 th:text="${purchase.invoiceNumber}">PO</h1>
+                    <p>
+                        <span th:text="'Supplier: ' + ${purchase.supplier.name}">Supplier</span>
+                        <span> &middot; </span>
+                        <span th:text="'Tanggal: ' + ${#temporals.format(purchase.purchaseDate, 'dd MMM yyyy')}">Tanggal</span>
+                    </p>
+                </div>
+                <div class="page-actions">
+                    <span class="badge" th:classappend="${purchase.status == 'RECEIVED' ? 'badge-green' : (purchase.status == 'CANCELLED' ? 'badge-red' : 'badge-yellow')}"
+                          th:text="${purchase.status == 'RECEIVED' ? 'Diterima' : (purchase.status == 'CANCELLED' ? 'Batal' : 'Draft')}"></span>
+                    <form th:if="${purchase.status == 'DRAFT'}" th:action="@{/purchases/{id}/receive(id=${purchase.id})}" method="post"
+                          data-confirm="Seluruh barang pada faktur ini akan langsung ditambahkan ke stok produk."
+                          data-confirm-title="Terima Stok Pembelian?"
+                          data-confirm-ok="Ya, Terima Stok"
+                          data-confirm-type="success">
+                        <button type="submit" class="btn btn-success"><i data-lucide="package-check"></i> Terima Stok</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="stats-grid cols-3">
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">Total Pembelian</div>
+                        <div class="stat-value" th:text="'Rp ' + ${#numbers.formatDecimal(purchase.total, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
+                    </div>
+                    <span class="stat-icon blue"><i data-lucide="shopping-bag"></i></span>
+                </div>
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">Sudah Dibayar</div>
+                        <div class="stat-value text-green" th:text="'Rp ' + ${#numbers.formatDecimal(paidAmount, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
+                    </div>
+                    <span class="stat-icon green"><i data-lucide="wallet"></i></span>
+                </div>
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">Sisa Pembayaran</div>
+                        <div class="stat-value" th:classappend="${remainingAmount.compareTo(T(java.math.BigDecimal).ZERO) > 0 ? ' text-red' : ' text-green'}"
+                             th:text="'Rp ' + ${#numbers.formatDecimal(remainingAmount, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
+                    </div>
+                    <span class="stat-icon yellow"><i data-lucide="receipt"></i></span>
+                </div>
+            </div>
+
+            <div class="grid-2 grid-2-equal">
+                <div class="panel">
+                    <div class="panel-head">
+                        <h2>Daftar Item Pembelian</h2>
+                        <span class="badge badge-blue" th:text="${#lists.size(purchase.items)} + ' item'"></span>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead>
+                            <tr>
+                                <th>Produk</th>
+                                <th class="text-right">Jumlah</th>
+                                <th class="text-right">Harga Beli</th>
+                                <th class="text-right">Subtotal</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="item : ${purchase.items}">
+                                <td>
+                                    <div class="fw-600" th:text="${item.product.name}">Produk</div>
+                                    <div class="text-muted" style="font-size:11px;" th:text="${item.product.sku}">SKU</div>
+                                </td>
+                                <td class="text-right" th:text="${#numbers.formatDecimal(item.quantity, 1, 0)} + ' ' + ${item.product.unit}">0</td>
+                                <td class="text-right" th:text="'Rp ' + ${#numbers.formatDecimal(item.purchasePrice, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                                <td class="text-right fw-600" th:text="'Rp ' + ${#numbers.formatDecimal(item.subtotal, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                            </tr>
+                            </tbody>
+                            <tfoot>
+                            <tr>
+                                <th colspan="3" class="text-right">Total PO</th>
+                                <th class="text-right" th:text="'Rp ' + ${#numbers.formatDecimal(purchase.total, 1, 'POINT', 0, 'COMMA')}">Rp 0</th>
+                            </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head">
+                        <h2>Riwayat Pembayaran</h2>
+                        <button type="button" class="btn btn-success btn-sm" th:if="${remainingAmount.compareTo(T(java.math.BigDecimal).ZERO) > 0}"
+                                data-modal-open="purchasePayModal"><i data-lucide="plus"></i> Catat Pembayaran</button>
+                    </div>
+                    <div class="table-wrap" th:if="${!#lists.isEmpty(payments)}">
+                        <table class="table">
+                            <thead>
+                            <tr><th>Tanggal</th><th>Akun</th><th class="text-right">Nominal</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="pay : ${payments}">
+                                <td th:text="${#temporals.format(pay.paymentDate, 'dd MMM yyyy HH:mm')}">-</td>
+                                <td class="fw-600" th:text="${pay.cashAccount.name}">Kas</td>
+                                <td class="text-right text-red" th:text="'Rp ' + ${#numbers.formatDecimal(pay.amount, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="empty-state" th:if="${#lists.isEmpty(payments)}">
+                        <i data-lucide="wallet"></i>
+                        <h3>Belum ada pembayaran</h3>
+                        <p>Catat pembayaran ke supplier untuk mengurangi sisa tagihan.</p>
+                    </div>
+                    <div class="panel-body" th:if="${remainingAmount.compareTo(T(java.math.BigDecimal).ZERO) > 0 and purchase.status == 'DRAFT'}">
+                        <div class="alert alert-info" style="margin:0;">
+                            <i data-lucide="info"></i>
+                            <span>Pembelian masih berstatus Draft. Anda tetap dapat mencatat pembayaran, namun jangan lupa menerima stoknya.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Modal Catat Pembayaran Pembelian -->
+<div class="modal-backdrop" id="purchasePayModal">
+    <div class="modal">
+        <div class="modal-head"><h3>Bayar Pembelian</h3><button type="button" class="btn btn-ghost btn-sm" data-modal-close="purchasePayModal"><i data-lucide="x"></i></button></div>
+        <form th:action="@{/purchases/{id}/pay(id=${purchase.id})}" method="post">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Sumber Akun *</label>
+                    <select class="form-control" name="cashAccountId" required>
+                        <option th:each="a : ${cashAccounts}" th:value="${a.id}" th:text="${a.name}"></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Nominal Pembayaran (Rp) *</label>
+                    <input type="number" step="0.01" min="0.01" max="9999999999999.99" class="form-control"
+                           name="amount" th:value="${remainingAmount}" required>
+                </div>
+                <div class="alert alert-info" style="margin:0;">
+                    <i data-lucide="info"></i>
+                    <span th:text="'Sisa tagihan saat ini: Rp ' + ${#numbers.formatDecimal(remainingAmount, 1, 'POINT', 0, 'COMMA')}"></span>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-secondary btn-sm" data-modal-close="purchasePayModal">Batal</button>
+                <button type="submit" class="btn btn-success btn-sm">Simpan Pembayaran</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: onboarding}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

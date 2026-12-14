@@ -65,8 +65,8 @@
                                 <th>No. Invoice</th>
                                 <th>Waktu</th>
                                 <th>Pelanggan</th>
-                                <th class="text-right">Total</th>
-                                <th>Status</th>
+                                <th>Total</th>
+                                <th class="text-center">Status</th>
                                 <th class="text-right">Aksi</th>
                             </tr>
                             </thead>
@@ -75,9 +75,9 @@
                                 <td class="fw-600" th:text="${s.invoiceNumber}">INV-001</td>
                                 <td th:text="${#temporals.format(s.createdAt, 'dd MMM yyyy HH:mm')}">01 Jan</td>
                                 <td th:text="${s.customer != null ? s.customer.name : 'Umum'}">Umum</td>
-                                <td class="text-right fw-600" th:text="'Rp ' + ${#numbers.formatDecimal(s.total, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
-                                <td><span class="badge" th:classappend="${s.status == 'COMPLETED' ? 'badge-green' : 'badge-red'}" th:text="${s.status == 'COMPLETED' ? 'Selesai' : 'Dibatalkan'}"></span></td>
-                                <td class="text-right"><a th:href="@{/transactions/{id}(id=${s.id})}" class="btn btn-ghost btn-sm">Struk</a></td>
+                                <td class="fw-600" style="white-space:nowrap;" th:text="'Rp ' + ${#numbers.formatDecimal(s.total, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                                <td class="text-center"><span class="badge" th:classappend="${s.status == 'COMPLETED' ? 'badge-green' : 'badge-red'}" th:text="${s.status == 'COMPLETED' ? 'Selesai' : 'Dibatalkan'}"></span></td>
+                                <td class="text-right"><a th:href="@{/transactions/{id}(id=${s.id})}" class="btn btn-secondary btn-sm">Struk</a></td>
                             </tr>
                             </tbody>
                         </table>
@@ -237,16 +237,16 @@
                                 <tr>
                                     <th>Invoice</th>
                                     <th>Kasir</th>
-                                    <th class="text-right">Total</th>
-                                    <th>Status</th>
+                                    <th>Total</th>
+                                    <th class="text-center">Status</th>
                                 </tr>
                                 </thead>
                                 <tbody>
                                 <tr th:each="s : ${recentSales}">
                                     <td><a th:href="@{/transactions/{id}(id=${s.id})}" class="fw-600" th:text="${s.invoiceNumber}">INV</a></td>
                                     <td th:text="${s.user != null ? s.user.name : '-'}">Kasir</td>
-                                    <td class="text-right fw-600" th:text="'Rp ' + ${#numbers.formatDecimal(s.total, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
-                                    <td><span class="badge" th:classappend="${s.status == 'COMPLETED' ? 'badge-green' : 'badge-red'}" th:text="${s.status == 'COMPLETED' ? 'Selesai' : 'Batal'}"></span></td>
+                                    <td class="fw-600" style="white-space:nowrap;" th:text="'Rp ' + ${#numbers.formatDecimal(s.total, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                                    <td class="text-center"><span class="badge" th:classappend="${s.status == 'COMPLETED' ? 'badge-green' : 'badge-red'}" th:text="${s.status == 'COMPLETED' ? 'Selesai' : 'Batal'}"></span></td>
                                 </tr>
                                 </tbody>
                             </table>
@@ -298,7 +298,7 @@
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 
 <th:block sec:authorize="hasAnyRole('OWNER','ADMIN')">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script th:src="@{/vendor/chart.umd.min.js}"></script>
     <script th:inline="javascript">
         (function () {
             const ctx = document.getElementById('salesChart');

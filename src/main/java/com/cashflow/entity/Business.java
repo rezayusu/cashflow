@@ -17,7 +17,7 @@ public class Business {
     @Column(columnDefinition = "text")
     private String address;
 
-    @Column(length = 25)
+    @Column(length = 12)
     private String phone;
 
     @Column(columnDefinition = "text")

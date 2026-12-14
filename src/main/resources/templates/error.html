@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/public :: head('Terjadi Kesalahan')}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="error-body">
+<div th:replace="~{fragments/error :: page('Oops', 'Terjadi Kesalahan', 'Permintaan Anda tidak dapat diproses saat ini. Silakan kembali ke dashboard dan coba lagi.', 'alert-triangle')}"></div>
+<th:block th:replace="~{fragments/public :: scripts}"></th:block>
+</body>
+</html>

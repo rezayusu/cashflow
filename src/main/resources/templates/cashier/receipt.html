@@ -19,7 +19,10 @@
                     <button type="button" class="btn btn-success btn-sm" onclick="window.print()"><i data-lucide="printer"></i> Cetak Struk</button>
                     <form sec:authorize="hasAnyRole('OWNER','ADMIN')" th:if="${sale.status == 'COMPLETED'}"
                           th:action="@{/transactions/{id}/cancel(id=${sale.id})}" method="post" style="display:inline;"
-                          onsubmit="return confirm('Batalkan transaksi ini? Stok barang dan saldo kas akan dikembalikan otomatis.');">
+                          data-confirm="Stok barang dan saldo kas akan dikembalikan secara otomatis."
+                          data-confirm-title="Batalkan Transaksi Ini?"
+                          data-confirm-ok="Ya, Batalkan"
+                          data-confirm-type="danger">
                         <button type="submit" class="btn btn-danger btn-sm"><i data-lucide="x-circle"></i> Batalkan Transaksi</button>
                     </form>
                 </div>
@@ -27,6 +30,10 @@
 
             <div class="receipt-card">
                 <div class="receipt-head">
+                    <img th:if="${currentBusiness != null && currentBusiness.logo != null && !currentBusiness.logo.isEmpty()}"
+                         th:src="${currentBusiness.logo}"
+                         alt="Logo Usaha"
+                         style="width:68px;height:68px;object-fit:contain;margin:0 auto .65rem;border-radius:10px;">
                     <h2 th:text="${businessName}">CASHFLOW</h2>
                     <p class="text-muted" style="font-size:12px;" th:if="${currentBusiness != null && currentBusiness.address != null}" th:text="${currentBusiness.address}"></p>
                     <p class="text-muted" style="font-size:12px;" th:if="${currentBusiness != null && currentBusiness.phone != null}" th:text="${currentBusiness.phone}"></p>

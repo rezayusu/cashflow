@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/public :: head('Terjadi Gangguan')}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="error-body">
+<div th:replace="~{fragments/error :: page('500', 'Terjadi Gangguan di Server', 'Maaf, sistem sedang mengalami kendala saat memproses permintaan Anda. Silakan coba lagi beberapa saat lagi.', 'server-crash')}"></div>
+<th:block th:replace="~{fragments/public :: scripts}"></th:block>
+</body>
+</html>

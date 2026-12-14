@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/public :: head('Halaman Tidak Ditemukan')}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="error-body">
+<div th:replace="~{fragments/error :: page('404', 'Halaman Tidak Ditemukan', 'Halaman yang Anda cari tidak ditemukan. Mungkin tautannya salah atau halaman sudah dipindahkan.', 'search-x')}"></div>
+<th:block th:replace="~{fragments/public :: scripts}"></th:block>
+</body>
+</html>

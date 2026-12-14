@@ -24,7 +24,8 @@ public class RegisterRequest {
     @Size(max = 150, message = "Email maksimal 150 karakter")
     private String email;
 
-    @Size(max = 25, message = "Nomor telepon maksimal 25 karakter")
+    @Size(max = 12, message = "Nomor telepon maksimal 12 karakter")
+    @Pattern(regexp = "^$|^[0-9]{8,12}$", message = "Nomor telepon harus berupa angka (8-12 digit)")
     private String phone;
 
     @NotBlank(message = "Password wajib diisi")

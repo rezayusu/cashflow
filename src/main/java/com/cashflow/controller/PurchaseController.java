@@ -1,5 +1,8 @@
 package com.cashflow.controller;
 
+import com.cashflow.dto.PurchaseCreateRequest;
+import com.cashflow.entity.Purchase;
+import com.cashflow.entity.PurchasePayment;
 import com.cashflow.exception.BusinessException;
 import com.cashflow.repository.*;
 import com.cashflow.security.SecurityUtil;
@@ -10,7 +13,9 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.util.List;
 
 @Controller
 @RequestMapping("/purchases")
@@ -20,17 +25,20 @@ public class PurchaseController {
     private final SupplierRepository supplierRepository;
     private final ProductRepository productRepository;
     private final CashAccountRepository cashAccountRepository;
+    private final PurchasePaymentRepository purchasePaymentRepository;
     private final PurchaseService purchaseService;
 
     public PurchaseController(PurchaseRepository purchaseRepository,
                               SupplierRepository supplierRepository,
                               ProductRepository productRepository,
                               CashAccountRepository cashAccountRepository,
+                              PurchasePaymentRepository purchasePaymentRepository,
                               PurchaseService purchaseService) {
         this.purchaseRepository = purchaseRepository;
         this.supplierRepository = supplierRepository;
         this.productRepository = productRepository;
         this.cashAccountRepository = cashAccountRepository;
+        this.purchasePaymentRepository = purchasePaymentRepository;
         this.purchaseService = purchaseService;
     }
 
@@ -45,23 +53,40 @@ public class PurchaseController {
         return "purchases/index";
     }
 
+    @GetMapping("/{id}")
+    public String detail(@PathVariable Long id, Model model, RedirectAttributes ra) {
+        Long bizId = SecurityUtil.currentBusinessId();
+        Purchase purchase = purchaseRepository.findDetailByIdAndBusinessId(id, bizId).orElse(null);
+        if (purchase == null) {
+            ra.addFlashAttribute("errorMessage", "Data pembelian tidak ditemukan.");
+            return "redirect:/purchases";
+        }
+        List<PurchasePayment> payments = purchasePaymentRepository.findByPurchaseIdWithAccount(id);
+        BigDecimal paid = purchasePaymentRepository.sumPaidByPurchaseId(id);
+        if (paid == null) paid = BigDecimal.ZERO;
+        BigDecimal remaining = purchase.getTotal().subtract(paid);
+        if (remaining.compareTo(BigDecimal.ZERO) < 0) remaining = BigDecimal.ZERO;
+
+        model.addAttribute("purchase", purchase);
+        model.addAttribute("payments", payments);
+        model.addAttribute("paidAmount", paid.setScale(2, RoundingMode.HALF_UP));
+        model.addAttribute("remainingAmount", remaining.setScale(2, RoundingMode.HALF_UP));
+        model.addAttribute("cashAccounts", cashAccountRepository.findByBusinessIdAndIsActiveTrueOrderByNameAsc(bizId));
+        model.addAttribute("today", LocalDate.now());
+        return "purchases/detail";
+    }
+
     @PostMapping("/create")
-    public String create(@RequestParam Long supplierId,
-                         @RequestParam(required = false) LocalDate purchaseDate,
-                         @RequestParam Long productId,
-                         @RequestParam BigDecimal quantity,
-                         @RequestParam BigDecimal purchasePrice,
-                         @RequestParam(defaultValue = "true") boolean receiveNow,
-                         @RequestParam(required = false) Long cashAccountId,
-                         RedirectAttributes ra) {
+    public String create(@ModelAttribute PurchaseCreateRequest request, RedirectAttributes ra) {
         try {
-            purchaseService.createPurchase(SecurityUtil.currentBusinessId(), SecurityUtil.currentUserId(),
-                    supplierId, purchaseDate, productId, quantity, purchasePrice, receiveNow, cashAccountId);
-            ra.addFlashAttribute("successMessage", "Pembelian berhasil dicatat.");
+            Purchase purchase = purchaseService.createPurchase(
+                    SecurityUtil.currentBusinessId(), SecurityUtil.currentUserId(), request);
+            ra.addFlashAttribute("successMessage", "Pembelian " + purchase.getInvoiceNumber() + " berhasil dicatat.");
+            return "redirect:/purchases/" + purchase.getId();
         } catch (BusinessException ex) {
             ra.addFlashAttribute("errorMessage", ex.getMessage());
+            return "redirect:/purchases";
         }
-        return "redirect:/purchases";
     }
 
     @PostMapping("/{id}/receive")
@@ -72,7 +97,7 @@ public class PurchaseController {
         } catch (BusinessException ex) {
             ra.addFlashAttribute("errorMessage", ex.getMessage());
         }
-        return "redirect:/purchases";
+        return "redirect:/purchases/" + id;
     }
 
     @PostMapping("/{id}/pay")
@@ -86,6 +111,6 @@ public class PurchaseController {
         } catch (BusinessException ex) {
             ra.addFlashAttribute("errorMessage", ex.getMessage());
         }
-        return "redirect:/purchases";
+        return "redirect:/purchases/" + id;
     }
 }

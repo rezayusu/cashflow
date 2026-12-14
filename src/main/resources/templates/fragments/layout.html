@@ -9,7 +9,7 @@
     <meta name="_csrf" th:content="${_csrf.token}">
     <meta name="_csrf_header" th:content="${_csrf.headerName}">
     <title th:text="${title} + ' | CASHFLOW'">CASHFLOW</title>
-    <link rel="icon" type="image/svg+xml" th:href="@{/images/favicon.svg}">
+    <link rel="icon" type="image/png" th:href="@{/images/logo_cashflow.png}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -23,21 +23,27 @@
     <aside class="sidebar" id="sidebar" aria-label="Menu utama">
         <div class="sidebar-head">
             <a th:href="@{/dashboard}" class="logo">
-               <img th:src="@{/images/logo_cashflow.png}" alt="Logo CASHFLOW" style="height:36px;width:auto;border-radius:8px;">
-                <span>CASH<em>FLOW</em></span>
+               <img th:src="@{/images/logo_cashflow.png}" alt="Logo CASHFLOW" class="logo-img" style="height:36px;width:36px;object-fit:contain;border-radius:8px;flex-shrink:0;">
+                <span class="logo-text">CASH<em>FLOW</em></span>
             </a>
+            <button type="button" class="sidebar-pin" id="sidebarPin" aria-label="Kunci sidebar" aria-pressed="false" title="Kunci / lepas sidebar">
+                <i data-lucide="pin"></i>
+            </button>
             <button type="button" class="sidebar-close" id="sidebarClose" aria-label="Tutup menu">
                 <i data-lucide="x"></i>
             </button>
         </div>
 
-        <div class="sidebar-biz">
-            <div class="sidebar-biz-icon" th:text="${businessName != null && !businessName.isEmpty() ? #strings.toUpperCase(#strings.substring(businessName,0,1)) : 'C'}">C</div>
+        <a th:href="@{/profile}" class="sidebar-biz" title="Profil Saya" style="text-decoration:none;">
+            <div class="sidebar-biz-icon">
+                <img th:if="${currentUserAvatar != null}" th:src="${currentUserAvatar}" alt="Foto profil" class="sidebar-avatar-img">
+                <span th:if="${currentUserAvatar == null}" th:text="${businessName != null && !businessName.isEmpty() ? #strings.toUpperCase(#strings.substring(businessName,0,1)) : 'C'}">C</span>
+            </div>
             <div class="sidebar-biz-info">
                 <div class="sidebar-biz-name" th:text="${businessName}">Usaha Saya</div>
                 <div class="sidebar-biz-role" th:text="${currentUser != null ? currentUser.roleName : ''}">OWNER</div>
             </div>
-        </div>
+        </a>
 
         <nav class="sidebar-nav">
             <div class="nav-section">Utama</div>
@@ -95,12 +101,15 @@
             <a th:href="@{/help}" class="nav-item" th:classappend="${#strings.startsWith(currentPath, '/help') ? ' is-active' : ''}">
                 <i data-lucide="help-circle"></i><span>Pusat Bantuan</span>
             </a>
+            <a th:href="@{/profile}" class="nav-item" th:classappend="${#strings.startsWith(currentPath, '/profile') ? ' is-active' : ''}">
+                <i data-lucide="circle-user-round"></i><span>Profil Saya</span>
+            </a>
         </nav>
 
         <div class="sidebar-foot">
             <form th:action="@{/logout}" method="post">
-                <button type="submit" class="btn btn-secondary btn-sm btn-block">
-                    <i data-lucide="log-out"></i> Keluar
+                <button type="submit" class="btn btn-secondary btn-sm btn-block sidebar-logout-btn" title="Keluar">
+                    <i data-lucide="log-out"></i> <span>Keluar</span>
                 </button>
             </form>
         </div>
@@ -122,13 +131,16 @@
         <button type="button" class="btn btn-ghost btn-sm" onclick="CF.startOnboarding(true)" title="Buka panduan penggunaan">
             <i data-lucide="compass"></i>
         </button>
-        <div class="user-chip" th:if="${currentUser != null}">
-            <div class="user-avatar" th:text="${#strings.toUpperCase(#strings.substring(currentUser.fullName,0,1))}">U</div>
+        <a th:href="@{/profile}" class="user-chip" title="Buka profil & ganti password" th:if="${currentUser != null}" style="text-decoration:none;">
+            <div class="user-avatar">
+                <img th:if="${currentUserAvatar != null}" th:src="${currentUserAvatar}" alt="Foto profil" class="avatar-img">
+                <span th:if="${currentUserAvatar == null}" th:text="${#strings.toUpperCase(#strings.substring(currentUser.fullName,0,1))}">U</span>
+            </div>
             <div class="user-meta">
                 <strong th:text="${currentUser.fullName}">User</strong>
                 <small th:text="${currentUser.roleName}">OWNER</small>
             </div>
-        </div>
+        </a>
     </div>
 </header>
 
@@ -177,9 +189,33 @@
     </div>
 </div>
 
+<!-- ===== Pagination (server-side) ===== -->
+<th:block th:fragment="pagination(page, baseUrl, extraQuery)">
+    <div class="pager" th:if="${page != null and page.totalPages > 1}">
+        <a class="page-link" th:classappend="${page.first ? ' is-disabled' : ''}"
+           th:href="${page.first ? '#' : baseUrl + '?page=0' + extraQuery}" aria-label="Halaman pertama">
+            <i data-lucide="chevrons-left"></i>
+        </a>
+        <a class="page-link" th:classappend="${page.first ? ' is-disabled' : ''}"
+           th:href="${page.first ? '#' : baseUrl + '?page=' + (page.number - 1) + extraQuery}" aria-label="Halaman sebelumnya">
+            <i data-lucide="chevron-left"></i>
+        </a>
+        <span class="page-info">Halaman <strong th:text="${page.number + 1}">1</strong> dari <strong th:text="${page.totalPages}">1</strong>
+            &middot; <span th:text="${page.totalElements}">0</span> data</span>
+        <a class="page-link" th:classappend="${page.last ? ' is-disabled' : ''}"
+           th:href="${page.last ? '#' : baseUrl + '?page=' + (page.number + 1) + extraQuery}" aria-label="Halaman berikutnya">
+            <i data-lucide="chevron-right"></i>
+        </a>
+        <a class="page-link" th:classappend="${page.last ? ' is-disabled' : ''}"
+           th:href="${page.last ? '#' : baseUrl + '?page=' + (page.totalPages - 1) + extraQuery}" aria-label="Halaman terakhir">
+            <i data-lucide="chevrons-right"></i>
+        </a>
+    </div>
+</th:block>
+
 <!-- ===== Scripts ===== -->
 <th:block th:fragment="scripts">
-    <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+    <script th:src="@{/vendor/lucide.min.js}"></script>
     <script th:src="@{/js/app.js}"></script>
     <script th:src="@{/js/layout.js}"></script>
 </th:block>

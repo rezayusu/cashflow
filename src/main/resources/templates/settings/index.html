@@ -14,7 +14,7 @@
             <div class="page-header">
                 <div>
                     <h1>Pengaturan Usaha</h1>
-                    <p>Atur identitas bisnis, pajak transaksi, dan tampilan struk belanja.</p>
+                    <p>Atur identitas bisnis, pajak transaksi, tampilan struk, serta pembayaran QRIS &amp; E-Wallet.</p>
                 </div>
             </div>
 
@@ -29,7 +29,10 @@
                             </div>
                             <div class="form-group">
                                 <label class="form-label" for="bizPhone">Nomor Telepon</label>
-                                <input class="form-control" id="bizPhone" name="phone" th:value="${business.phone}">
+                                <input class="form-control" type="tel" id="bizPhone" name="phone"
+                                       maxlength="12" inputmode="numeric"
+                                       oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,12)"
+                                       th:value="${business.phone}">
                             </div>
                         </div>
                         <div class="form-group">
@@ -79,6 +82,86 @@
                             <textarea class="form-control" id="receiptFooter" name="receiptFooter" rows="2"
                                       placeholder="Contoh: Terima kasih telah berbelanja! Barang yang sudah dibeli tidak dapat dikembalikan."
                                       th:text="${setting.receiptFooter}"></textarea>
+                        </div>
+
+                        <hr style="border:0;border-top:1px solid var(--color-border);margin:1.5rem 0;">
+                        <h3 style="margin-bottom:.35rem;">Pengaturan Pembayaran QRIS &amp; E-Wallet (DANA)</h3>
+                        <p style="font-size:var(--fs-xs);color:var(--gray-500);margin-bottom:1rem;">
+                            Isi minimal salah satu: string QRIS statis atau gambar QRIS. Data ini dipakai Kasir untuk
+                            membuat QRIS dinamis dengan nominal otomatis dan mencatat uang masuk ke akun keuangan.
+                        </p>
+
+                        <div class="form-group">
+                            <label class="form-label" for="qrisStatic">String QRIS Statis (EMVCo)</label>
+                            <textarea class="form-control" id="qrisStatic" name="qrisStatic" rows="4"
+                                      placeholder="000201010211...6304ABCD"
+                                      style="font-family:monospace;font-size:12px;"
+                                      th:text="${qris.staticQris}"></textarea>
+                            <small style="font-size:11px;color:var(--gray-500);">
+                                Tempel isi teks QRIS dari DANA Bisnis / merchant QRIS. Harus diawali <code>000201</code>,
+                                mengandung <code>5802ID</code>, dan diakhiri <code>6304</code> + 4 digit checksum.
+                            </small>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="qrisImageFile">Gambar QRIS Statis (opsional / fallback)</label>
+                            <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+                                <img th:if="${qris.imagePath != null && !qris.imagePath.isEmpty()}" th:src="${qris.imagePath}"
+                                     alt="QRIS" style="width:96px;height:96px;object-fit:contain;border-radius:10px;border:1px solid var(--color-border);background:#fff;padding:4px;">
+                                <input type="file" class="form-control" id="qrisImageFile" name="qrisImageFile"
+                                       accept="image/png,image/jpeg,image/webp" style="max-width:340px;">
+                            </div>
+                            <small style="font-size:11px;color:var(--gray-500);">
+                                Dipakai sebagai cadangan bila string QRIS belum diisi. Format PNG/JPG/WEBP.
+                            </small>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label class="form-label" for="qrisEwalletName">Nama E-Wallet</label>
+                                <input class="form-control" id="qrisEwalletName" name="qrisEwalletName"
+                                       placeholder="DANA / GoPay / OVO / ShopeePay" th:value="${qris.ewalletName}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="qrisEwalletNumber">Nomor HP / Rekening E-Wallet</label>
+                                <input class="form-control" id="qrisEwalletNumber" name="qrisEwalletNumber"
+                                       placeholder="0812xxxxxxxx" th:value="${qris.ewalletNumber}">
+                            </div>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label class="form-label" for="qrisEwalletOwner">Atas Nama</label>
+                                <input class="form-control" id="qrisEwalletOwner" name="qrisEwalletOwner"
+                                       placeholder="Nama pemilik akun" th:value="${qris.ewalletOwner}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="qrisCashAccountId">Akun Kas Default QRIS / E-Wallet</label>
+                                <select class="form-control" id="qrisCashAccountId" name="qrisCashAccountId">
+                                    <option value="">— Tidak ada —</option>
+                                    <option th:each="a : ${payAccounts}" th:value="${a.id}"
+                                            th:text="${a.name} + ' (' + ${a.accountType} + ')'"
+                                            th:selected="${qris.cashAccountId != null && qris.cashAccountId == a.id}"></option>
+                                </select>
+                                <small style="font-size:11px;color:var(--gray-500);">
+                                    Hanya akun tipe BANK / EWALLET yang aktif. Buat akun "DANA Toko" di menu Keuangan bila belum ada.
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="form-group" th:if="${qris.webhookSecret != null}">
+                            <label class="form-label">Webhook Auto-Detect Pembayaran QRIS (Opsional — MacroDroid / Gateway)</label>
+                            <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;">
+                                <input type="text" class="form-control" readonly id="webhookSecretField"
+                                       th:value="${qris.webhookSecret}" style="max-width:340px;font-family:monospace;font-size:12px;">
+                                <button type="button" class="btn btn-secondary btn-sm"
+                                        onclick="navigator.clipboard.writeText(document.getElementById('webhookSecretField').value); CF.toast('Webhook Secret disalin!', 'success');">
+                                    <i data-lucide="copy"></i> Salin Secret
+                                </button>
+                            </div>
+                            <small style="font-size:11px;color:var(--gray-500);">
+                                Endpoint: <code>POST /api/qris/notify</code> &middot; Header <code>X-Webhook-Secret</code> &middot; Body JSON: <code>{"text":"{notification_text}"}</code> atau <code>{"amount":15000}</code>.
+                            </small>
                         </div>
 
                         <button type="submit" class="btn btn-primary"><i data-lucide="save"></i> Simpan Pengaturan</button>

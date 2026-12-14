@@ -51,7 +51,7 @@
                             <td class="text-muted" th:text="${s.address != null && !s.address.isEmpty() ? s.address : '-'}">-</td>
                             <td class="text-muted" th:text="${s.notes != null && !s.notes.isEmpty() ? s.notes : '-'}">-</td>
                             <td class="text-right" style="white-space:nowrap;">
-                                <a th:href="@{/suppliers(detailId=${s.id})}" class="btn btn-ghost btn-sm">Riwayat</a>
+                                <a th:href="@{/suppliers(detailId=${s.id})}" class="btn btn-secondary btn-sm">Riwayat</a>
                                 <button type="button" class="btn btn-secondary btn-sm"
                                         th:data-id="${s.id}" th:data-name="${s.name}" th:data-phone="${s.phone}"
                                         th:data-address="${s.address}" th:data-notes="${s.notes}"

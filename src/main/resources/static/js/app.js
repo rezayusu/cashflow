@@ -75,3 +75,125 @@
     CF.reveal();
   });
 })();
+
+/* =========================================================
+   CASHFLOW — Custom Confirm Modal (Pengganti confirm browser)
+   ========================================================= */
+(function () {
+  'use strict';
+
+  const CF = window.CF = window.CF || {};
+
+  CF.confirm = function (opts) {
+    const o = typeof opts === 'string' ? { message: opts } : (opts || {});
+    const type = o.type || 'danger';
+    const title = o.title || 'Konfirmasi Tindakan';
+    const message = o.message || 'Apakah Anda yakin ingin melanjutkan?';
+    const okText = o.okText || 'Ya, Lanjutkan';
+    const cancelText = o.cancelText || 'Batal';
+    const iconMap = {
+      danger: 'alert-triangle',
+      warning: 'alert-circle',
+      success: 'package-check',
+      primary: 'help-circle'
+    };
+    const btnClassMap = {
+      danger: 'btn-danger',
+      warning: 'btn-primary',
+      success: 'btn-success',
+      primary: 'btn-primary'
+    };
+
+    return new Promise((resolve) => {
+      const backdrop = document.createElement('div');
+      backdrop.className = 'cf-confirm-backdrop';
+      backdrop.setAttribute('role', 'alertdialog');
+      backdrop.setAttribute('aria-modal', 'true');
+
+      const card = document.createElement('div');
+      card.className = 'cf-confirm-card';
+
+      const iconWrap = document.createElement('div');
+      iconWrap.className = 'cf-confirm-icon ' + type;
+      const iconEl = document.createElement('i');
+      iconEl.setAttribute('data-lucide', iconMap[type] || 'alert-triangle');
+      iconWrap.appendChild(iconEl);
+
+      const h3 = document.createElement('h3');
+      h3.className = 'cf-confirm-title';
+      h3.textContent = title;
+
+      const p = document.createElement('p');
+      p.className = 'cf-confirm-msg';
+      p.textContent = message;
+
+      const actions = document.createElement('div');
+      actions.className = 'cf-confirm-actions';
+
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className = 'btn btn-secondary';
+      cancelBtn.textContent = cancelText;
+
+      const okBtn = document.createElement('button');
+      okBtn.type = 'button';
+      okBtn.className = 'btn ' + (btnClassMap[type] || 'btn-danger');
+      okBtn.textContent = okText;
+
+      actions.append(cancelBtn, okBtn);
+      card.append(iconWrap, h3, p, actions);
+      backdrop.appendChild(card);
+      document.body.appendChild(backdrop);
+      if (CF.icons) CF.icons();
+
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+
+      requestAnimationFrame(() => backdrop.classList.add('is-open'));
+      setTimeout(() => (type === 'danger' ? cancelBtn : okBtn).focus(), 40);
+
+      let closed = false;
+      function close(result) {
+        if (closed) return;
+        closed = true;
+        document.removeEventListener('keydown', onKey);
+        backdrop.classList.remove('is-open');
+        document.body.style.overflow = prevOverflow;
+        setTimeout(() => backdrop.remove(), 200);
+        resolve(result);
+      }
+
+      function onKey(e) {
+        if (e.key === 'Escape') close(false);
+      }
+
+      document.addEventListener('keydown', onKey);
+      cancelBtn.addEventListener('click', () => close(false));
+      okBtn.addEventListener('click', () => close(true));
+      backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(false); });
+    });
+  };
+
+  // Delegated interceptor untuk semua form dengan atribut data-confirm
+  document.addEventListener('submit', (e) => {
+    const form = e.target;
+    if (!form || !form.matches || !form.matches('form[data-confirm]')) return;
+    if (form.dataset.confirmBypass === '1') {
+      delete form.dataset.confirmBypass;
+      return;
+    }
+    e.preventDefault();
+    CF.confirm({
+      title: form.dataset.confirmTitle || 'Konfirmasi Tindakan',
+      message: form.dataset.confirm,
+      okText: form.dataset.confirmOk || 'Ya, Lanjutkan',
+      cancelText: form.dataset.confirmCancel || 'Batal',
+      type: form.dataset.confirmType || 'danger'
+    }).then((confirmed) => {
+      if (confirmed) {
+        form.dataset.confirmBypass = '1';
+        form.submit();
+      }
+    });
+  });
+})();

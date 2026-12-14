@@ -82,9 +82,12 @@
                         <label class="form-label" for="phone">No. Telepon</label>
                         <div class="input-icon">
                             <i data-lucide="phone"></i>
-                            <input class="form-control" type="text" id="phone" th:field="*{phone}"
+                            <input class="form-control" type="tel" id="phone" th:field="*{phone}"
+                                   maxlength="12" inputmode="numeric"
+                                   oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,12)"
                                    placeholder="08xxxxxxxxxx">
                         </div>
+                        <span class="form-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span>
                     </div>
                 </div>
 

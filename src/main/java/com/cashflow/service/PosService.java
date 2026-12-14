@@ -139,7 +139,9 @@ public class PosService {
         }
 
         BigDecimal total = afterDiscount.add(tax).setScale(2, RoundingMode.HALF_UP);
-        BigDecimal paidAmount = req.getPaidAmount() != null ? req.getPaidAmount().setScale(2, RoundingMode.HALF_UP) : total;
+        BigDecimal paidAmount = "CASH".equals(method)
+                ? (req.getPaidAmount() != null ? req.getPaidAmount().setScale(2, RoundingMode.HALF_UP) : total)
+                : total;
         if (paidAmount.compareTo(total) < 0) {
             throw new BusinessException("Nominal pembayaran kurang dari total transaksi (Rp " + total.toPlainString() + ").");
         }
@@ -214,6 +216,60 @@ public class PosService {
         result.put("paidAmount", paidAmount);
         result.put("change", change);
         return result;
+    }
+
+    /**
+     * Hitung total transaksi dari harga produk di database tanpa mengunci stok.
+     * Dipakai oleh preview QRIS agar nominal yang ditampilkan tidak bisa
+     * dimanipulasi dari sisi klien.
+     */
+    @Transactional(readOnly = true)
+    public BigDecimal calculateTotalForPreview(Long businessId, PosCheckoutRequest req) {
+        if (req == null || req.getItems() == null || req.getItems().isEmpty()) {
+            throw new BusinessException("Keranjang belanja masih kosong.");
+        }
+
+        Map<Long, BigDecimal> qtyByProduct = new LinkedHashMap<>();
+        for (PosCheckoutRequest.Item item : req.getItems()) {
+            if (item.getProductId() == null || item.getQuantity() == null
+                    || item.getQuantity().compareTo(BigDecimal.ZERO) <= 0) {
+                throw new BusinessException("Produk atau kuantitas tidak valid.");
+            }
+            qtyByProduct.merge(item.getProductId(), item.getQuantity(), BigDecimal::add);
+        }
+
+        BigDecimal subtotal = BigDecimal.ZERO;
+        for (Map.Entry<Long, BigDecimal> entry : qtyByProduct.entrySet()) {
+            Product product = productRepository.findByIdAndBusinessId(entry.getKey(), businessId)
+                    .orElseThrow(() -> new BusinessException("Produk tidak ditemukan."));
+            if (!Boolean.TRUE.equals(product.getIsActive())) {
+                throw new BusinessException("Produk '" + product.getName() + "' sedang nonaktif.");
+            }
+            BigDecimal qty = entry.getValue();
+            BigDecimal stock = product.getStock() != null ? product.getStock() : BigDecimal.ZERO;
+            if (stock.compareTo(qty) < 0) {
+                throw new BusinessException("Stok '" + product.getName() + "' tidak mencukupi (tersedia: "
+                        + stock.stripTrailingZeros().toPlainString() + " " + product.getUnit() + ").");
+            }
+            subtotal = subtotal.add(product.getSellingPrice().multiply(qty));
+        }
+        subtotal = subtotal.setScale(2, RoundingMode.HALF_UP);
+
+        BigDecimal discount = req.getDiscount() != null && req.getDiscount().compareTo(BigDecimal.ZERO) > 0
+                ? req.getDiscount().setScale(2, RoundingMode.HALF_UP) : BigDecimal.ZERO;
+        if (discount.compareTo(subtotal) > 0) {
+            throw new BusinessException("Diskon tidak boleh melebihi subtotal.");
+        }
+
+        BigDecimal afterDiscount = subtotal.subtract(discount);
+        BigDecimal tax = BigDecimal.ZERO;
+        BusinessSetting setting = settingRepository.findByBusinessId(businessId).orElse(null);
+        if (setting != null && Boolean.TRUE.equals(setting.getTaxEnabled())
+                && setting.getTaxRate() != null && setting.getTaxRate().compareTo(BigDecimal.ZERO) > 0) {
+            tax = afterDiscount.multiply(setting.getTaxRate())
+                    .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+        }
+        return afterDiscount.add(tax).setScale(2, RoundingMode.HALF_UP);
     }
 
     @Transactional

@@ -9,7 +9,7 @@
     <meta name="description" content="CASHFLOW — aplikasi manajemen bisnis dan keuangan all-in-one untuk toko, kafe, restoran, dan UMKM.">
     <meta name="theme-color" content="#2563EB">
     <title th:text="${title} + ' | CASHFLOW'">CASHFLOW</title>
-    <link rel="icon" type="image/svg+xml" th:href="@{/images/favicon.svg}">
+    <link rel="icon" type="image/png" th:href="@{/images/logo_cashflow.png}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -24,7 +24,7 @@
 
 <!-- ===== Skrip bersama ===== -->
 <th:block th:fragment="scripts">
-    <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+    <script th:src="@{/vendor/lucide.min.js}"></script>
     <script th:src="@{/js/app.js}"></script>
 </th:block>
 

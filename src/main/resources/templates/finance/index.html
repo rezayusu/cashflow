@@ -40,6 +40,17 @@
             <div class="panel" style="margin-bottom:1.25rem;">
                 <div class="panel-head">
                     <h2>Riwayat Pergerakan Uang</h2>
+                    <form method="get" th:action="@{/finance}" class="filter-bar" style="margin:0;">
+                        <div class="form-group" style="min-width:220px;">
+                            <div class="input-icon">
+                                <i data-lucide="search"></i>
+                                <input type="text" class="form-control" name="q" th:value="${q}"
+                                       placeholder="Cari keterangan, akun, atau arah...">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-secondary btn-sm"><i data-lucide="search"></i> Cari</button>
+                        <a th:href="@{/finance}" class="btn btn-ghost btn-sm">Reset</a>
+                    </form>
                 </div>
                 <div class="table-wrap" th:if="${!#lists.isEmpty(movements)}">
                     <table class="table">
@@ -66,6 +77,7 @@
                     <h3>Belum ada pergerakan uang</h3>
                     <p>Transaksi kasir, pemasukan manual, dan pengeluaran akan tampil di sini.</p>
                 </div>
+                <div th:replace="~{fragments/layout :: pagination(${movementsPage}, '/finance', ${extraQuery})}"></div>
             </div>
 
             <!-- Pengeluaran & Pemasukan Manual -->

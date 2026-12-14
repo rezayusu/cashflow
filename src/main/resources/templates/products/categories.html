@@ -42,8 +42,11 @@
                                         th:data-id="${c.id}" th:data-name="${c.name}" th:data-desc="${c.description}"
                                         onclick="editCategory(this)">Edit</button>
                                 <form th:action="@{/categories/{id}/delete(id=${c.id})}" method="post" style="display:inline;"
-                                      onsubmit="return confirm('Hapus kategori ini?');">
-                                    <button type="submit" class="btn btn-ghost btn-sm text-red">Hapus</button>
+                                      data-confirm="Kategori yang sudah dihapus tidak dapat dikembalikan."
+                                      data-confirm-title="Hapus Kategori Ini?"
+                                      data-confirm-ok="Ya, Hapus"
+                                      data-confirm-type="danger">
+                                    <button type="submit" class="btn btn-sm btn-soft-danger">Hapus</button>
                                 </form>
                             </td>
                         </tr>

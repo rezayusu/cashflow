@@ -48,7 +48,18 @@
             <!-- Riwayat pergerakan stok -->
             <div class="panel">
                 <div class="panel-head">
-                    <h2>Riwayat Pergerakan Stok Terbaru</h2>
+                    <h2>Riwayat Pergerakan Stok</h2>
+                    <form method="get" th:action="@{/inventory}" class="filter-bar" style="margin:0;">
+                        <div class="form-group" style="min-width:220px;">
+                            <div class="input-icon">
+                                <i data-lucide="search"></i>
+                                <input type="text" class="form-control" name="q" th:value="${q}"
+                                       placeholder="Cari produk, SKU, catatan, petugas...">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-secondary btn-sm"><i data-lucide="search"></i> Cari</button>
+                        <a th:href="@{/inventory}" class="btn btn-ghost btn-sm">Reset</a>
+                    </form>
                 </div>
                 <div class="table-wrap" th:if="${!#lists.isEmpty(movements)}">
                     <table class="table">
@@ -84,6 +95,7 @@
                     <h3>Belum ada pergerakan stok</h3>
                     <p>Riwayat otomatis tercatat saat ada penjualan, pembelian, atau penyesuaian stok.</p>
                 </div>
+                <div th:replace="~{fragments/layout :: pagination(${movementsPage}, '/inventory', ${extraQuery})}"></div>
             </div>
         </main>
     </div>

@@ -74,17 +74,20 @@
                 </div>
             </div>
 
-            <!-- Metode Pembayaran & Aktivitas Kasir -->
+            <!-- Metode Pembayaran (Highlight QRIS) & Aktivitas per Akun Pengguna -->
             <div class="grid-2 grid-2-equal">
                 <div class="panel">
-                    <div class="panel-head"><h2>Laporan Metode Pembayaran</h2></div>
+                    <div class="panel-head">
+                        <h2>Laporan Metode Pembayaran</h2>
+                        <span class="badge badge-blue" th:text="'QRIS: ' + ${qrisCount} + ' trx · Rp ' + ${#numbers.formatDecimal(qrisTotal, 1, 'POINT', 0, 'COMMA')}">QRIS: 0 trx</span>
+                    </div>
                     <div class="table-wrap" th:if="${!#lists.isEmpty(paymentSummary)}">
                         <table class="table">
-                            <thead><tr><th>Metode</th><th class="text-right">Jumlah</th><th class="text-right">Total</th></tr></thead>
+                            <thead><tr><th>Metode</th><th class="text-right">Jumlah Transaksi</th><th class="text-right">Total Nominal</th></tr></thead>
                             <tbody>
                             <tr th:each="ps : ${paymentSummary}">
                                 <td class="fw-600" th:text="${ps[0]}">CASH</td>
-                                <td class="text-right" th:text="${ps[1]}">0</td>
+                                <td class="text-right fw-600" th:text="${ps[1]} + ' trx'">0 trx</td>
                                 <td class="text-right fw-600" th:text="'Rp ' + ${#numbers.formatDecimal(ps[2], 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
                             </tr>
                             </tbody>
@@ -94,20 +97,40 @@
                 </div>
 
                 <div class="panel">
-                    <div class="panel-head"><h2>Laporan Aktivitas Kasir</h2></div>
+                    <div class="panel-head"><h2>Total Transaksi per Akun Pengguna</h2></div>
                     <div class="table-wrap" th:if="${!#lists.isEmpty(cashierStats)}">
                         <table class="table">
-                            <thead><tr><th>Kasir</th><th class="text-right">Transaksi</th><th class="text-right">Total Penjualan</th></tr></thead>
+                            <thead><tr><th>Nama Akun</th><th>Role</th><th class="text-right">Total Transaksi</th><th class="text-right">Total Penjualan</th></tr></thead>
                             <tbody>
                             <tr th:each="cs : ${cashierStats}">
                                 <td class="fw-600" th:text="${cs.name}">Kasir</td>
-                                <td class="text-right" th:text="${cs.count}">0</td>
+                                <td><span class="badge badge-gray" th:text="${cs.role}">ROLE</span></td>
+                                <td class="text-right fw-600" th:text="${cs.count} + ' trx'">0 trx</td>
                                 <td class="text-right fw-600" th:text="'Rp ' + ${#numbers.formatDecimal(cs.total, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
                             </tr>
                             </tbody>
                         </table>
                     </div>
-                    <div class="empty-state" th:if="${#lists.isEmpty(cashierStats)}"><p>Belum ada aktivitas kasir pada periode ini.</p></div>
+                    <div class="empty-state" th:if="${#lists.isEmpty(cashierStats)}"><p>Belum ada aktivitas akun pada periode ini.</p></div>
+                </div>
+            </div>
+
+            <!-- Total Transaksi per Akun Kas / Rekening -->
+            <div class="panel" style="margin-bottom:1.25rem;" th:if="${!#lists.isEmpty(cashAccountStats)}">
+                <div class="panel-head"><h2>Total Transaksi per Akun Kas &amp; Rekening</h2></div>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th>Akun Kas / Rekening</th><th>Jenis</th><th class="text-right">Jumlah Transaksi</th><th class="text-right">Total Masuk</th><th class="text-right">Total Keluar</th></tr></thead>
+                        <tbody>
+                        <tr th:each="a : ${cashAccountStats}">
+                            <td class="fw-600" th:text="${a.name}">Kas Utama</td>
+                            <td><span class="badge badge-blue" th:text="${a.type}">CASH</span></td>
+                            <td class="text-right fw-600" th:text="${a.count} + ' trx'">0 trx</td>
+                            <td class="text-right text-green" th:text="'Rp ' + ${#numbers.formatDecimal(a.totalIn, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                            <td class="text-right text-red" th:text="'Rp ' + ${#numbers.formatDecimal(a.totalOut, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                        </tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
 

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('Profil Saya')}"></th:block>
+</head>
+<body class="app-body" th:attr="data-onboarding-completed=${onboardingCompleted}">
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Profil Saya')}"></header>
+        <main class="page-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="page-header">
+                <div>
+                    <h1>Profil Saya</h1>
+                    <p>Lihat informasi akun Anda dan ganti password secara mandiri.</p>
+                </div>
+            </div>
+
+            <div class="grid-2 grid-2-equal">
+                <div class="panel">
+                    <div class="panel-head"><h2>Informasi Akun</h2></div>
+                    <div class="panel-body">
+                        <div class="profile-head">
+                            <div class="profile-avatar" id="avatarPreviewBox">
+                                <img th:if="${currentUserAvatar != null}" th:src="${currentUserAvatar}" alt="Foto profil" class="avatar-img" id="avatarPreviewImg">
+                                <span th:if="${currentUserAvatar == null}" th:text="${#strings.toUpperCase(#strings.substring(profile.name,0,1))}" id="avatarPreviewInitial">U</span>
+                            </div>
+                            <div style="flex:1;min-width:0;">
+                                <div class="profile-name" th:text="${profile.name}">Nama Pengguna</div>
+                                <div class="text-muted" th:text="'@' + ${profile.username}">@username</div>
+                            </div>
+                        </div>
+
+                        <div class="avatar-upload-box">
+                            <form th:action="@{/profile/avatar}" method="post" enctype="multipart/form-data" class="avatar-upload-form">
+                                <label class="btn btn-secondary btn-sm" for="avatarFile" style="cursor:pointer;">
+                                    <i data-lucide="camera"></i> Pilih Foto
+                                </label>
+                                <input type="file" id="avatarFile" name="avatarFile" accept="image/png,image/jpeg,image/webp" hidden required>
+                                <button type="submit" class="btn btn-primary btn-sm" id="avatarSaveBtn" style="display:none;">
+                                    <i data-lucide="upload"></i> Simpan Foto
+                                </button>
+                            </form>
+                            <form th:if="${currentUserAvatar != null}" th:action="@{/profile/avatar/delete}" method="post" style="display:inline;"
+                                  data-confirm="Foto profil akan dikembalikan ke inisial nama Anda."
+                                  data-confirm-title="Hapus Foto Profil?"
+                                  data-confirm-ok="Ya, Hapus"
+                                  data-confirm-type="danger">
+                                <button type="submit" class="btn btn-sm btn-soft-danger">Hapus</button>
+                            </form>
+                        </div>
+                        <p class="form-hint" style="margin-bottom:1rem;">Format PNG, JPG, atau WEBP (maks. 2 MB).</p>
+                        <div class="profile-list">
+                            <div class="profile-row"><span>Role</span><strong><span class="badge badge-blue" th:text="${profile.role.name}">ROLE</span></strong></div>
+                            <div class="profile-row"><span>Email</span><strong th:text="${profile.email != null ? profile.email : '-'}">-</strong></div>
+                            <div class="profile-row"><span>Usaha</span><strong th:text="${currentBusiness != null ? currentBusiness.name : businessName}">Usaha</strong></div>
+                            <div class="profile-row"><span>Status Akun</span>
+                                <strong><span class="badge" th:classappend="${profile.isActive ? 'badge-green' : 'badge-red'}"
+                                              th:text="${profile.isActive ? 'Aktif' : 'Nonaktif'}">Aktif</span></strong>
+                            </div>
+                            <div class="profile-row"><span>Terdaftar Sejak</span>
+                                <strong th:text="${profile.createdAt != null ? #temporals.format(profile.createdAt, 'dd MMMM yyyy HH:mm') : '-'}">-</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head"><h2>Ganti Password</h2></div>
+                    <div class="panel-body">
+                        <div class="alert alert-info" style="margin-bottom:1rem;">
+                            <i data-lucide="shield-check"></i>
+                            <span>Masukkan password lama untuk verifikasi. Password baru minimal 6 karakter.</span>
+                        </div>
+                        <form th:action="@{/profile/password}" method="post" id="passwordForm">
+                            <div class="form-group">
+                                <label class="form-label" for="currentPassword">Password Lama *</label>
+                                <div class="input-icon">
+                                    <i data-lucide="lock"></i>
+                                    <input type="password" class="form-control" id="currentPassword" name="currentPassword"
+                                           autocomplete="current-password" placeholder="Masukkan password saat ini" required>
+                                    <button type="button" class="input-action" data-toggle-password="currentPassword" aria-label="Tampilkan password">
+                                        <i data-lucide="eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="newPassword">Password Baru *</label>
+                                <div class="input-icon">
+                                    <i data-lucide="key-round"></i>
+                                    <input type="password" class="form-control" id="newPassword" name="newPassword"
+                                           autocomplete="new-password" minlength="6" placeholder="Minimal 6 karakter" required>
+                                    <button type="button" class="input-action" data-toggle-password="newPassword" aria-label="Tampilkan password">
+                                        <i data-lucide="eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="confirmPassword">Konfirmasi Password Baru *</label>
+                                <div class="input-icon">
+                                    <i data-lucide="key-round"></i>
+                                    <input type="password" class="form-control" id="confirmPassword" name="confirmPassword"
+                                           autocomplete="new-password" minlength="6" placeholder="Ulangi password baru" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary"><i data-lucide="save"></i> Simpan Password Baru</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: onboarding}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/auth.js}"></script>
+<script>
+    (function () {
+        const input = document.getElementById('avatarFile');
+        const box = document.getElementById('avatarPreviewBox');
+        const saveBtn = document.getElementById('avatarSaveBtn');
+        if (!input || !box) return;
+        input.addEventListener('change', () => {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            if (file.size > 2 * 1024 * 1024) {
+                CF.toast('Ukuran foto maksimal 2 MB.', 'error');
+                input.value = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                box.innerHTML = '<img src="' + e.target.result + '" alt="Pratinjau foto" class="avatar-img">';
+                if (saveBtn) saveBtn.style.display = 'inline-flex';
+            };
+            reader.readAsDataURL(file);
+        });
+    })();
+</script>
+</body>
+</html>

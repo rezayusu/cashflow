@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/public :: head('Akses Ditolak')}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="error-body">
+<div th:replace="~{fragments/error :: page('403', 'Akses Ditolak', 'Anda tidak memiliki izin untuk membuka halaman ini. Silakan kembali ke dashboard atau minta hak akses kepada Owner.', 'shield-alert')}"></div>
+<th:block th:replace="~{fragments/public :: scripts}"></th:block>
+</body>
+</html>

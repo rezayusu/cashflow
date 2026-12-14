@@ -33,7 +33,7 @@
                             <td th:text="${#temporals.format(s.createdAt, 'dd MMM yyyy HH:mm')}"></td>
                             <td class="text-right fw-600" th:text="'Rp ' + ${#numbers.formatDecimal(s.total, 1, 'POINT', 0, 'COMMA')}"></td>
                             <td><span class="badge" th:classappend="${s.status == 'COMPLETED' ? 'badge-green' : 'badge-red'}" th:text="${s.status}"></span></td>
-                            <td class="text-right"><a th:href="@{/transactions/{id}(id=${s.id})}" class="btn btn-ghost btn-sm">Struk</a></td>
+                            <td class="text-right"><a th:href="@{/transactions/{id}(id=${s.id})}" class="btn btn-secondary btn-sm">Struk</a></td>
                         </tr>
                         </tbody>
                     </table>
@@ -52,7 +52,7 @@
                             <td class="text-muted" th:text="${c.address != null && !c.address.isEmpty() ? c.address : '-'}">-</td>
                             <td class="text-muted" th:text="${c.notes != null && !c.notes.isEmpty() ? c.notes : '-'}">-</td>
                             <td class="text-right" style="white-space:nowrap;">
-                                <a th:href="@{/customers(detailId=${c.id})}" class="btn btn-ghost btn-sm">Riwayat</a>
+                                <a th:href="@{/customers(detailId=${c.id})}" class="btn btn-secondary btn-sm">Riwayat</a>
                                 <button type="button" class="btn btn-secondary btn-sm"
                                         th:data-id="${c.id}" th:data-name="${c.name}" th:data-phone="${c.phone}"
                                         th:data-address="${c.address}" th:data-notes="${c.notes}"

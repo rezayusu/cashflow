@@ -24,9 +24,11 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
+            .csrf(csrf -> csrf
+                .ignoringRequestMatchers("/api/qris/notify"))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/login", "/register", "/error",
-                        "/css/**", "/js/**", "/images/**", "/icons/**", "/uploads/**", "/favicon.ico").permitAll()
+                .requestMatchers("/", "/login", "/register", "/error", "/api/qris/notify",
+                        "/css/**", "/js/**", "/vendor/**", "/images/**", "/icons/**", "/uploads/**", "/favicon.ico").permitAll()
                 // Owner only
                 .requestMatchers("/users/**", "/settings/**").hasRole("OWNER")
                 // Owner & Admin
@@ -49,7 +51,8 @@ public class SecurityConfig {
                 .invalidateHttpSession(true)
                 .deleteCookies("JSESSIONID"))
             .exceptionHandling(ex -> ex
-                .accessDeniedPage("/dashboard?denied"));
+                .accessDeniedHandler((request, response, accessDeniedException) ->
+                        response.sendError(jakarta.servlet.http.HttpServletResponse.SC_FORBIDDEN)));
         return http.build();
     }
 

@@ -46,7 +46,7 @@
                         </tr>
                         </thead>
                         <tbody>
-                        <tr th:each="p : ${products}">
+                        <tr th:each="p : ${products}" th:classappend="${!p.isActive ? 'is-inactive' : ''}">
                             <td class="text-muted" th:text="${p.sku}">SKU-01</td>
                             <td class="fw-600" th:text="${p.name}">Produk</td>
                             <td th:text="${p.category != null ? p.category.name : '-'}">-</td>
@@ -57,7 +57,7 @@
                                       th:classappend="${p.stock.compareTo(p.minimumStock) <= 0 ? 'badge-red' : 'badge-green'}"
                                       th:text="${#numbers.formatDecimal(p.stock, 1, 0)} + ' ' + ${p.unit}">0 pcs</span>
                             </td>
-                            <td>
+                            <td class="col-status">
                                 <span class="badge" th:classappend="${p.isActive ? 'badge-blue' : 'badge-gray'}"
                                       th:text="${p.isActive ? 'Aktif' : 'Nonaktif'}">Aktif</span>
                             </td>
@@ -73,8 +73,9 @@
                                         th:data-min="${p.minimumStock}"
                                         th:data-unit="${p.unit}"
                                         onclick="editProduct(this)">Edit</button>
-                                <form th:action="@{/products/{id}/toggle(id=${p.id})}" method="post" style="display:inline;">
-                                    <button type="submit" class="btn btn-ghost btn-sm"
+                                <form th:action="@{/products/{id}/toggle(id=${p.id})}" method="post" class="action-toggle-slot">
+                                    <button type="submit" class="btn btn-sm"
+                                            th:classappend="${p.isActive ? 'btn-soft-danger' : 'btn-soft-success'}"
                                             th:text="${p.isActive ? 'Nonaktifkan' : 'Aktifkan'}">Nonaktifkan</button>
                                 </form>
                             </td>
@@ -185,15 +186,17 @@
         document.getElementById('stockFieldWrap').style.display = 'none';
         CF.openModal('productModal');
     }
-    const searchInput = document.getElementById('productSearch');
-    if (searchInput) {
-        searchInput.addEventListener('input', () => {
-            const q = searchInput.value.toLowerCase();
-            document.querySelectorAll('#productTable tbody tr').forEach(tr => {
-                tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+    (function () {
+        const searchInput = document.getElementById('productSearch');
+        if (searchInput) {
+            searchInput.addEventListener('input', () => {
+                const q = searchInput.value.toLowerCase();
+                document.querySelectorAll('#productTable tbody tr').forEach(tr => {
+                    tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+                });
             });
-        });
-    }
+        }
+    })();
 </script>
 </body>
 </html>

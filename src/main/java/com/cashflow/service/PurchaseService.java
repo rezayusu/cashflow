@@ -1,5 +1,6 @@
 package com.cashflow.service;
 
+import com.cashflow.dto.PurchaseCreateRequest;
 import com.cashflow.entity.*;
 import com.cashflow.exception.BusinessException;
 import com.cashflow.repository.*;
@@ -10,7 +11,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 @Service
 public class PurchaseService {
@@ -49,58 +51,87 @@ public class PurchaseService {
     }
 
     @Transactional
-    public Purchase createPurchase(Long businessId, Long userId, Long supplierId, LocalDate purchaseDate,
-                                   Long productId, BigDecimal quantity, BigDecimal purchasePrice,
-                                   boolean receiveNow, Long cashAccountId) {
-        if (quantity == null || quantity.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new BusinessException("Jumlah barang harus lebih dari 0.");
+    public Purchase createPurchase(Long businessId, Long userId, PurchaseCreateRequest req) {
+        if (req == null || req.getItems() == null || req.getItems().isEmpty()) {
+            throw new BusinessException("Minimal satu produk harus ditambahkan ke faktur pembelian.");
         }
-        if (purchasePrice == null || purchasePrice.compareTo(BigDecimal.ZERO) < 0) {
-            throw new BusinessException("Harga beli tidak valid.");
+        if (req.getSupplierId() == null) {
+            throw new BusinessException("Supplier wajib dipilih.");
         }
-        Supplier supplier = supplierRepository.findByIdAndBusinessId(supplierId, businessId)
+
+        Supplier supplier = supplierRepository.findByIdAndBusinessId(req.getSupplierId(), businessId)
                 .orElseThrow(() -> new BusinessException("Supplier tidak ditemukan."));
-        Product product = productRepository.findByIdAndBusinessIdForUpdate(productId, businessId)
-                .orElseThrow(() -> new BusinessException("Produk tidak ditemukan."));
 
         Business business = businessRepository.getReferenceById(businessId);
         User user = userRepository.getReferenceById(userId);
-        LocalDate pDate = purchaseDate != null ? purchaseDate : LocalDate.now();
+        LocalDate pDate = req.getPurchaseDate() != null ? req.getPurchaseDate() : LocalDate.now();
 
         String prefix = "PO-" + pDate.format(DateTimeFormatter.BASIC_ISO_DATE) + "-";
         long seq = purchaseRepository.countByBusinessIdAndInvoiceNumberStartingWith(businessId, prefix) + 1;
         String invoiceNo = String.format("%s%04d", prefix, seq);
-
-        BigDecimal subtotal = purchasePrice.multiply(quantity).setScale(2, RoundingMode.HALF_UP);
 
         Purchase purchase = new Purchase();
         purchase.setBusiness(business);
         purchase.setSupplier(supplier);
         purchase.setUser(user);
         purchase.setInvoiceNumber(invoiceNo);
-        purchase.setTotal(subtotal);
         purchase.setStatus("DRAFT");
         purchase.setPurchaseDate(pDate);
 
-        PurchaseItem item = new PurchaseItem();
-        item.setPurchase(purchase);
-        item.setProduct(product);
-        item.setQuantity(quantity);
-        item.setPurchasePrice(purchasePrice);
-        item.setSubtotal(subtotal);
-        purchase.getItems().add(item);
+        BigDecimal total = BigDecimal.ZERO;
+        Set<String> seenRows = new HashSet<>();
+        int rowIndex = 0;
 
+        for (PurchaseCreateRequest.Item input : req.getItems()) {
+            rowIndex++;
+            final int currentRow = rowIndex;
+            if (input == null || input.getProductId() == null) {
+                throw new BusinessException("Baris produk #" + currentRow + " belum memilih produk.");
+            }
+            if (input.getQuantity() == null || input.getQuantity().compareTo(BigDecimal.ZERO) <= 0) {
+                throw new BusinessException("Jumlah pada baris produk #" + currentRow + " harus lebih dari 0.");
+            }
+            if (input.getPurchasePrice() == null || input.getPurchasePrice().compareTo(BigDecimal.ZERO) < 0) {
+                throw new BusinessException("Harga beli pada baris produk #" + currentRow + " tidak valid.");
+            }
+            // Hindari baris duplikat persis (produk + harga) agar data mudah dibaca.
+            String rowKey = input.getProductId() + "|" + input.getPurchasePrice().stripTrailingZeros().toPlainString();
+            if (!seenRows.add(rowKey)) {
+                throw new BusinessException("Produk yang sama dengan harga yang sama tidak boleh ditambahkan dua kali. "
+                        + "Gabungkan jumlahnya pada satu baris.");
+            }
+
+            Product product = productRepository.findByIdAndBusinessId(input.getProductId(), businessId)
+                    .orElseThrow(() -> new BusinessException("Produk pada baris #" + currentRow + " tidak ditemukan."));
+
+            BigDecimal subtotal = input.getPurchasePrice()
+                    .multiply(input.getQuantity())
+                    .setScale(2, RoundingMode.HALF_UP);
+
+            PurchaseItem item = new PurchaseItem();
+            item.setPurchase(purchase);
+            item.setProduct(product);
+            item.setQuantity(input.getQuantity());
+            item.setPurchasePrice(input.getPurchasePrice());
+            item.setSubtotal(subtotal);
+            purchase.getItems().add(item);
+
+            total = total.add(subtotal);
+        }
+
+        purchase.setTotal(total.setScale(2, RoundingMode.HALF_UP));
         purchase = purchaseRepository.saveAndFlush(purchase);
 
-        if (receiveNow) {
+        if (req.isReceiveNow()) {
             receivePurchase(businessId, userId, purchase.getId());
         }
-        if (cashAccountId != null && subtotal.compareTo(BigDecimal.ZERO) > 0) {
-            recordPayment(businessId, userId, purchase.getId(), cashAccountId, subtotal);
+        if (req.getCashAccountId() != null && purchase.getTotal().compareTo(BigDecimal.ZERO) > 0) {
+            recordPayment(businessId, userId, purchase.getId(), req.getCashAccountId(), purchase.getTotal());
         }
 
         activityLogService.log(businessId, userId, "CREATE_PURCHASE",
-                "Pembelian " + invoiceNo + " dari " + supplier.getName() + " total Rp " + subtotal.toPlainString());
+                "Pembelian " + invoiceNo + " dari " + supplier.getName() + " (" + purchase.getItems().size()
+                        + " item) total Rp " + purchase.getTotal().toPlainString());
         return purchase;
     }
 
@@ -151,6 +182,16 @@ public class PurchaseService {
         CashAccount acc = cashAccountRepository.findByIdAndBusinessId(cashAccountId, businessId)
                 .filter(a -> Boolean.TRUE.equals(a.getIsActive()))
                 .orElseThrow(() -> new BusinessException("Akun kas tidak valid."));
+
+        BigDecimal paid = purchasePaymentRepository.sumPaidByPurchaseId(purchase.getId());
+        BigDecimal remaining = purchase.getTotal().subtract(paid);
+        if (remaining.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new BusinessException("Pembelian ini sudah dibayar lunas.");
+        }
+        if (amount.compareTo(remaining) > 0) {
+            throw new BusinessException("Nominal pembayaran melebihi sisa tagihan (Rp "
+                    + remaining.setScale(2, RoundingMode.HALF_UP).toPlainString() + ").");
+        }
 
         PurchasePayment pp = new PurchasePayment();
         pp.setPurchase(purchase);

@@ -25,12 +25,20 @@
                     <table class="table">
                         <thead><tr><th>Nama</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th class="text-right">Aksi</th></tr></thead>
                         <tbody>
-                        <tr th:each="u : ${users}">
-                            <td class="fw-600" th:text="${u.name}">Nama</td>
+                        <tr th:each="u : ${users}" th:classappend="${!u.isActive ? 'is-inactive' : ''}">
+                            <td>
+                                <div class="table-user-cell">
+                                    <div class="table-avatar">
+                                        <img th:if="${userAvatars != null && userAvatars[u.id] != null}" th:src="${userAvatars[u.id]}" alt="Foto" class="avatar-img">
+                                        <span th:if="${userAvatars == null || userAvatars[u.id] == null}" th:text="${#strings.toUpperCase(#strings.substring(u.name,0,1))}">U</span>
+                                    </div>
+                                    <span class="fw-600" th:text="${u.name}">Nama</span>
+                                </div>
+                            </td>
                             <td th:text="${u.username}">user</td>
                             <td class="text-muted" th:text="${u.email != null ? u.email : '-'}">-</td>
                             <td><span class="badge badge-blue" th:text="${u.role.name}">ROLE</span></td>
-                            <td>
+                            <td class="col-status">
                                 <span class="badge" th:classappend="${u.isActive ? 'badge-green' : 'badge-red'}"
                                       th:text="${u.isActive ? 'Aktif' : 'Nonaktif'}">Aktif</span>
                             </td>
@@ -39,8 +47,9 @@
                                         th:data-id="${u.id}" th:data-name="${u.name}" th:data-username="${u.username}"
                                         th:data-email="${u.email}" th:data-role="${u.role.id}"
                                         onclick="editUser(this)">Edit</button>
-                                <form th:if="${u.id != currentUser.userId}" th:action="@{/users/{id}/toggle(id=${u.id})}" method="post" style="display:inline;">
-                                    <button type="submit" class="btn btn-ghost btn-sm"
+                                <form th:if="${u.id != currentUser.userId}" th:action="@{/users/{id}/toggle(id=${u.id})}" method="post" class="action-toggle-slot">
+                                    <button type="submit" class="btn btn-sm"
+                                            th:classappend="${u.isActive ? 'btn-soft-danger' : 'btn-soft-success'}"
                                             th:text="${u.isActive ? 'Nonaktifkan' : 'Aktifkan'}"></button>
                                 </form>
                             </td>
@@ -52,7 +61,20 @@
 
             <!-- Activity Logs -->
             <div class="panel">
-                <div class="panel-head"><h2>Riwayat Aktivitas (Activity Log)</h2></div>
+                <div class="panel-head">
+                    <h2>Riwayat Aktivitas (Activity Log)</h2>
+                    <form method="get" th:action="@{/users}" class="filter-bar" style="margin:0;">
+                        <div class="form-group" style="min-width:220px;">
+                            <div class="input-icon">
+                                <i data-lucide="search"></i>
+                                <input type="text" class="form-control" name="q" th:value="${q}"
+                                       placeholder="Cari aksi, keterangan, atau pengguna...">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-secondary btn-sm"><i data-lucide="search"></i> Cari</button>
+                        <a th:href="@{/users}" class="btn btn-ghost btn-sm">Reset</a>
+                    </form>
+                </div>
                 <div class="table-wrap" th:if="${!#lists.isEmpty(logs)}">
                     <table class="table">
                         <thead><tr><th>Waktu</th><th>Pengguna</th><th>Aksi</th><th>Keterangan</th></tr></thead>
@@ -67,6 +89,7 @@
                     </table>
                 </div>
                 <div class="empty-state" th:if="${#lists.isEmpty(logs)}"><p>Belum ada catatan aktivitas.</p></div>
+                <div th:replace="~{fragments/layout :: pagination(${logsPage}, '/users', ${extraQuery})}"></div>
             </div>
         </main>
     </div>

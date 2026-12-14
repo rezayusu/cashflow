@@ -5,12 +5,17 @@ import com.cashflow.entity.User;
 import com.cashflow.repository.*;
 import com.cashflow.security.SecurityUtil;
 import com.cashflow.service.ActivityLogService;
+import com.cashflow.service.UserAvatarService;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 @Controller
 @RequestMapping("/users")
@@ -22,27 +27,46 @@ public class UserController {
     private final ActivityLogRepository activityLogRepository;
     private final PasswordEncoder passwordEncoder;
     private final ActivityLogService activityLogService;
+    private final UserAvatarService avatarService;
 
     public UserController(UserRepository userRepository,
                           RoleRepository roleRepository,
                           BusinessRepository businessRepository,
                           ActivityLogRepository activityLogRepository,
                           PasswordEncoder passwordEncoder,
-                          ActivityLogService activityLogService) {
+                          ActivityLogService activityLogService,
+                          UserAvatarService avatarService) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.businessRepository = businessRepository;
         this.activityLogRepository = activityLogRepository;
         this.passwordEncoder = passwordEncoder;
         this.activityLogService = activityLogService;
+        this.avatarService = avatarService;
     }
 
     @GetMapping
-    public String index(Model model) {
+    public String index(@RequestParam(required = false) String q,
+                        @RequestParam(defaultValue = "0") int page,
+                        Model model) {
         Long bizId = SecurityUtil.currentBusinessId();
+        String keyword = q != null ? q.trim() : "";
+        String pattern = "%" + keyword.toLowerCase() + "%";
+        Page<?> logsPage = activityLogRepository.searchByBusinessId(
+                bizId, pattern, PageRequest.of(Math.max(page, 0), 20));
+
+        StringBuilder extra = new StringBuilder();
+        if (!keyword.isEmpty()) {
+            extra.append("&q=").append(URLEncoder.encode(keyword, StandardCharsets.UTF_8));
+        }
+
         model.addAttribute("users", userRepository.findByBusinessIdOrderByCreatedAtDesc(bizId));
+        model.addAttribute("userAvatars", avatarService.getAllAvatars(bizId));
         model.addAttribute("roles", roleRepository.findAll());
-        model.addAttribute("logs", activityLogRepository.findRecentByBusinessId(bizId, PageRequest.of(0, 40)));
+        model.addAttribute("logsPage", logsPage);
+        model.addAttribute("logs", logsPage.getContent());
+        model.addAttribute("q", keyword);
+        model.addAttribute("extraQuery", extra.toString());
         return "users/index";
     }
 

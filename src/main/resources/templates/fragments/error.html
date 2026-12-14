@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="page(code, title, message, icon)">
+    <div class="error-page">
+        <div class="error-card">
+            <a th:href="@{/}" class="error-logo">
+                <img th:src="@{/images/logo_cashflow.png}" alt="Logo CASHFLOW">
+                <span>CASH<em>FLOW</em></span>
+            </a>
+            <div class="error-icon"><i th:attr="data-lucide=${icon}"></i></div>
+            <div class="error-code" th:text="${code}">404</div>
+            <h1 th:text="${title}">Terjadi Kesalahan</h1>
+            <p th:text="${message}">Silakan coba lagi.</p>
+            <div class="error-actions">
+                <a th:href="@{/dashboard}" class="btn btn-primary"><i data-lucide="layout-dashboard"></i> Ke Dashboard</a>
+                <a th:href="@{/}" class="btn btn-secondary"><i data-lucide="home"></i> Beranda</a>
+                <button type="button" class="btn btn-ghost" onclick="history.back()"><i data-lucide="arrow-left"></i> Kembali</button>
+            </div>
+            <p class="error-hint">Jika masalah berlanjut, silakan hubungi Owner atau Admin usaha Anda.</p>
+        </div>
+    </div>
+</th:block>
+</body>
+</html>

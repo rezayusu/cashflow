@@ -28,7 +28,16 @@
                     <label class="form-label" for="endDate">Sampai Tanggal</label>
                     <input type="date" class="form-control" id="endDate" name="endDate" th:value="${endDate}">
                 </div>
+                <div class="form-group" style="flex:1;min-width:220px;">
+                    <label class="form-label" for="q">Cari</label>
+                    <div class="input-icon">
+                        <i data-lucide="search"></i>
+                        <input type="text" class="form-control" id="q" name="q" th:value="${q}"
+                               placeholder="Invoice, pelanggan, atau kasir...">
+                    </div>
+                </div>
                 <button type="submit" class="btn btn-secondary"><i data-lucide="filter"></i> Filter</button>
+                <a th:href="@{/transactions}" class="btn btn-ghost"><i data-lucide="rotate-ccw"></i> Reset</a>
             </form>
 
             <div class="panel">
@@ -40,8 +49,8 @@
                             <th>Waktu</th>
                             <th>Kasir</th>
                             <th>Pelanggan</th>
-                            <th class="text-right">Total</th>
-                            <th>Status</th>
+                            <th>Total</th>
+                            <th class="text-center">Status</th>
                             <th class="text-right">Aksi</th>
                         </tr>
                         </thead>
@@ -51,8 +60,8 @@
                             <td th:text="${#temporals.format(s.createdAt, 'dd MMM yyyy HH:mm')}">-</td>
                             <td th:text="${s.user != null ? s.user.name : '-'}">-</td>
                             <td th:text="${s.customer != null ? s.customer.name : 'Umum'}">Umum</td>
-                            <td class="text-right fw-600" th:text="'Rp ' + ${#numbers.formatDecimal(s.total, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
-                            <td>
+                            <td class="fw-600" style="white-space:nowrap;" th:text="'Rp ' + ${#numbers.formatDecimal(s.total, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                            <td class="text-center">
                                 <span class="badge" th:classappend="${s.status == 'COMPLETED' ? 'badge-green' : 'badge-red'}"
                                       th:text="${s.status == 'COMPLETED' ? 'Selesai' : 'Dibatalkan'}"></span>
                             </td>
@@ -66,8 +75,9 @@
                 <div class="empty-state" th:if="${#lists.isEmpty(sales)}">
                     <i data-lucide="receipt"></i>
                     <h3>Belum ada transaksi pada periode ini</h3>
-                    <p>Coba ubah rentang tanggal atau buat transaksi baru di halaman Kasir.</p>
+                    <p>Coba ubah rentang tanggal, kata pencarian, atau buat transaksi baru di halaman Kasir.</p>
                 </div>
+                <div th:replace="~{fragments/layout :: pagination(${salesPage}, '/transactions', ${extraQuery})}"></div>
             </div>
         </main>
     </div>

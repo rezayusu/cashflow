@@ -1,6 +1,8 @@
 package com.cashflow.repository;
 
 import com.cashflow.entity.CashMovement;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -13,6 +15,17 @@ public interface CashMovementRepository extends JpaRepository<CashMovement, Long
 
     @Query("SELECT cm FROM CashMovement cm JOIN FETCH cm.cashAccount WHERE cm.business.id = :businessId ORDER BY cm.createdAt DESC")
     List<CashMovement> findByBusinessIdOrderByCreatedAtDesc(@Param("businessId") Long businessId);
+
+    @Query(value = "SELECT cm FROM CashMovement cm JOIN FETCH cm.cashAccount a " +
+            "WHERE cm.business.id = :businessId AND (LOWER(COALESCE(cm.description, '')) LIKE :pattern " +
+            "OR LOWER(a.name) LIKE :pattern OR LOWER(cm.direction) LIKE :pattern) " +
+            "ORDER BY cm.createdAt DESC",
+            countQuery = "SELECT COUNT(cm) FROM CashMovement cm JOIN cm.cashAccount a " +
+                    "WHERE cm.business.id = :businessId AND (LOWER(COALESCE(cm.description, '')) LIKE :pattern " +
+                    "OR LOWER(a.name) LIKE :pattern OR LOWER(cm.direction) LIKE :pattern)")
+    Page<CashMovement> searchByBusinessId(@Param("businessId") Long businessId,
+                                          @Param("pattern") String pattern,
+                                          Pageable pageable);
 
     @Query("SELECT cm FROM CashMovement cm JOIN FETCH cm.cashAccount WHERE cm.business.id = :businessId AND cm.createdAt >= :start AND cm.createdAt < :end ORDER BY cm.createdAt DESC")
     List<CashMovement> findByBusinessIdAndPeriod(@Param("businessId") Long businessId, @Param("start") OffsetDateTime start, @Param("end") OffsetDateTime end);

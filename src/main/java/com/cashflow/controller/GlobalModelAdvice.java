@@ -4,6 +4,7 @@ import com.cashflow.entity.Business;
 import com.cashflow.repository.BusinessRepository;
 import com.cashflow.security.CustomUserDetails;
 import com.cashflow.service.OnboardingService;
+import com.cashflow.service.UserAvatarService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -16,10 +17,14 @@ public class GlobalModelAdvice {
 
     private final BusinessRepository businessRepository;
     private final OnboardingService onboardingService;
+    private final UserAvatarService avatarService;
 
-    public GlobalModelAdvice(BusinessRepository businessRepository, OnboardingService onboardingService) {
+    public GlobalModelAdvice(BusinessRepository businessRepository,
+                             OnboardingService onboardingService,
+                             UserAvatarService avatarService) {
         this.businessRepository = businessRepository;
         this.onboardingService = onboardingService;
+        this.avatarService = avatarService;
     }
 
     @ModelAttribute
@@ -32,6 +37,7 @@ public class GlobalModelAdvice {
             model.addAttribute("currentBusiness", biz);
             model.addAttribute("businessName", biz != null ? biz.getName() : user.getBusinessName());
             model.addAttribute("onboardingCompleted", onboardingService.isCompleted(user.getBusinessId(), user.getUserId()));
+            model.addAttribute("currentUserAvatar", avatarService.getAvatarUrl(user.getBusinessId(), user.getUserId()));
         }
     }
 }

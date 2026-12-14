@@ -2,7 +2,15 @@
    CASHFLOW — Design System (tokens, reset, komponen dasar)
    Dipakai oleh landing page, auth, dan dashboard.
    ========================================================= */
+@import url('https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap');
 
+* {
+    font-family: 'Urbanist', sans-serif;
+}
+
+.numeric {
+    font-variant-numeric: tabular-nums;
+}
 :root {
   /* Warna utama */
   --blue-50: #EFF6FF;
@@ -51,7 +59,7 @@
   --color-border: var(--gray-200);
 
   /* Tipografi */
-  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Urbanist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --fs-xs: .75rem;
   --fs-sm: .875rem;
   --fs-base: 1rem;
@@ -95,7 +103,8 @@ body {
   overflow-x: hidden;
 }
 img, svg { display: block; max-width: 100%; }
-h1, h2, h3, h4, h5, h6 { margin: 0; line-height: 1.25; color: var(--gray-900); font-weight: 700; }
+h1, h2, h3, h4, h5, h6 { margin: 0; line-height: 1.28; color: var(--gray-900); font-weight: 600; }
+strong, b { font-weight: 600; }
 p { margin: 0; }
 a { color: var(--color-primary); text-decoration: none; transition: color var(--t-fast); }
 a:hover { color: var(--color-primary-hover); }
@@ -111,7 +120,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- Logo ---------- */
-.logo { display: inline-flex; align-items: center; gap: .6rem; font-weight: 800; font-size: 1.2rem; color: var(--gray-900); letter-spacing: -.02em; }
+.logo { display: inline-flex; align-items: center; gap: .6rem; font-weight: 700; font-size: 1.15rem; color: var(--gray-900); letter-spacing: -.02em; }
 .logo:hover { color: var(--gray-900); }
 .logo-mark {
   width: 36px; height: 36px; border-radius: 10px;
@@ -127,7 +136,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
   min-height: 44px; padding: .625rem 1.25rem;
   border: 1px solid transparent; border-radius: var(--radius);
-  font-weight: 600; font-size: var(--fs-sm); line-height: 1.2;
+  font-weight: 500; font-size: var(--fs-sm); line-height: 1.2;
   cursor: pointer; user-select: none; white-space: nowrap;
   transition: background var(--t-fast), color var(--t-fast), border-color var(--t-fast), box-shadow var(--t-fast), transform var(--t-fast);
 }
@@ -144,6 +153,10 @@ ul { margin: 0; padding: 0; list-style: none; }
 .btn-success:hover { background: var(--green-700); color: var(--white); }
 .btn-danger { background: var(--color-danger); color: var(--white); }
 .btn-danger:hover { background: #B91C1C; color: var(--white); }
+.btn-soft-danger { background: var(--red-50); color: var(--red-600); border-color: var(--red-100); border-radius: var(--radius-full); }
+.btn-soft-danger:hover { background: var(--red-100); color: #B91C1C; }
+.btn-soft-success { background: var(--green-50); color: var(--green-700); border-color: var(--green-100); border-radius: var(--radius-full); }
+.btn-soft-success:hover { background: var(--green-100); color: var(--green-700); }
 .btn-lg { min-height: 52px; padding: .875rem 1.6rem; font-size: var(--fs-base); border-radius: var(--radius); }
 .btn-sm { min-height: 36px; padding: .4rem .85rem; font-size: var(--fs-xs); border-radius: var(--radius-sm); }
 .btn-block { width: 100%; }
@@ -156,7 +169,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 /* ---------- Form ---------- */
 .form-group { display: flex; flex-direction: column; gap: .4rem; margin-bottom: 1rem; }
-.form-label { font-size: var(--fs-sm); font-weight: 600; color: var(--gray-700); }
+.form-label { font-size: var(--fs-sm); font-weight: 500; color: var(--gray-700); }
 .form-hint { font-size: var(--fs-xs); color: var(--color-muted); }
 .form-error { font-size: var(--fs-xs); color: var(--color-danger); }
 .form-control {
@@ -177,7 +190,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 /* ---------- Card, badge, alert ---------- */
 .card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
-.badge { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .65rem; border-radius: var(--radius-full); font-size: var(--fs-xs); font-weight: 600; }
+.badge { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .65rem; border-radius: var(--radius-full); font-size: var(--fs-xs); font-weight: 500; }
 .badge-blue { background: var(--blue-50); color: var(--blue-700); }
 .badge-green { background: var(--green-50); color: var(--green-700); }
 .badge-red { background: var(--red-50); color: var(--red-600); }
@@ -216,3 +229,40 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 .reveal { opacity: 0; transform: translateY(20px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
 .reveal.is-visible { opacity: 1; transform: none; }
+
+/* ---------- Custom Confirm Dialog (Pengganti alert/confirm browser) ---------- */
+.cf-confirm-backdrop {
+  position: fixed; inset: 0; z-index: 1200;
+  background: rgba(15, 23, 42, .52);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 1rem;
+  opacity: 0; transition: opacity 180ms var(--ease);
+}
+.cf-confirm-backdrop.is-open { opacity: 1; }
+.cf-confirm-card {
+  width: 100%; max-width: 410px;
+  background: var(--white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 24px 48px -12px rgba(15, 23, 42, .24);
+  padding: 1.65rem 1.5rem 1.35rem;
+  text-align: center;
+  transform: translateY(10px) scale(.96);
+  transition: transform 220ms cubic-bezier(.22, 1, .36, 1);
+}
+.cf-confirm-backdrop.is-open .cf-confirm-card { transform: none; }
+.cf-confirm-icon {
+  width: 54px; height: 54px; border-radius: 50%;
+  margin: 0 auto 1rem; display: grid; place-items: center;
+}
+.cf-confirm-icon svg { width: 26px; height: 26px; }
+.cf-confirm-icon.danger { background: var(--red-50); color: var(--red-600); box-shadow: 0 0 0 6px rgba(220, 38, 38, .08); }
+.cf-confirm-icon.warning { background: var(--yellow-50); color: var(--yellow-600); box-shadow: 0 0 0 6px rgba(202, 138, 4, .08); }
+.cf-confirm-icon.success { background: var(--green-50); color: var(--green-600); box-shadow: 0 0 0 6px rgba(22, 163, 74, .08); }
+.cf-confirm-icon.primary { background: var(--blue-50); color: var(--blue-600); box-shadow: 0 0 0 6px rgba(37, 99, 235, .08); }
+.cf-confirm-title { font-size: var(--fs-lg); font-weight: 600; color: var(--gray-900); margin-bottom: .45rem; }
+.cf-confirm-msg { font-size: var(--fs-sm); color: var(--gray-600); line-height: 1.55; margin-bottom: 1.4rem; }
+.cf-confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.cf-confirm-actions .btn { width: 100%; }

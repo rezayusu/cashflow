@@ -16,9 +16,13 @@
                 <!-- Kiri: Pencarian, Kategori & Daftar Produk -->
                 <div>
                     <div class="pos-controls">
-                        <div class="input-icon">
-                            <i data-lucide="search"></i>
-                            <input type="text" class="form-control" id="posSearch" placeholder="Cari produk berdasarkan nama atau SKU...">
+                        <div>
+                            <div class="input-icon">
+                                <i data-lucide="scan-line"></i>
+                                <input type="text" class="form-control" id="posSearch" autocomplete="off"
+                                       placeholder="Scan barcode / ketik SKU atau nama produk, lalu tekan Enter...">
+                            </div>
+                            <div class="pos-shortcut-hint"><kbd>F2</kbd> fokus pencarian &middot; <kbd>Enter</kbd> tambah SKU &middot; <kbd>F9</kbd> fokus nominal bayar</div>
                         </div>
                         <div class="pos-cats">
                             <button type="button" class="pos-cat is-active" data-cat="ALL">Semua</button>
@@ -30,6 +34,7 @@
                     <div class="pos-grid" id="posGrid"
                          th:data-tax-enabled="${taxEnabled}"
                          th:data-tax-rate="${taxRate}"
+                         th:data-qris-account-id="${qris.cashAccountId != null ? qris.cashAccountId : ''}"
                          th:if="${!#lists.isEmpty(products)}">
                         <button type="button" class="pos-card"
                                 th:each="p : ${products}"
@@ -139,8 +144,89 @@
     </div>
 </div>
 
+<div class="modal-backdrop" id="qrisModal" role="dialog" aria-modal="true" aria-labelledby="qrisModalTitle">
+    <div class="modal qris-modal">
+        <!-- View 1: Menunggu Pembayaran QRIS -->
+        <div id="qrisWaitView">
+            <div class="modal-head">
+                <h3 id="qrisModalTitle"><i data-lucide="qr-code"></i> Pembayaran QRIS / E-Wallet</h3>
+                <button type="button" class="btn btn-ghost btn-sm" id="qrisCloseBtn" aria-label="Tutup">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="qris-status-pill" id="qrisStatusPill" role="status" aria-live="polite">
+                    <span class="qris-pulse-dot"></span>
+                    <span>Menunggu pembayaran pembeli...</span>
+                </div>
+
+                <div class="qris-total-label">Total Tagihan</div>
+                <div class="qris-total" id="qrisTotal">Rp 0</div>
+
+                <div class="qris-box">
+                    <div class="qris-scan-line" aria-hidden="true"></div>
+                    <div id="qrisCanvas" class="qris-canvas"></div>
+                    <img id="qrisFallbackImg" class="qris-fallback-img" alt="QRIS Merchant" style="display:none;">
+                    <div id="qrisEmpty" class="qris-empty" style="display:none;"></div>
+                </div>
+
+                <p class="qris-hint">
+                    Minta pelanggan scan QRIS di atas dengan <strong>DANA / GoPay / OVO / ShopeePay / m-Banking</strong>.
+                    Nominal tagihan otomatis terisi. Pembayaran terdeteksi otomatis jika webhook aktif, atau klik Konfirmasi Lunas secara manual.
+                </p>
+
+                <div class="qris-wallet" id="qrisWallet" style="display:none;">
+                    <div class="qris-wallet-info">
+                        <div class="qris-wallet-name" id="qrisWalletName">E-Wallet</div>
+                        <div class="qris-wallet-number" id="qrisWalletNumber">-</div>
+                        <div class="qris-wallet-owner" id="qrisWalletOwner"></div>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" id="qrisCopyBtn">
+                        <i data-lucide="copy"></i> Salin Nomor
+                    </button>
+                </div>
+
+                <div class="form-group" style="margin-top:1rem;margin-bottom:0;">
+                    <label class="form-label" for="qrisRefInput" style="font-size:12px;">No. Referensi Transaksi (opsional)</label>
+                    <input type="text" class="form-control" id="qrisRefInput" autocomplete="off"
+                           placeholder="Contoh: ID transaksi dari notifikasi DANA">
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-secondary" id="qrisCancelBtn">Batal</button>
+                <button type="button" class="btn btn-success" id="qrisConfirmBtn" disabled>
+                    <i data-lucide="check-circle-2"></i> Uang Sudah Masuk — Konfirmasi Lunas
+                </button>
+            </div>
+        </div>
+
+        <!-- View 2: Animasi Sukses Pembayaran (Ceklis) -->
+        <div id="qrisSuccessView" class="pay-success-view" style="display:none;" role="status" aria-live="assertive">
+            <div class="pay-check-wrap" aria-hidden="true">
+                <div class="pay-check-ripple"></div>
+                <svg class="pay-check-svg" viewBox="0 0 80 80">
+                    <circle class="pay-check-circle" cx="40" cy="40" r="36" fill="none" stroke-width="5"/>
+                    <path class="pay-check-mark" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M24 41 L35 52 L57 29"/>
+                </svg>
+            </div>
+            <h3 class="pay-success-title">Pembayaran Berhasil!</h3>
+            <div class="pay-success-amount" id="paySuccessAmount">Rp 0</div>
+            <div class="pay-success-meta">
+                <span class="badge badge-green" id="paySuccessInvoice">INV-0000</span>
+                <span class="badge badge-blue" id="paySuccessMethod">QRIS</span>
+            </div>
+            <p class="pay-success-sub">Stok dan saldo keuangan otomatis diperbarui. Membuka struk...</p>
+            <div class="pay-redirect-bar"><div class="pay-redirect-fill" id="payRedirectFill"></div></div>
+            <a href="#" class="btn btn-primary btn-block" id="paySuccessReceiptBtn" style="margin-top:1rem;">
+                <i data-lucide="printer"></i> Lihat &amp; Cetak Struk Sekarang
+            </a>
+        </div>
+    </div>
+</div>
+
 <div th:replace="~{fragments/layout :: onboarding}"></div>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/vendor/qrcode.min.js}"></script>
 <script th:src="@{/js/pos.js}"></script>
 </body>
 </html>
