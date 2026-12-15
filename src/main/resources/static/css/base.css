@@ -96,6 +96,7 @@ body {
   margin: 0;
   font-family: var(--font-sans);
   font-size: var(--fs-base);
+  font-weight: 500;
   line-height: 1.6;
   color: var(--color-text);
   background: var(--color-bg);
@@ -103,7 +104,8 @@ body {
   overflow-x: hidden;
 }
 img, svg { display: block; max-width: 100%; }
-h1, h2, h3, h4, h5, h6 { margin: 0; line-height: 1.28; color: var(--gray-900); font-weight: 600; }
+h1, h2, h3 { margin: 0; line-height: 1.25; color: var(--gray-900); font-weight: 700; }
+h4, h5, h6 { margin: 0; line-height: 1.28; color: var(--gray-900); font-weight: 600; }
 strong, b { font-weight: 600; }
 p { margin: 0; }
 a { color: var(--color-primary); text-decoration: none; transition: color var(--t-fast); }
@@ -136,7 +138,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
   min-height: 44px; padding: .625rem 1.25rem;
   border: 1px solid transparent; border-radius: var(--radius);
-  font-weight: 500; font-size: var(--fs-sm); line-height: 1.2;
+  font-weight: 600; font-size: var(--fs-sm); line-height: 1.2;
   cursor: pointer; user-select: none; white-space: nowrap;
   transition: background var(--t-fast), color var(--t-fast), border-color var(--t-fast), box-shadow var(--t-fast), transform var(--t-fast);
 }
@@ -169,7 +171,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 /* ---------- Form ---------- */
 .form-group { display: flex; flex-direction: column; gap: .4rem; margin-bottom: 1rem; }
-.form-label { font-size: var(--fs-sm); font-weight: 500; color: var(--gray-700); }
+.form-label { font-size: var(--fs-sm); font-weight: 600; color: var(--gray-700); }
 .form-hint { font-size: var(--fs-xs); color: var(--color-muted); }
 .form-error { font-size: var(--fs-xs); color: var(--color-danger); }
 .form-control {
@@ -190,7 +192,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 /* ---------- Card, badge, alert ---------- */
 .card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
-.badge { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .65rem; border-radius: var(--radius-full); font-size: var(--fs-xs); font-weight: 500; }
+.badge { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .65rem; border-radius: var(--radius-full); font-size: var(--fs-xs); font-weight: 600; }
 .badge-blue { background: var(--blue-50); color: var(--blue-700); }
 .badge-green { background: var(--green-50); color: var(--green-700); }
 .badge-red { background: var(--red-50); color: var(--red-600); }

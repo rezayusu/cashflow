@@ -8,8 +8,10 @@
   const toggle = document.getElementById('navToggle');
   const menu = document.getElementById('mobileMenu');
 
-  /* Navbar: bayangan saat scroll */
-  const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 8);
+  /* Navbar: transparan & logo solid putih di paling atas -> backdrop frosted + logo asli saat scroll */
+  const onScroll = () => {
+    nav.classList.toggle('is-scrolled', window.scrollY > 24);
+  };
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
@@ -273,4 +275,179 @@
   }
 
   document.querySelectorAll('[data-dia-text]').forEach(initDiaText);
+})();
+
+/* =========================================================
+   Hero Organic Random-Moving Mesh Gradient (Canvas 2D)
+   Orb cahaya biru/cyan bergerak acak menuju target waypoint
+   baru secara halus dan tidak berulang monoton.
+   ========================================================= */
+(function () {
+  'use strict';
+
+  const canvas = document.getElementById('heroMeshCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const hero = canvas.closest('.hero') || canvas.parentElement;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rand = (min, max) => min + Math.random() * (max - min);
+
+  /* Palet warna biru cerah & putih */
+  const PALETTE = [
+    { color: 'rgba(255, 255, 255, 0.62)', rMin: 0.34, rMax: 0.56, speed: 0.000065, bx: 0.82, by: 0.34 },
+    { color: 'rgba(59, 130, 246, 0.86)',  rMin: 0.44, rMax: 0.68, speed: 0.000050, bx: 0.46, by: 0.40 },
+    { color: 'rgba(239, 246, 255, 0.56)', rMin: 0.30, rMax: 0.52, speed: 0.000070, bx: 0.76, by: 0.76 },
+    { color: 'rgba(96, 165, 250, 0.72)',  rMin: 0.32, rMax: 0.54, speed: 0.000058, bx: 0.36, by: 0.82 },
+    { color: 'rgba(37, 99, 235, 0.84)',   rMin: 0.38, rMax: 0.64, speed: 0.000046, bx: 0.22, by: 0.48 },
+    { color: 'rgba(56, 189, 248, 0.58)',  rMin: 0.34, rMax: 0.56, speed: 0.000042, bx: 0.14, by: 0.18 }
+  ];
+
+  const orbs = PALETTE.map(p => ({
+    color: p.color,
+    rMin: p.rMin,
+    rMax: p.rMax,
+    speed: p.speed,
+    x: p.bx,
+    y: p.by,
+    vx: 0,
+    vy: 0,
+    tx: rand(0.08, 0.92),
+    ty: rand(0.08, 0.92),
+    r: rand(p.rMin, p.rMax),
+    tr: rand(p.rMin, p.rMax),
+    retargetAt: performance.now() + rand(4000, 9000)
+  }));
+
+  let width = 1;
+  let height = 1;
+  let visible = true;
+  let rafId = 0;
+  let lastTime = performance.now();
+  const pointer = { x: 0.5, y: 0.5, active: false };
+
+  function resize() {
+    const rect = hero.getBoundingClientRect();
+    /* Skala 0.5x agar gradien super halus dan tetap ringan 60fps */
+    width = Math.max(320, Math.round(rect.width * 0.5));
+    height = Math.max(240, Math.round(rect.height * 0.5));
+    canvas.width = width;
+    canvas.height = height;
+    draw();
+  }
+
+  function update(dt, now) {
+    const step = Math.min(dt, 48);
+    const maxSpeed = 0.0016;
+    for (let i = 0; i < orbs.length; i++) {
+      const o = orbs[i];
+      const dx = o.tx - o.x;
+      const dy = o.ty - o.y;
+      const dist = Math.hypot(dx, dy);
+
+      /* Pilih target acak baru saat sudah dekat atau waktu retarget tiba */
+      if (dist < 0.07 || now >= o.retargetAt) {
+        o.tx = rand(0.06, 0.94);
+        o.ty = rand(0.06, 0.94);
+        o.tr = rand(o.rMin, o.rMax);
+        o.retargetAt = now + rand(6500, 12500);
+      }
+
+      /* Sedikit daya tarik kursor pada orb cahaya paling terang */
+      let targetX = o.tx;
+      let targetY = o.ty;
+      if (pointer.active && i === 0) {
+        targetX = o.tx * 0.78 + pointer.x * 0.22;
+        targetY = o.ty * 0.78 + pointer.y * 0.22;
+      }
+
+      /* Steering sangat pelan dan lembut dengan batas kecepatan */
+      o.vx = o.vx * 0.975 + (targetX - o.x) * o.speed * step;
+      o.vy = o.vy * 0.975 + (targetY - o.y) * o.speed * step;
+      const v = Math.hypot(o.vx, o.vy);
+      if (v > maxSpeed) {
+        o.vx = (o.vx / v) * maxSpeed;
+        o.vy = (o.vy / v) * maxSpeed;
+      }
+      o.x += o.vx;
+      o.y += o.vy;
+      o.r += (o.tr - o.r) * 0.0025 * (step / 16);
+    }
+  }
+
+  function draw() {
+    /* Lapisan dasar gradasi biru cerah ke putih lembut */
+    const base = ctx.createLinearGradient(0, 0, width, height);
+    base.addColorStop(0, '#1D4ED8');
+    base.addColorStop(0.38, '#2563EB');
+    base.addColorStop(0.74, '#60A5FA');
+    base.addColorStop(1, '#DBEAFE');
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, width, height);
+
+    const maxDim = Math.max(width, height);
+    for (let i = 0; i < orbs.length; i++) {
+      const o = orbs[i];
+      const cx = o.x * width;
+      const cy = o.y * height;
+      const radius = o.r * maxDim;
+
+      const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+      grad.addColorStop(0, o.color);
+      grad.addColorStop(0.55, o.color.replace(/[\d.]+\)$/, '0.24)'));
+      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function loop(now) {
+    if (!visible || document.hidden) {
+      rafId = 0;
+      return;
+    }
+    const dt = now - lastTime;
+    lastTime = now;
+    update(dt, now);
+    draw();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function start() {
+    if (reduced || rafId) return;
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  resize();
+  if (!reduced) start();
+
+  window.addEventListener('resize', resize, { passive: true });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && visible) start();
+  });
+
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      visible = entries[0] ? entries[0].isIntersecting : true;
+      if (visible) start();
+    }, { threshold: 0.01 });
+    io.observe(hero);
+  }
+
+  hero.addEventListener('pointermove', e => {
+    const rect = hero.getBoundingClientRect();
+    pointer.x = (e.clientX - rect.left) / (rect.width || 1);
+    pointer.y = (e.clientY - rect.top) / (rect.height || 1);
+    pointer.active = true;
+  }, { passive: true });
+
+  hero.addEventListener('pointerleave', () => {
+    pointer.active = false;
+  });
 })();

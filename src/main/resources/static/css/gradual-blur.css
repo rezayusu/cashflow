@@ -1,0 +1,12 @@
+/* =========================================================
+   CASHFLOW — GradualBlur (Vanilla CSS adaptasi React Bits)
+   ========================================================= */
+.gradual-blur {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gradual-blur > div {
+    transition: none !important;
+  }
+}

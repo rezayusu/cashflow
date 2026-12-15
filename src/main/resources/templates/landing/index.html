@@ -23,8 +23,11 @@
         </nav>
 
         <div class="nav-actions">
-            <a th:href="@{/login}" class="btn btn-ghost">Login</a>
-            <a th:href="@{/register}" class="btn btn-primary">Daftar Gratis</a>
+            <a th:href="@{/login}" class="nav-login-link">
+                <i data-lucide="user"></i>
+                <span>Login</span>
+            </a>
+            <a th:href="@{/register}" class="btn nav-cta-btn">Daftar Gratis</a>
         </div>
 
         <button class="nav-toggle" id="navToggle" aria-label="Buka menu" aria-expanded="false" aria-controls="mobileMenu">
@@ -51,44 +54,39 @@
 <!-- ================= HERO ================= -->
 <section class="hero" id="beranda">
     <div class="hero-bg" aria-hidden="true">
-        <div class="hero-grid"></div>
-        <div class="hero-glow glow-1"></div>
-        <div class="hero-glow glow-2"></div>
+        <canvas class="hero-mesh-canvas" id="heroMeshCanvas"></canvas>
+        <div class="hero-vignette"></div>
     </div>
 
     <div class="container hero-inner">
-        <a href="#fitur" class="hero-pill">
-            <span class="badge badge-blue">Baru</span>
-            Kasir, stok &amp; keuangan dalam satu aplikasi
-            <i data-lucide="arrow-right"></i>
-        </a>
+        <div class="hero-stage">
+            <h1 class="hero-title">
+                Kelola Bisnis Lebih Mudah,<br>
+                Pantau Keuangan <span class="hero-title-accent dia-text" data-dia-text
+                      data-dia-colors="#FFFFFF,#E0F2FE,#BAE6FD,#7DD3FC,#DBEAFE"
+                      data-dia-gradient="#DBEAFE 0%,#BFDBFE 55%,#93C5FD 100%">Lebih Terarah.</span>
+            </h1>
 
-        <h1 class="hero-title">
-            Kelola Bisnis Lebih Mudah,<br>
-            <span class="text-gradient dia-text" data-dia-text
-                  data-dia-colors="#60A5FA,#2563EB,#0EA5E9,#34D399,#16A34A"
-                  data-dia-gradient="#2563EB 0%,#0EA5E9 60%,#16A34A 100%">Pantau Keuangan Lebih Terarah.</span>
-        </h1>
+            <p class="hero-desc">
+                Platform manajemen bisnis dan keuangan all-in-one untuk toko, kafe, restoran, dan UMKM —
+                catat penjualan, atur stok, dan pantau laba rugi secara otomatis.
+            </p>
 
-        <p class="hero-desc">
-            CASHFLOW membantu toko, kafe, restoran, dan UMKM mencatat penjualan, mengatur stok,
-            dan memantau pemasukan serta pengeluaran — tanpa perlu paham akuntansi.
-        </p>
+            <div class="hero-cta">
+                <a th:href="@{/register}" class="btn btn-lg btn-hero-white">
+                    Mulai Sekarang <i data-lucide="arrow-right"></i>
+                </a>
+                <a href="#fitur" class="btn btn-lg btn-hero-glass">
+                    Pelajari Fitur
+                </a>
+            </div>
 
-        <div class="hero-cta">
-            <a th:href="@{/register}" class="btn btn-primary btn-lg">
-                Mulai Sekarang <i data-lucide="arrow-right"></i>
-            </a>
-            <a href="#fitur" class="btn btn-secondary btn-lg">
-                <i data-lucide="play-circle"></i> Pelajari Fitur
-            </a>
+            <ul class="hero-trust">
+                <li><i data-lucide="check-circle-2"></i> Gratis untuk memulai</li>
+                <li><i data-lucide="check-circle-2"></i> Tanpa instalasi</li>
+                <li><i data-lucide="check-circle-2"></i> Laptop &amp; smartphone</li>
+            </ul>
         </div>
-
-        <ul class="hero-trust">
-            <li><i data-lucide="check-circle-2"></i> Gratis untuk memulai</li>
-            <li><i data-lucide="check-circle-2"></i> Tanpa instalasi</li>
-            <li><i data-lucide="check-circle-2"></i> Laptop &amp; smartphone</li>
-        </ul>
 
         <!-- Preview dashboard interaktif -->
         <div class="preview reveal" aria-label="Pratinjau interaktif aplikasi CASHFLOW">
@@ -236,14 +234,57 @@
 <!-- ================= LOGO STRIP / TARGET ================= -->
 <section class="segments">
     <div class="container">
-        <p>Cocok untuk berbagai jenis usaha</p>
-        <ul>
-            <li><i data-lucide="store"></i> Toko Retail</li>
-            <li><i data-lucide="shopping-basket"></i> Minimarket</li>
-            <li><i data-lucide="coffee"></i> Kafe</li>
-            <li><i data-lucide="utensils"></i> Restoran</li>
-            <li><i data-lucide="home"></i> Bisnis Rumahan</li>
-            <li><i data-lucide="briefcase"></i> UMKM</li>
+        <div class="segments-head">
+            <span class="segments-line" aria-hidden="true"></span>
+            <p class="segments-label">
+                <i data-lucide="sparkles"></i>
+                Cocok untuk berbagai jenis usaha
+            </p>
+            <span class="segments-line" aria-hidden="true"></span>
+        </div>
+        <ul class="segments-grid">
+            <li class="seg-card">
+                <span class="seg-icon"><i data-lucide="store"></i></span>
+                <div class="seg-text">
+                    <strong>Toko Retail</strong>
+                    <span>Kasir &amp; stok cepat</span>
+                </div>
+            </li>
+            <li class="seg-card">
+                <span class="seg-icon"><i data-lucide="shopping-basket"></i></span>
+                <div class="seg-text">
+                    <strong>Minimarket</strong>
+                    <span>Multi-kasir &amp; SKU</span>
+                </div>
+            </li>
+            <li class="seg-card">
+                <span class="seg-icon"><i data-lucide="coffee"></i></span>
+                <div class="seg-text">
+                    <strong>Kafe</strong>
+                    <span>QRIS &amp; struk kilat</span>
+                </div>
+            </li>
+            <li class="seg-card">
+                <span class="seg-icon"><i data-lucide="utensils"></i></span>
+                <div class="seg-text">
+                    <strong>Restoran</strong>
+                    <span>Menu &amp; HPP rapi</span>
+                </div>
+            </li>
+            <li class="seg-card">
+                <span class="seg-icon"><i data-lucide="home"></i></span>
+                <div class="seg-text">
+                    <strong>Bisnis Rumahan</strong>
+                    <span>Catat tanpa ribet</span>
+                </div>
+            </li>
+            <li class="seg-card">
+                <span class="seg-icon"><i data-lucide="briefcase"></i></span>
+                <div class="seg-text">
+                    <strong>UMKM</strong>
+                    <span>Laba rugi otomatis</span>
+                </div>
+            </li>
         </ul>
     </div>
 </section>
