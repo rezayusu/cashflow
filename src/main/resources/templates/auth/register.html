@@ -6,28 +6,60 @@
 </head>
 <body class="auth">
 
+<button type="button" class="theme-toggle auth-theme-toggle" data-theme-toggle aria-label="Ganti ke mode gelap" aria-pressed="false" title="Mode gelap">
+    <i data-lucide="sun" class="icon-sun"></i>
+    <i data-lucide="moon" class="icon-moon"></i>
+</button>
+
 <div class="auth-layout">
-    <aside class="auth-aside" aria-hidden="true">
-        <div class="auth-aside-inner">
-            <a th:replace="~{fragments/public :: logo}"></a>
-            <div class="auth-aside-copy">
-                <h2>Mulai kelola bisnis Anda secara teratur hari ini.</h2>
-                <p>Satu akun untuk kasir, stok barang, pencatatan kas, dan laporan usaha.</p>
+    <!-- Panel kiri rounded mesh biru-putih (desktop) -->
+    <div class="auth-aside-wrap" aria-hidden="true">
+        <aside class="auth-aside">
+            <canvas class="auth-mesh-canvas" id="authMeshCanvas"></canvas>
+            <div class="auth-aside-inner">
+                <a th:replace="~{fragments/public :: logo}"></a>
+
+                <div class="auth-aside-bottom">
+                    <div class="auth-aside-copy">
+                        <span class="auth-pill">
+                            <i data-lucide="sparkles"></i>
+                            Mulai Bersama CASHFLOW
+                        </span>
+                        <h2>Mulai Perjalanan Bisnis Anda</h2>
+                        <p>Ikuti langkah sederhana berikut untuk menyiapkan akun dan langsung mengelola operasional usaha.</p>
+                    </div>
+
+                    <div class="auth-steps">
+                        <div class="auth-step is-active">
+                            <span class="auth-step-num">1</span>
+                            <p>Daftarkan akun &amp; usaha Anda</p>
+                        </div>
+                        <div class="auth-step">
+                            <span class="auth-step-num">2</span>
+                            <p>Tambahkan produk &amp; stok barang</p>
+                        </div>
+                        <div class="auth-step">
+                            <span class="auth-step-num">3</span>
+                            <p>Mulai transaksi &amp; pantau laporan</p>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <ul class="auth-points">
-                <li><i data-lucide="check-circle-2"></i> Otomatis siap pakai dengan akun Kas Utama</li>
-                <li><i data-lucide="check-circle-2"></i> Panduan interaktif khusus pemilik usaha</li>
-                <li><i data-lucide="check-circle-2"></i> Tambahkan akun Admin &amp; Kasir kapan saja</li>
-            </ul>
-        </div>
-    </aside>
+        </aside>
+    </div>
 
+    <!-- Form Register -->
     <main class="auth-main">
-        <div class="auth-card">
+        <div class="auth-mobile-hero">
+            <a th:href="@{/}" class="auth-mobile-back"><i data-lucide="chevron-left"></i> Kembali</a>
             <div class="auth-mobile-logo"><a th:replace="~{fragments/public :: logo}"></a></div>
+        </div>
+        <div class="auth-card">
 
-            <h1>Buat akun CASHFLOW</h1>
-            <p class="auth-sub">Daftarkan usaha Anda dan mulai dalam hitungan menit.</p>
+            <div class="auth-head">
+                <h1>Buat Akun</h1>
+                <p class="auth-sub">Daftarkan usaha Anda dan mulai dalam hitungan menit.</p>
+            </div>
 
             <div th:if="${errorMessage}" class="alert alert-danger" role="alert">
                 <i data-lucide="alert-circle"></i>
@@ -61,7 +93,7 @@
                         <div class="input-icon">
                             <i data-lucide="at-sign"></i>
                             <input class="form-control" type="text" id="username" th:field="*{username}"
-                                   placeholder="contoh: budi_toko" required>
+                                   placeholder="budi_toko" required>
                         </div>
                         <span class="form-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></span>
                     </div>
@@ -119,10 +151,14 @@
                     </div>
                 </div>
 
-                <button type="submit" class="btn btn-primary btn-lg btn-block">Daftar Sekarang <i data-lucide="arrow-right"></i></button>
+                <p class="auth-hint">Minimal 6 karakter. Akun Owner otomatis mendapat Kas Utama dan panduan awal.</p>
+
+                <button type="submit" class="btn btn-primary btn-block auth-submit">
+                    Lanjutkan <i data-lucide="arrow-right"></i>
+                </button>
             </form>
 
-            <p class="auth-switch">Sudah punya akun? <a th:href="@{/login}">Masuk di sini</a></p>
+            <p class="auth-switch">Sudah punya akun? <a th:href="@{/login}">Masuk</a></p>
             <p class="auth-back"><a th:href="@{/}"><i data-lucide="arrow-left"></i> Kembali ke beranda</a></p>
         </div>
     </main>

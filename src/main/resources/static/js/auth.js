@@ -38,4 +38,107 @@
     form.querySelectorAll('[required]').forEach(input =>
       input.addEventListener('input', () => input.classList.remove('is-invalid')));
   });
+
+  /* Mesh biru cerah & putih bergerak pelan di panel kiri auth */
+  const canvas = document.getElementById('authMeshCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const aside = canvas.closest('.auth-aside') || canvas.parentElement;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rand = (min, max) => min + Math.random() * (max - min);
+
+  const PALETTE = [
+    { color: 'rgba(255, 255, 255, 0.56)', rMin: 0.36, rMax: 0.58, speed: 0.000055, bx: 0.52, by: 0.34 },
+    { color: 'rgba(56, 189, 248, 0.78)',  rMin: 0.42, rMax: 0.66, speed: 0.000048, bx: 0.78, by: 0.46 },
+    { color: 'rgba(59, 130, 246, 0.85)',  rMin: 0.44, rMax: 0.68, speed: 0.000044, bx: 0.28, by: 0.62 },
+    { color: 'rgba(29, 78, 216, 0.88)',   rMin: 0.40, rMax: 0.64, speed: 0.000040, bx: 0.16, by: 0.16 },
+    { color: 'rgba(30, 64, 175, 0.84)',   rMin: 0.38, rMax: 0.60, speed: 0.000042, bx: 0.86, by: 0.90 }
+  ];
+
+  const orbs = PALETTE.map(p => ({
+    ...p,
+    x: p.bx, y: p.by, vx: 0, vy: 0,
+    tx: rand(0.08, 0.92), ty: rand(0.08, 0.92),
+    r: rand(p.rMin, p.rMax), tr: rand(p.rMin, p.rMax),
+    retargetAt: performance.now() + rand(4500, 9500)
+  }));
+
+  let width = 1, height = 1, rafId = 0, lastTime = performance.now();
+
+  function resize() {
+    const rect = aside.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 10) return;
+    width = Math.max(240, Math.round(rect.width * 0.5));
+    height = Math.max(240, Math.round(rect.height * 0.5));
+    canvas.width = width;
+    canvas.height = height;
+    draw();
+  }
+
+  function update(dt, now) {
+    const step = Math.min(dt, 48);
+    const maxSpeed = 0.0013;
+    for (let i = 0; i < orbs.length; i++) {
+      const o = orbs[i];
+      if (Math.hypot(o.tx - o.x, o.ty - o.y) < 0.07 || now >= o.retargetAt) {
+        o.tx = rand(0.06, 0.94);
+        o.ty = rand(0.06, 0.94);
+        o.tr = rand(o.rMin, o.rMax);
+        o.retargetAt = now + rand(6500, 12500);
+      }
+      o.vx = o.vx * 0.975 + (o.tx - o.x) * o.speed * step;
+      o.vy = o.vy * 0.975 + (o.ty - o.y) * o.speed * step;
+      const v = Math.hypot(o.vx, o.vy);
+      if (v > maxSpeed) { o.vx = (o.vx / v) * maxSpeed; o.vy = (o.vy / v) * maxSpeed; }
+      o.x += o.vx;
+      o.y += o.vy;
+      o.r += (o.tr - o.r) * 0.0025 * (step / 16);
+    }
+  }
+
+  function draw() {
+    const base = ctx.createLinearGradient(0, 0, width, height);
+    base.addColorStop(0, '#1D4ED8');
+    base.addColorStop(0.45, '#2563EB');
+    base.addColorStop(0.82, '#38BDF8');
+    base.addColorStop(1, '#1E40AF');
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, width, height);
+
+    const maxDim = Math.max(width, height);
+    for (let i = 0; i < orbs.length; i++) {
+      const o = orbs[i];
+      const cx = o.x * width, cy = o.y * height, rad = o.r * maxDim;
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+      g.addColorStop(0, o.color);
+      g.addColorStop(0.55, o.color.replace(/[\d.]+\)$/, '0.22)'));
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function loop(now) {
+    if (document.hidden) { rafId = 0; return; }
+    const dt = now - lastTime;
+    lastTime = now;
+    update(dt, now);
+    draw();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function start() {
+    if (reduced || rafId) return;
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  resize();
+  if (!reduced) start();
+  window.addEventListener('resize', resize, { passive: true });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) start(); });
 })();

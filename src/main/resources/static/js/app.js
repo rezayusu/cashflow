@@ -197,3 +197,88 @@
     });
   });
 })();
+
+/* =========================================================
+   CASHFLOW — Animated Theme Toggler (Magic UI View Transition)
+   Efek lingkaran clip-path menyebar dari tombol toggle tema.
+   ========================================================= */
+(function () {
+  'use strict';
+
+  const CF = window.CF = window.CF || {};
+  const STORAGE_KEY = 'cashflow-theme';
+
+  function getTheme() {
+    return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  }
+
+  function syncButtons(theme) {
+    const isDark = theme === 'dark';
+    document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
+      btn.setAttribute('aria-pressed', String(isDark));
+      btn.setAttribute('aria-label', isDark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap');
+      btn.setAttribute('title', isDark ? 'Mode terang' : 'Mode gelap');
+    });
+  }
+
+  function applyTheme(theme) {
+    const isDark = theme === 'dark';
+    if (isDark) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+    try { localStorage.setItem(STORAGE_KEY, theme); } catch (_) {}
+    syncButtons(theme);
+    window.dispatchEvent(new CustomEvent('cashflow:themechange', { detail: { theme } }));
+  }
+
+  CF.toggleTheme = function (triggerEl) {
+    const next = getTheme() === 'dark' ? 'light' : 'dark';
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (!document.startViewTransition || reduced || !triggerEl) {
+      applyTheme(next);
+      return;
+    }
+
+    const rect = triggerEl.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const maxRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+
+    const transition = document.startViewTransition(() => {
+      applyTheme(next);
+    });
+
+    transition.ready.then(() => {
+      document.documentElement.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${maxRadius}px at ${x}px ${y}px)`
+          ]
+        },
+        {
+          duration: 460,
+          easing: 'ease-in-out',
+          pseudoElement: '::view-transition-new(root)'
+        }
+      );
+    }).catch(() => {});
+  };
+
+  /* Delegated click agar tetap aktif setelah PJAX navigasi */
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest && e.target.closest('[data-theme-toggle]');
+    if (!btn) return;
+    CF.toggleTheme(btn);
+  });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    syncButtons(getTheme());
+  });
+})();

@@ -6,30 +6,60 @@
 </head>
 <body class="auth">
 
+<button type="button" class="theme-toggle auth-theme-toggle" data-theme-toggle aria-label="Ganti ke mode gelap" aria-pressed="false" title="Mode gelap">
+    <i data-lucide="sun" class="icon-sun"></i>
+    <i data-lucide="moon" class="icon-moon"></i>
+</button>
+
 <div class="auth-layout">
-    <!-- Panel kiri (desktop) -->
-    <aside class="auth-aside" aria-hidden="true">
-        <div class="auth-aside-inner">
-            <a th:replace="~{fragments/public :: logo}"></a>
-            <div class="auth-aside-copy">
-                <h2>Semua aktivitas bisnis Anda, tercatat rapi dalam satu tempat.</h2>
-                <p>Penjualan, stok, dan keuangan saling terhubung secara otomatis.</p>
+    <!-- Panel kiri rounded mesh biru-putih (desktop) -->
+    <div class="auth-aside-wrap" aria-hidden="true">
+        <aside class="auth-aside">
+            <canvas class="auth-mesh-canvas" id="authMeshCanvas"></canvas>
+            <div class="auth-aside-inner">
+                <a th:replace="~{fragments/public :: logo}"></a>
+
+                <div class="auth-aside-bottom">
+                    <div class="auth-aside-copy">
+                        <span class="auth-pill">
+                            <i data-lucide="shield-check"></i>
+                            Platform Manajemen Usaha
+                        </span>
+                        <h2>Pantau Bisnis Lebih Terarah</h2>
+                        <p>Semua transaksi kasir, stok barang, arus kas, dan laporan keuangan terhubung otomatis dalam satu tempat.</p>
+                    </div>
+
+                    <div class="auth-steps">
+                        <div class="auth-step is-active">
+                            <span class="auth-step-num">1</span>
+                            <p>Masuk sesuai peran akun Anda</p>
+                        </div>
+                        <div class="auth-step">
+                            <span class="auth-step-num">2</span>
+                            <p>Kelola kasir, stok &amp; pembayaran</p>
+                        </div>
+                        <div class="auth-step">
+                            <span class="auth-step-num">3</span>
+                            <p>Ekspor laporan PDF &amp; Excel</p>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <ul class="auth-points">
-                <li><i data-lucide="check-circle-2"></i> Kasir cepat dengan berbagai metode pembayaran</li>
-                <li><i data-lucide="check-circle-2"></i> Stok berkurang otomatis setiap penjualan</li>
-                <li><i data-lucide="check-circle-2"></i> Laporan laba rugi siap diekspor</li>
-            </ul>
-        </div>
-    </aside>
+        </aside>
+    </div>
 
-    <!-- Form -->
+    <!-- Form Login -->
     <main class="auth-main">
-        <div class="auth-card">
+        <div class="auth-mobile-hero">
+            <a th:href="@{/}" class="auth-mobile-back"><i data-lucide="chevron-left"></i> Kembali</a>
             <div class="auth-mobile-logo"><a th:replace="~{fragments/public :: logo}"></a></div>
+        </div>
+        <div class="auth-card">
 
-            <h1>Selamat datang kembali</h1>
-            <p class="auth-sub">Masuk untuk melanjutkan ke dashboard CASHFLOW.</p>
+            <div class="auth-head">
+                <h1>Selamat Datang</h1>
+                <p class="auth-sub">Masuk untuk melanjutkan ke dashboard CASHFLOW.</p>
+            </div>
 
             <div th:if="${param.error}" class="alert alert-danger" role="alert">
                 <i data-lucide="alert-circle"></i>
@@ -50,11 +80,11 @@
 
             <form th:action="@{/login}" method="post" id="loginForm" novalidate>
                 <div class="form-group">
-                    <label class="form-label" for="username">Username atau email</label>
+                    <label class="form-label" for="username">Username atau Email</label>
                     <div class="input-icon">
                         <i data-lucide="user"></i>
                         <input class="form-control" type="text" id="username" name="username"
-                               autocomplete="username" placeholder="contoh: budi" required autofocus>
+                               autocomplete="username" placeholder="contoh: budi_toko" required autofocus>
                     </div>
                 </div>
 
@@ -70,7 +100,9 @@
                     </div>
                 </div>
 
-                <button type="submit" class="btn btn-primary btn-lg btn-block">Masuk <i data-lucide="arrow-right"></i></button>
+                <button type="submit" class="btn btn-primary btn-block auth-submit">
+                    Masuk <i data-lucide="arrow-right"></i>
+                </button>
             </form>
 
             <p class="auth-switch">Belum punya akun? <a th:href="@{/register}">Daftar sekarang</a></p>

@@ -102,11 +102,13 @@
    ========================================================= */
 .qris-modal { max-width: 460px; }
 .qris-total-label { text-align: center; font-size: var(--fs-xs); font-weight: 600; color: var(--gray-500); text-transform: uppercase; letter-spacing: .04em; }
+.qris-modal .modal-head h3 { display: inline-flex; align-items: center; gap: .55rem; }
+.qris-modal .modal-head h3 svg { width: 20px; height: 20px; color: var(--color-primary); flex-shrink: 0; }
 .qris-total { text-align: center; font-size: 2rem; font-weight: 700; color: var(--gray-900); margin: .15rem 0 1rem; letter-spacing: -.01em; }
 .qris-box {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  min-height: 276px; padding: 1rem; border-radius: var(--radius-lg);
-  background: var(--white); border: 2px dashed var(--blue-200);
+  min-height: 276px; padding: 1.15rem; border-radius: var(--radius-lg);
+  background: var(--white); border: 1.5px dashed var(--blue-200);
 }
 .qris-canvas { display: flex; align-items: center; justify-content: center; }
 .qris-canvas img, .qris-canvas canvas { display: block; width: 260px; height: 260px; }

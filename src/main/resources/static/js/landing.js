@@ -70,20 +70,17 @@
 (function () {
   'use strict';
 
-  /* Scroll progress bar + tombol back-to-top */
+  /* Scroll progress bar */
   const progressBar = document.getElementById('scrollProgress');
-  const backTop = document.getElementById('backTop');
   const updateScroll = () => {
     const doc = document.documentElement;
     const max = doc.scrollHeight - doc.clientHeight;
     if (progressBar && max > 0) {
       progressBar.style.width = Math.min(100, (window.scrollY / max) * 100) + '%';
     }
-    if (backTop) backTop.hidden = window.scrollY < 450;
   };
   window.addEventListener('scroll', updateScroll, { passive: true });
   updateScroll();
-  if (backTop) backTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
   /* Hero preview interaktif (Dashboard / Kasir / Stok / Laporan) */
   const pvUrls = {
@@ -294,14 +291,14 @@
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const rand = (min, max) => min + Math.random() * (max - min);
 
-  /* Palet warna biru cerah & putih */
+  /* Palet warna biru agak dalam & putih */
   const PALETTE = [
-    { color: 'rgba(255, 255, 255, 0.62)', rMin: 0.34, rMax: 0.56, speed: 0.000065, bx: 0.82, by: 0.34 },
-    { color: 'rgba(59, 130, 246, 0.86)',  rMin: 0.44, rMax: 0.68, speed: 0.000050, bx: 0.46, by: 0.40 },
-    { color: 'rgba(239, 246, 255, 0.56)', rMin: 0.30, rMax: 0.52, speed: 0.000070, bx: 0.76, by: 0.76 },
-    { color: 'rgba(96, 165, 250, 0.72)',  rMin: 0.32, rMax: 0.54, speed: 0.000058, bx: 0.36, by: 0.82 },
-    { color: 'rgba(37, 99, 235, 0.84)',   rMin: 0.38, rMax: 0.64, speed: 0.000046, bx: 0.22, by: 0.48 },
-    { color: 'rgba(56, 189, 248, 0.58)',  rMin: 0.34, rMax: 0.56, speed: 0.000042, bx: 0.14, by: 0.18 }
+    { color: 'rgba(255, 255, 255, 0.50)', rMin: 0.34, rMax: 0.56, speed: 0.000065, bx: 0.82, by: 0.34 },
+    { color: 'rgba(29, 78, 216, 0.90)',   rMin: 0.44, rMax: 0.68, speed: 0.000050, bx: 0.46, by: 0.40 },
+    { color: 'rgba(219, 234, 254, 0.45)', rMin: 0.30, rMax: 0.52, speed: 0.000070, bx: 0.76, by: 0.76 },
+    { color: 'rgba(59, 130, 246, 0.78)',  rMin: 0.32, rMax: 0.54, speed: 0.000058, bx: 0.36, by: 0.82 },
+    { color: 'rgba(30, 64, 175, 0.88)',   rMin: 0.38, rMax: 0.64, speed: 0.000046, bx: 0.22, by: 0.48 },
+    { color: 'rgba(37, 99, 235, 0.82)',   rMin: 0.34, rMax: 0.56, speed: 0.000042, bx: 0.14, by: 0.18 }
   ];
 
   const orbs = PALETTE.map(p => ({
@@ -377,12 +374,12 @@
   }
 
   function draw() {
-    /* Lapisan dasar gradasi biru cerah ke putih lembut */
+    /* Lapisan dasar gradasi biru agak dalam ke putih lembut */
     const base = ctx.createLinearGradient(0, 0, width, height);
-    base.addColorStop(0, '#1D4ED8');
-    base.addColorStop(0.38, '#2563EB');
-    base.addColorStop(0.74, '#60A5FA');
-    base.addColorStop(1, '#DBEAFE');
+    base.addColorStop(0, '#143384');
+    base.addColorStop(0.40, '#1D4ED8');
+    base.addColorStop(0.76, '#3B82F6');
+    base.addColorStop(1, '#BFDBFE');
     ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = base;
     ctx.fillRect(0, 0, width, height);

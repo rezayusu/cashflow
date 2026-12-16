@@ -10,6 +10,9 @@
     <meta name="_csrf_header" th:content="${_csrf.headerName}">
     <title th:text="${title} + ' | CASHFLOW'">CASHFLOW</title>
     <link rel="icon" type="image/png" th:href="@{/images/logo_cashflow.png}">
+    <script>
+        (function(){try{var t=localStorage.getItem('cashflow-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -128,6 +131,10 @@
         <a th:href="@{/cashier}" class="btn btn-primary btn-sm" th:if="${currentPath != '/cashier'}">
             <i data-lucide="shopping-cart"></i><span>Kasir</span>
         </a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Ganti ke mode gelap" aria-pressed="false" title="Mode gelap">
+            <i data-lucide="sun" class="icon-sun"></i>
+            <i data-lucide="moon" class="icon-moon"></i>
+        </button>
         <button type="button" class="btn btn-ghost btn-sm" onclick="CF.startOnboarding(true)" title="Buka panduan penggunaan">
             <i data-lucide="compass"></i>
         </button>

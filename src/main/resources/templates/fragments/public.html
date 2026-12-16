@@ -10,6 +10,9 @@
     <meta name="theme-color" content="#2563EB">
     <title th:text="${title} + ' | CASHFLOW'">CASHFLOW</title>
     <link rel="icon" type="image/png" th:href="@{/images/logo_cashflow.png}">
+    <script>
+        (function(){try{var t=localStorage.getItem('cashflow-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">

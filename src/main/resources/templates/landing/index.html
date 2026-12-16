@@ -23,6 +23,10 @@
         </nav>
 
         <div class="nav-actions">
+            <button type="button" class="theme-toggle" data-theme-toggle aria-label="Ganti ke mode gelap" aria-pressed="false" title="Mode gelap">
+                <i data-lucide="sun" class="icon-sun"></i>
+                <i data-lucide="moon" class="icon-moon"></i>
+            </button>
             <a th:href="@{/login}" class="nav-login-link">
                 <i data-lucide="user"></i>
                 <span>Login</span>
@@ -30,9 +34,15 @@
             <a th:href="@{/register}" class="btn nav-cta-btn">Daftar Gratis</a>
         </div>
 
-        <button class="nav-toggle" id="navToggle" aria-label="Buka menu" aria-expanded="false" aria-controls="mobileMenu">
-            <span></span><span></span><span></span>
-        </button>
+        <div class="nav-mobile-tools">
+            <button type="button" class="theme-toggle" data-theme-toggle aria-label="Ganti ke mode gelap" aria-pressed="false" title="Mode gelap">
+                <i data-lucide="sun" class="icon-sun"></i>
+                <i data-lucide="moon" class="icon-moon"></i>
+            </button>
+            <button class="nav-toggle" id="navToggle" aria-label="Buka menu" aria-expanded="false" aria-controls="mobileMenu">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
     </div>
 
     <div class="mobile-menu" id="mobileMenu" hidden>
@@ -673,10 +683,16 @@
     </div>
 </footer>
 
-<!-- Back to top -->
-<button type="button" class="back-top" id="backTop" aria-label="Kembali ke atas" hidden>
-    <i data-lucide="arrow-up"></i>
-</button>
+<!-- Tombol CS WhatsApp mengambang -->
+<a href="https://wa.me/6285846480489?text=Halo%20CS%20CASHFLOW%2C%20saya%20ingin%20bertanya%20mengenai%20aplikasi%20CASHFLOW."
+   class="wa-fab"
+   target="_blank"
+   rel="noopener noreferrer"
+   aria-label="Hubungi Customer Service via WhatsApp"
+   title="Hubungi CS via WhatsApp">
+    <img src="https://cdn.simpleicons.org/whatsapp/ffffff" alt="WhatsApp" width="26" height="26">
+    <span class="wa-fab-label">Chat CS</span>
+</a>
 
 <th:block th:replace="~{fragments/public :: scripts}"></th:block>
 <script th:src="@{/js/landing.js}"></script>
