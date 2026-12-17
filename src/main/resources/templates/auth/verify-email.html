@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/public :: head('Verifikasi Email')}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+</head>
+<body class="auth">
+
+<button type="button" class="theme-toggle auth-theme-toggle" data-theme-toggle aria-label="Ganti ke mode gelap" aria-pressed="false" title="Mode gelap">
+    <i data-lucide="sun" class="icon-sun"></i>
+    <i data-lucide="moon" class="icon-moon"></i>
+</button>
+
+<div class="auth-layout">
+    <div class="auth-aside-wrap" aria-hidden="true">
+        <aside class="auth-aside">
+            <canvas class="auth-mesh-canvas" id="authMeshCanvas"></canvas>
+            <div class="auth-aside-inner">
+                <a th:replace="~{fragments/public :: logo}"></a>
+                <div class="auth-aside-bottom">
+                    <div class="auth-aside-copy">
+                        <span class="auth-pill"><i data-lucide="mail-check"></i> Verifikasi Identitas</span>
+                        <h2>Aktifkan Akun CASHFLOW Anda</h2>
+                        <p>Verifikasi email melindungi akun keuangan bisnis Anda dari pendaftaran tidak sah.</p>
+                    </div>
+                    <div class="auth-steps">
+                        <div class="auth-step"><span class="auth-step-num">1</span><p>Daftar akun &amp; usaha</p></div>
+                        <div class="auth-step is-active"><span class="auth-step-num">2</span><p>Verifikasi alamat email</p></div>
+                        <div class="auth-step"><span class="auth-step-num">3</span><p>Masuk ke dashboard</p></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <main class="auth-main">
+        <div class="auth-mobile-hero">
+            <a th:href="@{/login}" class="auth-mobile-back"><i data-lucide="chevron-left"></i> Login</a>
+            <div class="auth-mobile-logo"><a th:replace="~{fragments/public :: logo}"></a></div>
+        </div>
+        <div class="auth-card">
+            <div class="auth-head">
+                <h1>Verifikasi Email</h1>
+                <p class="auth-sub" th:if="${verified == true}">Akun Anda kini aktif dan siap digunakan.</p>
+                <p class="auth-sub" th:if="${verified != true}">Periksa inbox atau folder spam email Anda untuk tautan aktivasi.</p>
+            </div>
+
+            <div th:if="${successMessage}" class="alert alert-success" role="status">
+                <i data-lucide="check-circle-2"></i>
+                <span th:text="${successMessage}"></span>
+            </div>
+            <div th:if="${warningMessage}" class="alert alert-warning" role="status">
+                <i data-lucide="alert-triangle"></i>
+                <span th:text="${warningMessage}"></span>
+            </div>
+            <div th:if="${errorMessage}" class="alert alert-danger" role="alert">
+                <i data-lucide="alert-circle"></i>
+                <span th:text="${errorMessage}"></span>
+            </div>
+
+            <div th:if="${verified == true}" style="margin-top:1.25rem;">
+                <a th:href="@{/login}" class="btn btn-primary btn-block auth-submit">
+                    Masuk ke CASHFLOW <i data-lucide="arrow-right"></i>
+                </a>
+            </div>
+
+            <form th:if="${verified != true}" th:action="@{/resend-verification}" method="post" novalidate style="margin-top:1.25rem;">
+                <div class="form-group">
+                    <label class="form-label" for="email">Kirim Ulang Email Verifikasi</label>
+                    <div class="input-icon">
+                        <i data-lucide="mail"></i>
+                        <input class="form-control" type="email" id="email" name="email"
+                               autocomplete="email" placeholder="Masukkan email pendaftaran Anda" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block auth-submit">
+                    Kirim Ulang Tautan <i data-lucide="send"></i>
+                </button>
+            </form>
+
+            <p class="auth-switch">Sudah terverifikasi? <a th:href="@{/login}">Masuk sekarang</a></p>
+            <p class="auth-back"><a th:href="@{/}"><i data-lucide="arrow-left"></i> Kembali ke beranda</a></p>
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/public :: scripts}"></th:block>
+<script th:src="@{/js/auth.js}"></script>
+</body>
+</html>

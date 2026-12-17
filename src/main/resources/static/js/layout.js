@@ -209,6 +209,12 @@
   }
 
   function syncStylesheets(newDoc) {
+    /* Sinkronkan meta mata uang & zona waktu terbaru setelah navigasi PJAX */
+    ['cf-currency', 'cf-currency-symbol', 'cf-timezone'].forEach(name => {
+      const fresh = newDoc.querySelector('meta[name="' + name + '"]');
+      const cur = document.querySelector('meta[name="' + name + '"]');
+      if (fresh && cur) cur.setAttribute('content', fresh.getAttribute('content') || '');
+    });
     const existing = new Set(Array.from(document.querySelectorAll('head link[rel="stylesheet"]')).map(l => l.getAttribute('href')));
     const promises = [];
     newDoc.querySelectorAll('head link[rel="stylesheet"]').forEach(link => {

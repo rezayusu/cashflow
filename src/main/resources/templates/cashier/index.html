@@ -48,7 +48,7 @@
                             <span class="pos-card-sku" th:text="${p.sku}">SKU</span>
                             <span class="pos-card-name" th:text="${p.name}">Produk</span>
                             <div class="pos-card-foot">
-                                <span class="pos-card-price" th:text="'Rp ' + ${#numbers.formatDecimal(p.sellingPrice, 1, 'POINT', 0, 'COMMA')}">Rp 0</span>
+                                <span class="pos-card-price" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(p.sellingPrice, 1, 'POINT', 0, 'COMMA')}">Rp 0</span>
                                 <span class="pos-card-stock"
                                       th:classappend="${p.stock.compareTo(p.minimumStock) <= 0 ? ' low' : ''}"
                                       th:text="${#numbers.formatDecimal(p.stock, 1, 0)} + ' ' + ${p.unit}">0</span>
@@ -89,7 +89,7 @@
 
                         <div class="form-grid-2">
                             <div class="form-group" style="margin-bottom:0;">
-                                <label class="form-label" for="posDiscount" style="font-size:12px;">Diskon (Rp)</label>
+                                <label class="form-label" for="posDiscount" style="font-size:12px;" th:text="'Diskon (' + ${currencySymbol} + ')'">Diskon (Rp)</label>
                                 <input type="number" class="form-control" id="posDiscount" min="0" value="0">
                             </div>
                             <div class="form-group" style="margin-bottom:0;">
@@ -110,15 +110,15 @@
                             </div>
                         </div>
 
-                        <div class="sum-row"><span>Subtotal</span><strong id="sumSubtotal">Rp 0</strong></div>
+                        <div class="sum-row"><span>Subtotal</span><strong id="sumSubtotal" th:text="${currencySymbol} + ' 0'">Rp 0</strong></div>
                         <div class="sum-row" th:if="${taxEnabled}">
-                            <span th:text="'Pajak (' + ${taxRate} + '%)'">Pajak</span><strong id="sumTax">Rp 0</strong>
+                            <span th:text="'Pajak (' + ${taxRate} + '%)'">Pajak</span><strong id="sumTax" th:text="${currencySymbol} + ' 0'">Rp 0</strong>
                         </div>
-                        <div class="sum-row sum-total"><span>Total Bayar</span><span id="sumTotal">Rp 0</span></div>
+                        <div class="sum-row sum-total"><span>Total Bayar</span><span id="sumTotal" th:text="${currencySymbol} + ' 0'">Rp 0</span></div>
 
                         <div class="form-group" style="margin-bottom:0;">
                             <div style="display:flex;justify-content:space-between;align-items:center;">
-                                <label class="form-label" for="posPaid" style="font-size:12px;">Uang Diterima (Rp)</label>
+                                <label class="form-label" for="posPaid" style="font-size:12px;" th:text="'Uang Diterima (' + ${currencySymbol} + ')'">Uang Diterima (Rp)</label>
                                 <button type="button" class="btn btn-ghost btn-sm" id="btnExact" style="min-height:26px;padding:0 .5rem;">Uang Pas</button>
                             </div>
                             <input type="number" class="form-control" id="posPaid" min="0" placeholder="Masukkan nominal bayar">
@@ -131,7 +131,7 @@
 
                         <div class="change-box" id="changeWrap">
                             <span>Kembalian</span>
-                            <span id="posChange">Rp 0</span>
+                            <span id="posChange" th:text="${currencySymbol} + ' 0'">Rp 0</span>
                         </div>
 
                         <button type="button" class="btn btn-success btn-lg btn-block" id="posPayBtn" disabled>
@@ -161,7 +161,7 @@
                 </div>
 
                 <div class="qris-total-label">Total Tagihan</div>
-                <div class="qris-total" id="qrisTotal">Rp 0</div>
+                <div class="qris-total" id="qrisTotal" th:text="${currencySymbol} + ' 0'">Rp 0</div>
 
                 <div class="qris-box">
                     <div class="qris-scan-line" aria-hidden="true"></div>

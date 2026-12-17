@@ -55,30 +55,30 @@
                         <div>
                             <div class="fw-600" th:text="${item.productName}">Produk</div>
                             <div class="text-muted" style="font-size:12px;"
-                                 th:text="${#numbers.formatDecimal(item.quantity, 1, 0)} + ' × Rp ' + ${#numbers.formatDecimal(item.price, 1, 'POINT', 0, 'COMMA')}"></div>
+                                 th:text="${#numbers.formatDecimal(item.quantity, 1, 0)} + ' × ' + ${currencySymbol} + ' ' + ${#numbers.formatDecimal(item.price, 1, 'POINT', 0, 'COMMA')}"></div>
                         </div>
-                        <div class="fw-600" th:text="'Rp ' + ${#numbers.formatDecimal(item.subtotal, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
+                        <div class="fw-600" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(item.subtotal, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
                     </div>
                 </div>
 
                 <div class="receipt-totals">
-                    <div><span>Subtotal</span><span th:text="'Rp ' + ${#numbers.formatDecimal(sale.subtotal, 1, 'POINT', 0, 'COMMA')}"></span></div>
+                    <div><span>Subtotal</span><span th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(sale.subtotal, 1, 'POINT', 0, 'COMMA')}"></span></div>
                     <div th:if="${sale.discount.compareTo(T(java.math.BigDecimal).ZERO) > 0}">
-                        <span>Diskon</span><span th:text="'- Rp ' + ${#numbers.formatDecimal(sale.discount, 1, 'POINT', 0, 'COMMA')}"></span>
+                        <span>Diskon</span><span th:text="'- ' + ${currencySymbol} + ' ' + ${#numbers.formatDecimal(sale.discount, 1, 'POINT', 0, 'COMMA')}"></span>
                     </div>
                     <div th:if="${sale.tax.compareTo(T(java.math.BigDecimal).ZERO) > 0}">
-                        <span>Pajak</span><span th:text="'Rp ' + ${#numbers.formatDecimal(sale.tax, 1, 'POINT', 0, 'COMMA')}"></span>
+                        <span>Pajak</span><span th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(sale.tax, 1, 'POINT', 0, 'COMMA')}"></span>
                     </div>
                     <div class="receipt-grand">
-                        <span>Total</span><span th:text="'Rp ' + ${#numbers.formatDecimal(sale.total, 1, 'POINT', 0, 'COMMA')}"></span>
+                        <span>Total</span><span th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(sale.total, 1, 'POINT', 0, 'COMMA')}"></span>
                     </div>
                     <div th:each="p : ${payments}" style="font-size:12px;color:var(--gray-600);margin-top:.25rem;">
                         <span th:text="'Bayar (' + ${p.paymentMethod} + ' - ' + ${p.cashAccount.name} + ')'"></span>
-                        <span th:text="'Rp ' + ${#numbers.formatDecimal(p.amount, 1, 'POINT', 0, 'COMMA')}"></span>
+                        <span th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(p.amount, 1, 'POINT', 0, 'COMMA')}"></span>
                     </div>
                     <div th:if="${param.change != null}" style="font-size:12px;color:var(--green-700);font-weight:600;">
                         <span>Kembalian</span>
-                        <span th:text="'Rp ' + ${param.change[0]}"></span>
+                        <span th:text="${currencySymbol} + ' ' + ${param.change[0]}"></span>
                     </div>
                 </div>
 

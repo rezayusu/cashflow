@@ -13,100 +13,155 @@
 
             <div class="page-header">
                 <div>
-                    <h1>Profil Saya</h1>
-                    <p>Lihat informasi akun Anda dan ganti password secara mandiri.</p>
+                    <h1>Pengaturan Akun &amp; Keamanan</h1>
+                    <p>Kelola profil, verifikasi email, keamanan sesi, dan ganti password secara mandiri.</p>
                 </div>
             </div>
 
-            <div class="grid-2 grid-2-equal">
-                <div class="panel">
-                    <div class="panel-head"><h2>Informasi Akun</h2></div>
-                    <div class="panel-body">
-                        <div class="profile-head">
-                            <div class="profile-avatar" id="avatarPreviewBox">
-                                <img th:if="${currentUserAvatar != null}" th:src="${currentUserAvatar}" alt="Foto profil" class="avatar-img" id="avatarPreviewImg">
-                                <span th:if="${currentUserAvatar == null}" th:text="${#strings.toUpperCase(#strings.substring(profile.name,0,1))}" id="avatarPreviewInitial">U</span>
+            <div class="settings-grid">
+                <div class="settings-col">
+                    <div class="panel">
+                        <div class="panel-head"><h2 class="settings-panel-title"><i data-lucide="user-circle"></i> Informasi Akun</h2></div>
+                        <div class="panel-body">
+                            <div class="profile-head">
+                                <div class="profile-avatar" id="avatarPreviewBox">
+                                    <img th:if="${currentUserAvatar != null}" th:src="${currentUserAvatar}" alt="Foto profil" class="avatar-img" id="avatarPreviewImg">
+                                    <span th:if="${currentUserAvatar == null}" th:text="${#strings.toUpperCase(#strings.substring(profile.name,0,1))}" id="avatarPreviewInitial">U</span>
+                                </div>
+                                <div style="flex:1;min-width:0;">
+                                    <div class="profile-name" th:text="${profile.name}">Nama Pengguna</div>
+                                    <div class="text-muted" th:text="'@' + ${profile.username}">@username</div>
+                                </div>
                             </div>
-                            <div style="flex:1;min-width:0;">
-                                <div class="profile-name" th:text="${profile.name}">Nama Pengguna</div>
-                                <div class="text-muted" th:text="'@' + ${profile.username}">@username</div>
-                            </div>
-                        </div>
 
-                        <div class="avatar-upload-box">
-                            <form th:action="@{/profile/avatar}" method="post" enctype="multipart/form-data" class="avatar-upload-form">
-                                <label class="btn btn-secondary btn-sm" for="avatarFile" style="cursor:pointer;">
-                                    <i data-lucide="camera"></i> Pilih Foto
-                                </label>
-                                <input type="file" id="avatarFile" name="avatarFile" accept="image/png,image/jpeg,image/webp" hidden required>
-                                <button type="submit" class="btn btn-primary btn-sm" id="avatarSaveBtn" style="display:none;">
-                                    <i data-lucide="upload"></i> Simpan Foto
-                                </button>
-                            </form>
-                            <form th:if="${currentUserAvatar != null}" th:action="@{/profile/avatar/delete}" method="post" style="display:inline;"
-                                  data-confirm="Foto profil akan dikembalikan ke inisial nama Anda."
-                                  data-confirm-title="Hapus Foto Profil?"
-                                  data-confirm-ok="Ya, Hapus"
-                                  data-confirm-type="danger">
-                                <button type="submit" class="btn btn-sm btn-soft-danger">Hapus</button>
-                            </form>
+                            <div class="avatar-upload-box">
+                                <form th:action="@{/profile/avatar}" method="post" enctype="multipart/form-data" class="avatar-upload-form">
+                                    <label class="btn btn-secondary btn-sm" for="avatarFile" style="cursor:pointer;">
+                                        <i data-lucide="camera"></i> Pilih Foto
+                                    </label>
+                                    <input type="file" id="avatarFile" name="avatarFile" accept="image/png,image/jpeg,image/webp" hidden required>
+                                    <button type="submit" class="btn btn-primary btn-sm" id="avatarSaveBtn" style="display:none;">
+                                        <i data-lucide="upload"></i> Simpan Foto
+                                    </button>
+                                </form>
+                                <form th:if="${currentUserAvatar != null}" th:action="@{/profile/avatar/delete}" method="post" style="display:inline;"
+                                      data-confirm="Foto profil akan dikembalikan ke inisial nama Anda."
+                                      data-confirm-title="Hapus Foto Profil?"
+                                      data-confirm-ok="Ya, Hapus"
+                                      data-confirm-type="danger">
+                                    <button type="submit" class="btn btn-sm btn-soft-danger">Hapus</button>
+                                </form>
+                            </div>
+                            <p class="form-hint" style="margin-bottom:1rem;">Format PNG, JPG, atau WEBP (maks. 2 MB).</p>
+
+                            <div class="profile-list">
+                                <div class="profile-row"><span>Role</span><strong><span class="badge badge-blue" th:text="${profile.role.name}">ROLE</span></strong></div>
+                                <div class="profile-row"><span>Email Aktif</span><strong th:text="${profile.email != null ? profile.email : '-'}">-</strong></div>
+                                <div class="profile-row"><span>Verifikasi Email</span>
+                                    <strong>
+                                        <span class="badge" th:classappend="${securityState != null && securityState.emailVerified ? 'badge-green' : 'badge-yellow'}"
+                                              th:text="${securityState != null && securityState.emailVerified ? 'Terverifikasi' : 'Belum Diverifikasi'}">Terverifikasi</span>
+                                    </strong>
+                                </div>
+                                <div class="profile-row"><span>Usaha</span><strong th:text="${currentBusiness != null ? currentBusiness.name : businessName}">Usaha</strong></div>
+                                <div class="profile-row"><span>Status Akun</span>
+                                    <strong><span class="badge" th:classappend="${profile.isActive ? 'badge-green' : 'badge-red'}"
+                                                  th:text="${profile.isActive ? 'Aktif' : 'Nonaktif'}">Aktif</span></strong>
+                                </div>
+                                <div class="profile-row"><span>Terdaftar Sejak</span>
+                                    <strong th:text="${profile.createdAt != null ? #temporals.format(profile.createdAt, 'dd MMMM yyyy HH:mm') : '-'}">-</strong>
+                                </div>
+                                <div class="profile-row"><span>Login Terakhir</span>
+                                    <strong th:text="${securityState != null && securityState.lastLoginAt != null ? #strings.replace(#strings.substring(securityState.lastLoginAt, 0, 16), 'T', ' ') : 'Baru saja'}">-</strong>
+                                </div>
+                                <div class="profile-row"><span>Sesi Aktif</span>
+                                    <strong><span class="badge badge-gray" th:text="${activeSessions} + ' perangkat'">1 perangkat</span></strong>
+                                </div>
+                            </div>
+
+                            <div style="margin-top:1.15rem;padding-top:1rem;border-top:1px solid var(--color-border);display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;">
+                                <span style="font-size:var(--fs-xs);color:var(--gray-500);">Keluar dari perangkat lain jika merasa akun diakses dari tempat asing.</span>
+                                <form th:action="@{/profile/logout-others}" method="post">
+                                    <button type="submit" class="btn btn-secondary btn-sm"><i data-lucide="log-out"></i> Keluarkan Sesi Lain</button>
+                                </form>
+                            </div>
                         </div>
-                        <p class="form-hint" style="margin-bottom:1rem;">Format PNG, JPG, atau WEBP (maks. 2 MB).</p>
-                        <div class="profile-list">
-                            <div class="profile-row"><span>Role</span><strong><span class="badge badge-blue" th:text="${profile.role.name}">ROLE</span></strong></div>
-                            <div class="profile-row"><span>Email</span><strong th:text="${profile.email != null ? profile.email : '-'}">-</strong></div>
-                            <div class="profile-row"><span>Usaha</span><strong th:text="${currentBusiness != null ? currentBusiness.name : businessName}">Usaha</strong></div>
-                            <div class="profile-row"><span>Status Akun</span>
-                                <strong><span class="badge" th:classappend="${profile.isActive ? 'badge-green' : 'badge-red'}"
-                                              th:text="${profile.isActive ? 'Aktif' : 'Nonaktif'}">Aktif</span></strong>
-                            </div>
-                            <div class="profile-row"><span>Terdaftar Sejak</span>
-                                <strong th:text="${profile.createdAt != null ? #temporals.format(profile.createdAt, 'dd MMMM yyyy HH:mm') : '-'}">-</strong>
-                            </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-head"><h2 class="settings-panel-title"><i data-lucide="edit-3"></i> Edit Nama &amp; Email</h2></div>
+                        <div class="panel-body">
+                            <form th:action="@{/profile/update}" method="post" style="margin-bottom:1.25rem;">
+                                <div class="form-group" style="margin-bottom:.75rem;">
+                                    <label class="form-label" for="editName">Nama Lengkap</label>
+                                    <input type="text" class="form-control" id="editName" name="name" th:value="${profile.name}" maxlength="100" required>
+                                </div>
+                                <button type="submit" class="btn btn-secondary btn-sm"><i data-lucide="save"></i> Simpan Nama</button>
+                            </form>
+
+                            <hr style="border:0;border-top:1px solid var(--color-border);margin:1.15rem 0;">
+
+                            <form th:action="@{/profile/email}" method="post">
+                                <div class="form-group" style="margin-bottom:.75rem;">
+                                    <label class="form-label" for="newEmail">Ubah Alamat Email</label>
+                                    <input type="email" class="form-control" id="newEmail" name="newEmail" placeholder="emailbaru@usaha.com" required>
+                                    <span class="form-hint">Email baru harus diverifikasi terlebih dahulu sebelum menjadi email aktif.</span>
+                                </div>
+                                <div th:if="${securityState != null && securityState.pendingEmail != null}" class="alert alert-warning" style="margin-bottom:.75rem;">
+                                    <i data-lucide="mail-question"></i>
+                                    <span>Menunggu verifikasi untuk email baru: <strong th:text="${securityState.pendingEmail}"></strong></span>
+                                </div>
+                                <button type="submit" class="btn btn-secondary btn-sm"><i data-lucide="send"></i> Kirim Verifikasi Email Baru</button>
+                            </form>
                         </div>
                     </div>
                 </div>
 
-                <div class="panel">
-                    <div class="panel-head"><h2>Ganti Password</h2></div>
-                    <div class="panel-body">
-                        <div class="alert alert-info" style="margin-bottom:1rem;">
-                            <i data-lucide="shield-check"></i>
-                            <span>Masukkan password lama untuk verifikasi. Password baru minimal 6 karakter.</span>
+                <div class="settings-col">
+                    <div class="panel">
+                        <div class="panel-head"><h2 class="settings-panel-title"><i data-lucide="shield-check"></i> Ganti Password</h2></div>
+                        <div class="panel-body">
+                            <div class="alert alert-info" style="margin-bottom:1rem;">
+                                <i data-lucide="shield-check"></i>
+                                <span>Masukkan password lama untuk verifikasi. Password baru minimal <strong>12 karakter</strong> (kombinasi huruf dan angka/simbol). Sesi perangkat lain akan dicabut otomatis.</span>
+                            </div>
+                            <form th:action="@{/profile/password}" method="post" id="passwordForm">
+                                <div class="form-group">
+                                    <label class="form-label" for="currentPassword">Password Lama *</label>
+                                    <div class="input-icon">
+                                        <i data-lucide="lock"></i>
+                                        <input type="password" class="form-control" id="currentPassword" name="currentPassword"
+                                               autocomplete="current-password" placeholder="Masukkan password saat ini" required>
+                                        <button type="button" class="input-action" data-toggle-password="currentPassword" aria-label="Tampilkan password">
+                                            <i data-lucide="eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="newPassword">Password Baru *</label>
+                                    <div class="input-icon">
+                                        <i data-lucide="key-round"></i>
+                                        <input type="password" class="form-control" id="newPassword" name="newPassword"
+                                               autocomplete="new-password" minlength="12" placeholder="Minimal 12 karakter" required>
+                                        <button type="button" class="input-action" data-toggle-password="newPassword" aria-label="Tampilkan password">
+                                            <i data-lucide="eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="confirmPassword">Konfirmasi Password Baru *</label>
+                                    <div class="input-icon">
+                                        <i data-lucide="key-round"></i>
+                                        <input type="password" class="form-control" id="confirmPassword" name="confirmPassword"
+                                               autocomplete="new-password" minlength="12" placeholder="Ulangi password baru" required>
+                                        <button type="button" class="input-action" data-toggle-password="confirmPassword" aria-label="Tampilkan password">
+                                            <i data-lucide="eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary"><i data-lucide="save"></i> Simpan Password Baru</button>
+                            </form>
                         </div>
-                        <form th:action="@{/profile/password}" method="post" id="passwordForm">
-                            <div class="form-group">
-                                <label class="form-label" for="currentPassword">Password Lama *</label>
-                                <div class="input-icon">
-                                    <i data-lucide="lock"></i>
-                                    <input type="password" class="form-control" id="currentPassword" name="currentPassword"
-                                           autocomplete="current-password" placeholder="Masukkan password saat ini" required>
-                                    <button type="button" class="input-action" data-toggle-password="currentPassword" aria-label="Tampilkan password">
-                                        <i data-lucide="eye"></i>
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label" for="newPassword">Password Baru *</label>
-                                <div class="input-icon">
-                                    <i data-lucide="key-round"></i>
-                                    <input type="password" class="form-control" id="newPassword" name="newPassword"
-                                           autocomplete="new-password" minlength="6" placeholder="Minimal 6 karakter" required>
-                                    <button type="button" class="input-action" data-toggle-password="newPassword" aria-label="Tampilkan password">
-                                        <i data-lucide="eye"></i>
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label" for="confirmPassword">Konfirmasi Password Baru *</label>
-                                <div class="input-icon">
-                                    <i data-lucide="key-round"></i>
-                                    <input type="password" class="form-control" id="confirmPassword" name="confirmPassword"
-                                           autocomplete="new-password" minlength="6" placeholder="Ulangi password baru" required>
-                                </div>
-                            </div>
-                            <button type="submit" class="btn btn-primary"><i data-lucide="save"></i> Simpan Password Baru</button>
-                        </form>
                     </div>
                 </div>
             </div>
