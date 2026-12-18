@@ -4,4 +4,5 @@ uploads/
 *.iml
 .vscode/
 .env
+run-local.ps1
 *.log

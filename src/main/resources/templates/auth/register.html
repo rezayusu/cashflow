@@ -30,7 +30,7 @@
                     </div>
 
                     <div class="auth-steps">
-                        <div class="auth-step is-active">
+                        <div class="auth-step">
                             <span class="auth-step-num">1</span>
                             <p>Daftarkan akun &amp; usaha Anda</p>
                         </div>
@@ -68,7 +68,7 @@
 
             <form th:action="@{/register}" th:object="${registerRequest}" method="post" novalidate>
                 <div class="form-group">
-                    <label class="form-label" for="businessName">Nama Usaha *</label>
+                    <label class="form-label" for="businessName">Nama Usaha</label>
                     <div class="input-icon">
                         <i data-lucide="store"></i>
                         <input class="form-control" type="text" id="businessName" th:field="*{businessName}"
@@ -79,7 +79,7 @@
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label class="form-label" for="name">Nama Pemilik *</label>
+                        <label class="form-label" for="name">Nama Pemilik</label>
                         <div class="input-icon">
                             <i data-lucide="user"></i>
                             <input class="form-control" type="text" id="name" th:field="*{name}"
@@ -89,7 +89,7 @@
                     </div>
 
                     <div class="form-group">
-                        <label class="form-label" for="username">Username *</label>
+                        <label class="form-label" for="username">Username</label>
                         <div class="input-icon">
                             <i data-lucide="at-sign"></i>
                             <input class="form-control" type="text" id="username" th:field="*{username}"
@@ -101,11 +101,11 @@
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label class="form-label" for="email">Email (opsional)</label>
+                        <label class="form-label" for="email">Email *</label>
                         <div class="input-icon">
                             <i data-lucide="mail"></i>
                             <input class="form-control" type="email" id="email" th:field="*{email}"
-                                   placeholder="nama@usaha.com">
+                                   autocomplete="email" placeholder="nama@usaha.com" required>
                         </div>
                         <span class="form-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
                     </div>
@@ -129,7 +129,7 @@
                         <div class="input-icon">
                             <i data-lucide="lock"></i>
                             <input class="form-control" type="password" id="password" th:field="*{password}"
-                                   placeholder="Min. 6 karakter" required>
+                                   autocomplete="new-password" minlength="12" placeholder="Min. 12 karakter" required>
                             <button type="button" class="input-action" data-toggle-password="password" aria-label="Tampilkan password">
                                 <i data-lucide="eye"></i>
                             </button>
@@ -142,7 +142,7 @@
                         <div class="input-icon">
                             <i data-lucide="lock"></i>
                             <input class="form-control" type="password" id="confirmPassword" th:field="*{confirmPassword}"
-                                   placeholder="Ulangi password" required>
+                                   autocomplete="new-password" minlength="12" placeholder="Ulangi password" required>
                             <button type="button" class="input-action" data-toggle-password="confirmPassword" aria-label="Tampilkan password">
                                 <i data-lucide="eye"></i>
                             </button>
@@ -151,10 +151,16 @@
                     </div>
                 </div>
 
-                <p class="auth-hint">Minimal 6 karakter. Akun Owner otomatis mendapat Kas Utama dan panduan awal.</p>
+                <p class="auth-hint">Gunakan minimal 12 karakter kombinasi huruf dan angka/simbol. Hindari password yang mudah ditebak.</p>
 
-                <button type="submit" class="btn btn-primary btn-block auth-submit">
-                    Lanjutkan <i data-lucide="arrow-right"></i>
+                <label class="checkbox" style="margin:.75rem 0 .25rem;align-items:flex-start;">
+                    <input type="checkbox" id="acceptTerms" th:field="*{acceptTerms}" required style="margin-top:2px;">
+                    <span style="font-size:12.5px;line-height:1.45;">Saya menyetujui <strong>Kebijakan Privasi</strong> dan <strong>Ketentuan Penggunaan</strong> CASHFLOW.</span>
+                </label>
+                <span class="form-error" th:if="${#fields.hasErrors('acceptTerms')}" th:errors="*{acceptTerms}"></span>
+
+                <button type="submit" class="btn btn-primary btn-block auth-submit" style="margin-top:.85rem;">
+                    Daftar Sekarang <i data-lucide="arrow-right"></i>
                 </button>
             </form>
 

@@ -16,158 +16,230 @@
                     <h1>Pengaturan Usaha</h1>
                     <p>Atur identitas bisnis, pajak transaksi, tampilan struk, serta pembayaran QRIS &amp; E-Wallet.</p>
                 </div>
+                <button type="submit" form="settingsForm" class="btn btn-primary">
+                    <i data-lucide="save"></i> Simpan Pengaturan
+                </button>
             </div>
 
-            <div class="panel" style="max-width:780px;">
-                <form th:action="@{/settings/save}" method="post" enctype="multipart/form-data">
-                    <div class="panel-body">
-                        <h3 style="margin-bottom:1rem;">Informasi Bisnis</h3>
-                        <div class="form-grid-2">
-                            <div class="form-group">
-                                <label class="form-label" for="bizName">Nama Usaha *</label>
-                                <input class="form-control" id="bizName" name="name" th:value="${business.name}" required>
+            <form id="settingsForm" th:action="@{/settings/save}" method="post" enctype="multipart/form-data">
+                <div class="settings-grid">
+                    <!-- Kolom Kiri: Identitas Bisnis + Pajak & Struk -->
+                    <div class="settings-col">
+                        <div class="panel">
+                            <div class="panel-head">
+                                <h2 class="settings-panel-title"><i data-lucide="store"></i> Informasi Bisnis</h2>
                             </div>
-                            <div class="form-group">
-                                <label class="form-label" for="bizPhone">Nomor Telepon</label>
-                                <input class="form-control" type="tel" id="bizPhone" name="phone"
-                                       maxlength="12" inputmode="numeric"
-                                       oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,12)"
-                                       th:value="${business.phone}">
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="bizAddress">Alamat Usaha</label>
-                            <textarea class="form-control" id="bizAddress" name="address" rows="2" th:text="${business.address}"></textarea>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="logoFile">Logo Usaha (PNG/JPG/WEBP, maks 2MB)</label>
-                            <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
-                                <img th:if="${business.logo != null && !business.logo.isEmpty()}" th:src="${business.logo}"
-                                     alt="Logo" style="width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid var(--color-border);">
-                                <input type="file" class="form-control" id="logoFile" name="logoFile" accept="image/*" style="max-width:340px;">
-                            </div>
-                        </div>
-
-                        <hr style="border:0;border-top:1px solid var(--color-border);margin:1.5rem 0;">
-                        <h3 style="margin-bottom:1rem;">Pajak, Mata Uang &amp; Struk</h3>
-
-                        <div class="form-grid-2">
-                            <div class="form-group">
-                                <label class="form-label">Mata Uang</label>
-                                <input class="form-control" name="currency" th:value="${setting.currency != null ? setting.currency : 'IDR'}">
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">Zona Waktu</label>
-                                <input class="form-control" name="timezone" th:value="${setting.timezone != null ? setting.timezone : 'Asia/Jakarta'}">
+                            <div class="panel-body">
+                                <div class="form-grid-2">
+                                    <div class="form-group">
+                                        <label class="form-label" for="bizName">Nama Usaha *</label>
+                                        <input class="form-control" id="bizName" name="name" th:value="${business.name}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="bizPhone">Nomor Telepon</label>
+                                        <input class="form-control" type="tel" id="bizPhone" name="phone"
+                                               maxlength="12" inputmode="numeric"
+                                               oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,12)"
+                                               th:value="${business.phone}">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="bizAddress">Alamat Usaha</label>
+                                    <textarea class="form-control" id="bizAddress" name="address" rows="2" th:text="${business.address}"></textarea>
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label class="form-label" for="logoFile">Logo Usaha (PNG/JPG/WEBP, maks 2MB)</label>
+                                    <div style="display:flex;align-items:center;gap:.85rem;flex-wrap:wrap;">
+                                        <img th:if="${business.logo != null && !business.logo.isEmpty()}" th:src="${business.logo}"
+                                             alt="Logo" style="width:52px;height:52px;object-fit:cover;border-radius:10px;border:1px solid var(--color-border);flex-shrink:0;">
+                                        <input type="file" class="form-control" id="logoFile" name="logoFile" accept="image/*" style="flex:1;min-width:220px;">
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="form-grid-2">
-                            <div class="form-group">
-                                <label class="form-label">Aktifkan Pajak Otomatis (PPN)</label>
-                                <select class="form-control" name="taxEnabled">
-                                    <option value="false" th:selected="${setting.taxEnabled != true}">Tidak Aktif</option>
-                                    <option value="true" th:selected="${setting.taxEnabled == true}">Aktif</option>
-                                </select>
+                        <div class="panel">
+                            <div class="panel-head">
+                                <h2 class="settings-panel-title"><i data-lucide="receipt"></i> Pajak, Mata Uang &amp; Struk</h2>
                             </div>
-                            <div class="form-group">
-                                <label class="form-label">Tarif Pajak (%)</label>
-                                <input type="number" step="0.01" min="0" max="100" class="form-control" name="taxRate"
-                                       th:value="${setting.taxRate != null ? setting.taxRate : 0}">
+                            <div class="panel-body">
+                                <div class="form-grid-2">
+                                    <div class="form-group">
+                                        <label class="form-label" for="currencySelect">Mata Uang (Negara)</label>
+                                        <select class="form-control" id="currencySelect" name="currency"
+                                                th:with="cur=${setting.currency != null && !setting.currency.isEmpty() ? setting.currency : 'IDR'}">
+                                            <optgroup label="Asia Tenggara">
+                                                <option value="IDR" th:selected="${cur == 'IDR'}">Indonesia — Rupiah (IDR · Rp)</option>
+                                                <option value="MYR" th:selected="${cur == 'MYR'}">Malaysia — Ringgit (MYR · RM)</option>
+                                                <option value="SGD" th:selected="${cur == 'SGD'}">Singapura — Dolar Singapura (SGD · S$)</option>
+                                                <option value="THB" th:selected="${cur == 'THB'}">Thailand — Baht (THB · ฿)</option>
+                                                <option value="PHP" th:selected="${cur == 'PHP'}">Filipina — Peso (PHP · ₱)</option>
+                                                <option value="VND" th:selected="${cur == 'VND'}">Vietnam — Dong (VND · ₫)</option>
+                                                <option value="BND" th:selected="${cur == 'BND'}">Brunei — Dolar Brunei (BND · B$)</option>
+                                            </optgroup>
+                                            <optgroup label="Asia &amp; Timur Tengah">
+                                                <option value="JPY" th:selected="${cur == 'JPY'}">Jepang — Yen (JPY · ¥)</option>
+                                                <option value="KRW" th:selected="${cur == 'KRW'}">Korea Selatan — Won (KRW · ₩)</option>
+                                                <option value="CNY" th:selected="${cur == 'CNY'}">Tiongkok — Yuan (CNY · ¥)</option>
+                                                <option value="SAR" th:selected="${cur == 'SAR'}">Arab Saudi — Riyal (SAR)</option>
+                                                <option value="AED" th:selected="${cur == 'AED'}">Uni Emirat Arab — Dirham (AED)</option>
+                                            </optgroup>
+                                            <optgroup label="Internasional">
+                                                <option value="USD" th:selected="${cur == 'USD'}">Amerika Serikat — US Dollar (USD · $)</option>
+                                                <option value="EUR" th:selected="${cur == 'EUR'}">Uni Eropa — Euro (EUR · €)</option>
+                                                <option value="GBP" th:selected="${cur == 'GBP'}">Inggris — Poundsterling (GBP · £)</option>
+                                                <option value="AUD" th:selected="${cur == 'AUD'}">Australia — Dolar Australia (AUD · A$)</option>
+                                            </optgroup>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="timezoneSelect">Zona Waktu (Negara / Wilayah)</label>
+                                        <select class="form-control" id="timezoneSelect" name="timezone"
+                                                th:with="tz=${setting.timezone != null && !setting.timezone.isEmpty() ? setting.timezone : 'Asia/Jakarta'}">
+                                            <optgroup label="Indonesia">
+                                                <option value="Asia/Jakarta" th:selected="${tz == 'Asia/Jakarta'}">Indonesia Barat — WIB (Asia/Jakarta · UTC+07)</option>
+                                                <option value="Asia/Makassar" th:selected="${tz == 'Asia/Makassar'}">Indonesia Tengah — WITA (Asia/Makassar · UTC+08)</option>
+                                                <option value="Asia/Jayapura" th:selected="${tz == 'Asia/Jayapura'}">Indonesia Timur — WIT (Asia/Jayapura · UTC+09)</option>
+                                            </optgroup>
+                                            <optgroup label="Asia Tenggara">
+                                                <option value="Asia/Kuala_Lumpur" th:selected="${tz == 'Asia/Kuala_Lumpur'}">Malaysia (Asia/Kuala_Lumpur · UTC+08)</option>
+                                                <option value="Asia/Singapore" th:selected="${tz == 'Asia/Singapore'}">Singapura (Asia/Singapore · UTC+08)</option>
+                                                <option value="Asia/Bangkok" th:selected="${tz == 'Asia/Bangkok'}">Thailand (Asia/Bangkok · UTC+07)</option>
+                                                <option value="Asia/Manila" th:selected="${tz == 'Asia/Manila'}">Filipina (Asia/Manila · UTC+08)</option>
+                                                <option value="Asia/Ho_Chi_Minh" th:selected="${tz == 'Asia/Ho_Chi_Minh'}">Vietnam (Asia/Ho_Chi_Minh · UTC+07)</option>
+                                                <option value="Asia/Brunei" th:selected="${tz == 'Asia/Brunei'}">Brunei (Asia/Brunei · UTC+08)</option>
+                                            </optgroup>
+                                            <optgroup label="Asia &amp; Timur Tengah">
+                                                <option value="Asia/Tokyo" th:selected="${tz == 'Asia/Tokyo'}">Jepang (Asia/Tokyo · UTC+09)</option>
+                                                <option value="Asia/Seoul" th:selected="${tz == 'Asia/Seoul'}">Korea Selatan (Asia/Seoul · UTC+09)</option>
+                                                <option value="Asia/Shanghai" th:selected="${tz == 'Asia/Shanghai'}">Tiongkok (Asia/Shanghai · UTC+08)</option>
+                                                <option value="Asia/Riyadh" th:selected="${tz == 'Asia/Riyadh'}">Arab Saudi (Asia/Riyadh · UTC+03)</option>
+                                                <option value="Asia/Dubai" th:selected="${tz == 'Asia/Dubai'}">Uni Emirat Arab (Asia/Dubai · UTC+04)</option>
+                                            </optgroup>
+                                            <optgroup label="Australia, Eropa &amp; Amerika">
+                                                <option value="Australia/Sydney" th:selected="${tz == 'Australia/Sydney'}">Australia — Sydney (UTC+10)</option>
+                                                <option value="Europe/London" th:selected="${tz == 'Europe/London'}">Inggris — London (UTC+00)</option>
+                                                <option value="Europe/Berlin" th:selected="${tz == 'Europe/Berlin'}">Eropa Tengah — Berlin (UTC+01)</option>
+                                                <option value="America/New_York" th:selected="${tz == 'America/New_York'}">Amerika Serikat — New York (UTC-05)</option>
+                                                <option value="America/Los_Angeles" th:selected="${tz == 'America/Los_Angeles'}">Amerika Serikat — Los Angeles (UTC-08)</option>
+                                            </optgroup>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-grid-2">
+                                    <div class="form-group">
+                                        <label class="form-label">Aktifkan Pajak Otomatis (PPN)</label>
+                                        <select class="form-control" name="taxEnabled">
+                                            <option value="false" th:selected="${setting.taxEnabled != true}">Tidak Aktif</option>
+                                            <option value="true" th:selected="${setting.taxEnabled == true}">Aktif</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Tarif Pajak (%)</label>
+                                        <input type="number" step="0.01" min="0" max="100" class="form-control" name="taxRate"
+                                               th:value="${setting.taxRate != null ? setting.taxRate : 0}">
+                                    </div>
+                                </div>
+
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label class="form-label" for="receiptFooter">Catatan Kaki Struk</label>
+                                    <textarea class="form-control" id="receiptFooter" name="receiptFooter" rows="2"
+                                              placeholder="Contoh: Terima kasih telah berbelanja! Barang yang sudah dibeli tidak dapat dikembalikan."
+                                              th:text="${setting.receiptFooter}"></textarea>
+                                </div>
                             </div>
                         </div>
-
-                        <div class="form-group">
-                            <label class="form-label" for="receiptFooter">Catatan Kaki Struk</label>
-                            <textarea class="form-control" id="receiptFooter" name="receiptFooter" rows="2"
-                                      placeholder="Contoh: Terima kasih telah berbelanja! Barang yang sudah dibeli tidak dapat dikembalikan."
-                                      th:text="${setting.receiptFooter}"></textarea>
-                        </div>
-
-                        <hr style="border:0;border-top:1px solid var(--color-border);margin:1.5rem 0;">
-                        <h3 style="margin-bottom:.35rem;">Pengaturan Pembayaran QRIS &amp; E-Wallet (DANA)</h3>
-                        <p style="font-size:var(--fs-xs);color:var(--gray-500);margin-bottom:1rem;">
-                            Isi minimal salah satu: string QRIS statis atau gambar QRIS. Data ini dipakai Kasir untuk
-                            membuat QRIS dinamis dengan nominal otomatis dan mencatat uang masuk ke akun keuangan.
-                        </p>
-
-                        <div class="form-group">
-                            <label class="form-label" for="qrisStatic">String QRIS Statis (EMVCo)</label>
-                            <textarea class="form-control" id="qrisStatic" name="qrisStatic" rows="4"
-                                      placeholder="000201010211...6304ABCD"
-                                      style="font-family:monospace;font-size:12px;"
-                                      th:text="${qris.staticQris}"></textarea>
-                            <small style="font-size:11px;color:var(--gray-500);">
-                                Tempel isi teks QRIS dari DANA Bisnis / merchant QRIS. Harus diawali <code>000201</code>,
-                                mengandung <code>5802ID</code>, dan diakhiri <code>6304</code> + 4 digit checksum.
-                            </small>
-                        </div>
-
-                        <div class="form-group">
-                            <label class="form-label" for="qrisImageFile">Gambar QRIS Statis (opsional / fallback)</label>
-                            <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
-                                <img th:if="${qris.imagePath != null && !qris.imagePath.isEmpty()}" th:src="${qris.imagePath}"
-                                     alt="QRIS" style="width:96px;height:96px;object-fit:contain;border-radius:10px;border:1px solid var(--color-border);background:#fff;padding:4px;">
-                                <input type="file" class="form-control" id="qrisImageFile" name="qrisImageFile"
-                                       accept="image/png,image/jpeg,image/webp" style="max-width:340px;">
-                            </div>
-                            <small style="font-size:11px;color:var(--gray-500);">
-                                Dipakai sebagai cadangan bila string QRIS belum diisi. Format PNG/JPG/WEBP.
-                            </small>
-                        </div>
-
-                        <div class="form-grid-2">
-                            <div class="form-group">
-                                <label class="form-label" for="qrisEwalletName">Nama E-Wallet</label>
-                                <input class="form-control" id="qrisEwalletName" name="qrisEwalletName"
-                                       placeholder="DANA / GoPay / OVO / ShopeePay" th:value="${qris.ewalletName}">
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label" for="qrisEwalletNumber">Nomor HP / Rekening E-Wallet</label>
-                                <input class="form-control" id="qrisEwalletNumber" name="qrisEwalletNumber"
-                                       placeholder="0812xxxxxxxx" th:value="${qris.ewalletNumber}">
-                            </div>
-                        </div>
-
-                        <div class="form-grid-2">
-                            <div class="form-group">
-                                <label class="form-label" for="qrisEwalletOwner">Atas Nama</label>
-                                <input class="form-control" id="qrisEwalletOwner" name="qrisEwalletOwner"
-                                       placeholder="Nama pemilik akun" th:value="${qris.ewalletOwner}">
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label" for="qrisCashAccountId">Akun Kas Default QRIS / E-Wallet</label>
-                                <select class="form-control" id="qrisCashAccountId" name="qrisCashAccountId">
-                                    <option value="">— Tidak ada —</option>
-                                    <option th:each="a : ${payAccounts}" th:value="${a.id}"
-                                            th:text="${a.name} + ' (' + ${a.accountType} + ')'"
-                                            th:selected="${qris.cashAccountId != null && qris.cashAccountId == a.id}"></option>
-                                </select>
-                                <small style="font-size:11px;color:var(--gray-500);">
-                                    Hanya akun tipe BANK / EWALLET yang aktif. Buat akun "DANA Toko" di menu Keuangan bila belum ada.
-                                </small>
-                            </div>
-                        </div>
-
-                        <div class="form-group" th:if="${qris.webhookSecret != null}">
-                            <label class="form-label">Webhook Auto-Detect Pembayaran QRIS (Opsional — MacroDroid / Gateway)</label>
-                            <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;">
-                                <input type="text" class="form-control" readonly id="webhookSecretField"
-                                       th:value="${qris.webhookSecret}" style="max-width:340px;font-family:monospace;font-size:12px;">
-                                <button type="button" class="btn btn-secondary btn-sm"
-                                        onclick="navigator.clipboard.writeText(document.getElementById('webhookSecretField').value); CF.toast('Webhook Secret disalin!', 'success');">
-                                    <i data-lucide="copy"></i> Salin Secret
-                                </button>
-                            </div>
-                            <small style="font-size:11px;color:var(--gray-500);">
-                                Endpoint: <code>POST /api/qris/notify</code> &middot; Header <code>X-Webhook-Secret</code> &middot; Body JSON: <code>{"text":"{notification_text}"}</code> atau <code>{"amount":15000}</code>.
-                            </small>
-                        </div>
-
-                        <button type="submit" class="btn btn-primary"><i data-lucide="save"></i> Simpan Pengaturan</button>
                     </div>
-                </form>
-            </div>
+
+                    <!-- Kolom Kanan: Pembayaran QRIS & E-Wallet -->
+                    <div class="settings-col">
+                        <div class="panel">
+                            <div class="panel-head">
+                                <h2 class="settings-panel-title"><i data-lucide="qr-code"></i> Pembayaran QRIS &amp; E-Wallet (DANA)</h2>
+                            </div>
+                            <div class="panel-body">
+                                <p style="font-size:var(--fs-xs);color:var(--gray-500);margin-bottom:1rem;">
+                                    Isi minimal salah satu: string QRIS statis atau gambar QRIS. Dipakai Kasir untuk
+                                    membuat QRIS dinamis dengan nominal otomatis dan mencatat uang masuk ke akun keuangan.
+                                </p>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="qrisStatic">String QRIS Statis (EMVCo)</label>
+                                    <textarea class="form-control" id="qrisStatic" name="qrisStatic" rows="3"
+                                              placeholder="000201010211...6304ABCD"
+                                              style="font-family:monospace;font-size:12px;"
+                                              th:text="${qris.staticQris}"></textarea>
+                                    <small style="font-size:11px;color:var(--gray-500);">
+                                        Tempel teks QRIS dari DANA Bisnis / merchant QRIS (diawali <code>000201</code>, mengandung <code>5802ID</code>, diakhiri <code>6304</code> + 4 digit checksum).
+                                    </small>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="qrisImageFile">Gambar QRIS Statis (opsional / fallback)</label>
+                                    <div style="display:flex;align-items:center;gap:.85rem;flex-wrap:wrap;">
+                                        <img th:if="${qris.imagePath != null && !qris.imagePath.isEmpty()}" th:src="${qris.imagePath}"
+                                             alt="QRIS" style="width:72px;height:72px;object-fit:contain;border-radius:10px;border:1px solid var(--color-border);background:#fff;padding:4px;flex-shrink:0;">
+                                        <input type="file" class="form-control" id="qrisImageFile" name="qrisImageFile"
+                                               accept="image/png,image/jpeg,image/webp" style="flex:1;min-width:220px;">
+                                    </div>
+                                    <small style="font-size:11px;color:var(--gray-500);">
+                                        Cadangan bila string QRIS belum diisi. Format PNG/JPG/WEBP.
+                                    </small>
+                                </div>
+
+                                <div class="form-grid-2">
+                                    <div class="form-group">
+                                        <label class="form-label" for="qrisEwalletName">Nama E-Wallet</label>
+                                        <input class="form-control" id="qrisEwalletName" name="qrisEwalletName"
+                                               placeholder="DANA / GoPay / OVO / ShopeePay" th:value="${qris.ewalletName}">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="qrisEwalletNumber">Nomor HP / Rekening E-Wallet</label>
+                                        <input class="form-control" id="qrisEwalletNumber" name="qrisEwalletNumber"
+                                               placeholder="0812xxxxxxxx" th:value="${qris.ewalletNumber}">
+                                    </div>
+                                </div>
+
+                                <div class="form-grid-2">
+                                    <div class="form-group">
+                                        <label class="form-label" for="qrisEwalletOwner">Atas Nama</label>
+                                        <input class="form-control" id="qrisEwalletOwner" name="qrisEwalletOwner"
+                                               placeholder="Nama pemilik akun" th:value="${qris.ewalletOwner}">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="qrisCashAccountId">Akun Kas Default QRIS / E-Wallet</label>
+                                        <select class="form-control" id="qrisCashAccountId" name="qrisCashAccountId">
+                                            <option value="">— Tidak ada —</option>
+                                            <option th:each="a : ${payAccounts}" th:value="${a.id}"
+                                                    th:text="${a.name} + ' (' + ${a.accountType} + ')'"
+                                                    th:selected="${qris.cashAccountId != null && qris.cashAccountId == a.id}"></option>
+                                        </select>
+                                        <small style="font-size:11px;color:var(--gray-500);">
+                                            Hanya akun BANK / EWALLET aktif.
+                                        </small>
+                                    </div>
+                                </div>
+
+                                <div class="form-group" style="margin-bottom:0;" th:if="${qris.webhookSecret != null}">
+                                    <label class="form-label">Webhook Auto-Detect QRIS (Opsional — MacroDroid / Gateway)</label>
+                                    <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;">
+                                        <input type="text" class="form-control" readonly id="webhookSecretField"
+                                               th:value="${qris.webhookSecret}" style="flex:1;min-width:200px;font-family:monospace;font-size:12px;">
+                                        <button type="button" class="btn btn-secondary btn-sm"
+                                                onclick="navigator.clipboard.writeText(document.getElementById('webhookSecretField').value); CF.toast('Webhook Secret disalin!', 'success');">
+                                            <i data-lucide="copy"></i> Salin Secret
+                                        </button>
+                                    </div>
+                                    <small style="font-size:11px;color:var(--gray-500);">
+                                        Endpoint: <code>POST /api/qris/notify</code> &middot; Header <code>X-Webhook-Secret</code> &middot; Body JSON: <code>{"text":"{notification_text}"}</code> atau <code>{"amount":15000}</code>.
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
         </main>
     </div>
 </div>

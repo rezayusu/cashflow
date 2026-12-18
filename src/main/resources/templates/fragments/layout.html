@@ -8,6 +8,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="_csrf" th:content="${_csrf.token}">
     <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <meta name="cf-currency" th:content="${currencyCode != null ? currencyCode : 'IDR'}">
+    <meta name="cf-currency-symbol" th:content="${currencySymbol != null ? currencySymbol : 'Rp'}">
+    <meta name="cf-timezone" th:content="${businessTimezone != null ? businessTimezone : 'Asia/Jakarta'}">
     <title th:text="${title} + ' | CASHFLOW'">CASHFLOW</title>
     <link rel="icon" type="image/png" th:href="@{/images/logo_cashflow.png}">
     <script>
@@ -158,6 +161,9 @@
     </div>
     <div th:if="${errorMessage}" class="alert alert-danger" role="alert">
         <i data-lucide="alert-circle"></i><span th:text="${errorMessage}"></span>
+    </div>
+    <div th:if="${warningMessage}" class="alert alert-warning" role="status">
+        <i data-lucide="alert-triangle"></i><span th:text="${warningMessage}"></span>
     </div>
     <div th:if="${param.denied}" class="alert alert-warning" role="alert">
         <i data-lucide="shield-alert"></i><span>Anda tidak memiliki izin untuk mengakses halaman tersebut.</span>

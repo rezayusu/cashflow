@@ -23,7 +23,24 @@
                 <div class="panel-head"><h2>Daftar Akun</h2></div>
                 <div class="table-wrap">
                     <table class="table">
-                        <thead><tr><th>Nama</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th class="text-right">Aksi</th></tr></thead>
+                        <colgroup>
+                            <col style="width:24%;">
+                            <col style="width:15%;">
+                            <col style="width:22%;">
+                            <col style="width:11%;">
+                            <col style="width:11%;">
+                            <col style="width:17%;">
+                        </colgroup>
+                        <thead>
+                        <tr>
+                            <th>Nama</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th class="text-center">Role</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-right">Aksi</th>
+                        </tr>
+                        </thead>
                         <tbody>
                         <tr th:each="u : ${users}" th:classappend="${!u.isActive ? 'is-inactive' : ''}">
                             <td>
@@ -37,8 +54,8 @@
                             </td>
                             <td th:text="${u.username}">user</td>
                             <td class="text-muted" th:text="${u.email != null ? u.email : '-'}">-</td>
-                            <td><span class="badge badge-blue" th:text="${u.role.name}">ROLE</span></td>
-                            <td class="col-status">
+                            <td class="text-center"><span class="badge badge-blue" th:text="${u.role.name}">ROLE</span></td>
+                            <td class="col-status text-center">
                                 <span class="badge" th:classappend="${u.isActive ? 'badge-green' : 'badge-red'}"
                                       th:text="${u.isActive ? 'Aktif' : 'Nonaktif'}">Aktif</span>
                             </td>
@@ -52,6 +69,7 @@
                                             th:classappend="${u.isActive ? 'btn-soft-danger' : 'btn-soft-success'}"
                                             th:text="${u.isActive ? 'Nonaktifkan' : 'Aktifkan'}"></button>
                                 </form>
+                                <span th:if="${u.id == currentUser.userId}" class="action-toggle-slot" aria-hidden="true"></span>
                             </td>
                         </tr>
                         </tbody>
@@ -77,12 +95,25 @@
                 </div>
                 <div class="table-wrap" th:if="${!#lists.isEmpty(logs)}">
                     <table class="table">
-                        <thead><tr><th>Waktu</th><th>Pengguna</th><th>Aksi</th><th>Keterangan</th></tr></thead>
+                        <colgroup>
+                            <col style="width:17%;">
+                            <col style="width:19%;">
+                            <col style="width:14%;">
+                            <col style="width:50%;">
+                        </colgroup>
+                        <thead>
+                        <tr>
+                            <th>Waktu</th>
+                            <th>Pengguna</th>
+                            <th class="text-center">Aksi</th>
+                            <th>Keterangan</th>
+                        </tr>
+                        </thead>
                         <tbody>
                         <tr th:each="l : ${logs}">
-                            <td th:text="${#temporals.format(l.createdAt, 'dd MMM yyyy HH:mm')}">-</td>
+                            <td style="white-space:nowrap;" th:text="${#temporals.format(l.createdAt, 'dd MMM yyyy HH:mm')}">-</td>
                             <td class="fw-600" th:text="${l.user != null ? l.user.name : 'Sistem'}">-</td>
-                            <td><span class="badge badge-gray" th:text="${l.action}">ACTION</span></td>
+                            <td class="text-center"><span class="badge badge-gray" th:text="${l.action}">ACTION</span></td>
                             <td class="text-muted" th:text="${l.description}">-</td>
                         </tr>
                         </tbody>

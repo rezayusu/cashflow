@@ -37,9 +37,14 @@
     }, timeout);
   };
 
-  /** Format Rupiah. */
+  /** Format nominal uang mengikuti mata uang usaha di Pengaturan. */
+  CF.currencySymbol = function () {
+    const meta = document.querySelector('meta[name="cf-currency-symbol"]');
+    return (meta && meta.content) ? meta.content : 'Rp';
+  };
   CF.rupiah = function (value) {
-    return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(value) || 0);
+    const num = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(Math.round(Number(value) || 0));
+    return CF.currencySymbol() + ' ' + num;
   };
 
   /** Token CSRF dari meta tag untuk request fetch. */

@@ -30,7 +30,7 @@
                     </div>
 
                     <div class="auth-steps">
-                        <div class="auth-step is-active">
+                        <div class="auth-step">
                             <span class="auth-step-num">1</span>
                             <p>Masuk sesuai peran akun Anda</p>
                         </div>
@@ -61,9 +61,25 @@
                 <p class="auth-sub">Masuk untuk melanjutkan ke dashboard CASHFLOW.</p>
             </div>
 
+            <div th:if="${successMessage}" class="alert alert-success" role="status">
+                <i data-lucide="check-circle-2"></i>
+                <span th:text="${successMessage}">Berhasil</span>
+            </div>
             <div th:if="${param.error}" class="alert alert-danger" role="alert">
                 <i data-lucide="alert-circle"></i>
-                <span>Username atau password salah, atau akun Anda sedang dinonaktifkan.</span>
+                <span>Email/username atau password tidak valid.</span>
+            </div>
+            <div th:if="${param.unverified}" class="alert alert-warning" role="alert">
+                <i data-lucide="mail-warning"></i>
+                <span>Akun Anda belum diverifikasi. Silakan cek email Anda atau <a th:href="@{/verify-email(pending=true)}" style="font-weight:700;text-decoration:underline;">kirim ulang tautan verifikasi</a>.</span>
+            </div>
+            <div th:if="${param.locked}" class="alert alert-danger" role="alert">
+                <i data-lucide="shield-alert"></i>
+                <span>Akun dikunci sementara selama 15 menit karena terlalu banyak percobaan login gagal.</span>
+            </div>
+            <div th:if="${param.ratelimited}" class="alert alert-warning" role="alert">
+                <i data-lucide="clock"></i>
+                <span>Terlalu banyak percobaan login dari perangkat Anda. Silakan coba lagi dalam beberapa menit.</span>
             </div>
             <div th:if="${param.logout}" class="alert alert-success" role="status">
                 <i data-lucide="check-circle-2"></i>
@@ -80,16 +96,19 @@
 
             <form th:action="@{/login}" method="post" id="loginForm" novalidate>
                 <div class="form-group">
-                    <label class="form-label" for="username">Username atau Email</label>
+                    <label class="form-label" for="username">Email atau Username</label>
                     <div class="input-icon">
                         <i data-lucide="user"></i>
                         <input class="form-control" type="text" id="username" name="username"
-                               autocomplete="username" placeholder="contoh: budi_toko" required autofocus>
+                               autocomplete="username" placeholder="nama@usaha.com" required autofocus>
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label" for="password">Password</label>
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <label class="form-label" for="password" style="margin-bottom:0;">Password</label>
+                        <a th:href="@{/forgot-password}" style="font-size:12px;font-weight:600;">Lupa password?</a>
+                    </div>
                     <div class="input-icon">
                         <i data-lucide="lock"></i>
                         <input class="form-control" type="password" id="password" name="password"
@@ -99,6 +118,11 @@
                         </button>
                     </div>
                 </div>
+
+                <label class="checkbox" style="margin:.15rem 0 1rem;">
+                    <input type="checkbox" name="remember-me" value="true">
+                    <span>Ingat saya selama 14 hari</span>
+                </label>
 
                 <button type="submit" class="btn btn-primary btn-block auth-submit">
                     Masuk <i data-lucide="arrow-right"></i>

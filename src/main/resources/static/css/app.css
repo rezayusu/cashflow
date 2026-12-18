@@ -216,10 +216,10 @@
 .table tbody tr.is-inactive td .fw-600 { color: var(--gray-400); }
 .table tbody tr.is-inactive .badge { opacity: .75; }
 /* Slot lebar tetap agar hanya tombol Nonaktifkan/Aktifkan yang berubah ukuran tanpa menggeser tombol Edit atau kolom lain */
-.action-toggle-slot { display: inline-flex; justify-content: flex-end; min-width: 96px; vertical-align: middle; }
+.action-toggle-slot { display: inline-flex; justify-content: flex-start; min-width: 96px; vertical-align: middle; }
 .col-status { min-width: 88px; }
-/* Header mengikuti perataan kolomnya */
-.table th.text-right, .table td.text-right { text-align: right; }
+/* Semua kolom tabel tidak menempel ke ujung kanan — rata kiri rapi sejajar dengan isinya (atau tengah untuk .text-center) */
+.table th.text-right, .table td.text-right { text-align: left; }
 .table th.text-center, .table td.text-center { text-align: center; }
 .table td.text-right { white-space: nowrap; }
 .text-right { text-align: right; }
@@ -238,6 +238,13 @@
 /* ---------------- Filter bar ---------------- */
 .filter-bar { display: flex; flex-wrap: wrap; gap: .65rem; align-items: flex-end; margin-bottom: 1rem; }
 .filter-bar .form-group { margin-bottom: 0; min-width: 150px; }
+
+/* ---------------- Layout Pengaturan 2 Kolom Penuh ---------------- */
+.settings-grid { display: grid; grid-template-columns: 1fr; gap: 1.25rem; align-items: start; }
+.settings-col { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
+.settings-panel-title { display: inline-flex; align-items: center; gap: .5rem; }
+.settings-panel-title svg { width: 18px; height: 18px; color: var(--color-primary); flex-shrink: 0; }
+@media (min-width: 1024px) { .settings-grid { grid-template-columns: 1fr 1.08fr; } }
 
 /* ---------------- Modal ---------------- */
 .modal-backdrop {
