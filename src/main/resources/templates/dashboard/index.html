@@ -30,7 +30,7 @@
                     <div class="stat-card">
                         <div>
                             <div class="stat-label">Penjualan Anda Hari Ini</div>
-                            <div class="stat-value" th:text="'Rp ' + ${#numbers.formatDecimal(mySalesToday, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
+                            <div class="stat-value" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(mySalesToday, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
                             <div class="stat-sub">Total transaksi selesai</div>
                         </div>
                         <span class="stat-icon green"><i data-lucide="banknote"></i></span>
@@ -75,7 +75,7 @@
                                 <td class="fw-600" th:text="${s.invoiceNumber}">INV-001</td>
                                 <td th:text="${#temporals.format(s.createdAt, 'dd MMM yyyy HH:mm')}">01 Jan</td>
                                 <td th:text="${s.customer != null ? s.customer.name : 'Umum'}">Umum</td>
-                                <td class="fw-600" style="white-space:nowrap;" th:text="'Rp ' + ${#numbers.formatDecimal(s.total, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                                <td class="fw-600" style="white-space:nowrap;" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(s.total, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
                                 <td class="text-center"><span class="badge" th:classappend="${s.status == 'COMPLETED' ? 'badge-green' : 'badge-red'}" th:text="${s.status == 'COMPLETED' ? 'Selesai' : 'Dibatalkan'}"></span></td>
                                 <td class="text-right"><a th:href="@{/transactions/{id}(id=${s.id})}" class="btn btn-secondary btn-sm">Struk</a></td>
                             </tr>
@@ -113,7 +113,7 @@
                     <div class="stat-card">
                         <div>
                             <div class="stat-label">Penjualan Hari Ini</div>
-                            <div class="stat-value" th:text="'Rp ' + ${#numbers.formatDecimal(salesToday, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
+                            <div class="stat-value" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(salesToday, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
                             <div class="stat-sub" th:text="${txCountPeriod} + ' transaksi periode ini'">0 transaksi</div>
                         </div>
                         <span class="stat-icon blue"><i data-lucide="shopping-bag"></i></span>
@@ -121,7 +121,7 @@
                     <div class="stat-card">
                         <div>
                             <div class="stat-label">Total Pemasukan</div>
-                            <div class="stat-value text-green" th:text="'Rp ' + ${#numbers.formatDecimal(totalCashIn, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
+                            <div class="stat-value text-green" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(totalCashIn, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
                             <div class="stat-sub">Kas masuk periode ini</div>
                         </div>
                         <span class="stat-icon green"><i data-lucide="trending-up"></i></span>
@@ -129,7 +129,7 @@
                     <div class="stat-card">
                         <div>
                             <div class="stat-label">Total Pengeluaran</div>
-                            <div class="stat-value text-red" th:text="'Rp ' + ${#numbers.formatDecimal(totalCashOut, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
+                            <div class="stat-value text-red" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(totalCashOut, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
                             <div class="stat-sub">Kas keluar periode ini</div>
                         </div>
                         <span class="stat-icon red"><i data-lucide="trending-down"></i></span>
@@ -137,8 +137,8 @@
                     <div class="stat-card">
                         <div>
                             <div class="stat-label">Estimasi Laba Bersih</div>
-                            <div class="stat-value" th:text="'Rp ' + ${#numbers.formatDecimal(netProfit, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
-                            <div class="stat-sub" th:text="'Saldo Kas: Rp ' + ${#numbers.formatDecimal(totalCashBalance, 1, 'POINT', 0, 'COMMA')}">Saldo Kas: Rp 0</div>
+                            <div class="stat-value" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(netProfit, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
+                            <div class="stat-sub" th:text="'Saldo Kas: ' + ${currencySymbol} + ' ' + ${#numbers.formatDecimal(totalCashBalance, 1, 'POINT', 0, 'COMMA')}">Saldo Kas: Rp 0</div>
                         </div>
                         <span class="stat-icon yellow"><i data-lucide="wallet"></i></span>
                     </div>
@@ -149,8 +149,8 @@
                     <div class="stat-card">
                         <div>
                             <div class="stat-label">Penjualan Periode</div>
-                            <div class="stat-value" th:text="'Rp ' + ${#numbers.formatDecimal(salesPeriod, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
-                            <div class="stat-sub" th:text="'Hari ini: Rp ' + ${#numbers.formatDecimal(salesToday, 1, 'POINT', 0, 'COMMA')}"></div>
+                            <div class="stat-value" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(salesPeriod, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
+                            <div class="stat-sub" th:text="'Hari ini: ' + ${currencySymbol} + ' ' + ${#numbers.formatDecimal(salesToday, 1, 'POINT', 0, 'COMMA')}"></div>
                         </div>
                         <span class="stat-icon blue"><i data-lucide="shopping-bag"></i></span>
                     </div>
@@ -211,7 +211,7 @@
                                 <tr th:each="tp : ${topProducts}">
                                     <td class="fw-600" th:text="${tp[0]}">Produk</td>
                                     <td class="text-right" th:text="${#numbers.formatDecimal(tp[1], 1, 0)}">0</td>
-                                    <td class="text-right fw-600" th:text="'Rp ' + ${#numbers.formatDecimal(tp[2], 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                                    <td class="text-right fw-600" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(tp[2], 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
                                 </tr>
                                 </tbody>
                             </table>
@@ -245,7 +245,7 @@
                                 <tr th:each="s : ${recentSales}">
                                     <td><a th:href="@{/transactions/{id}(id=${s.id})}" class="fw-600" th:text="${s.invoiceNumber}">INV</a></td>
                                     <td th:text="${s.user != null ? s.user.name : '-'}">Kasir</td>
-                                    <td class="fw-600" style="white-space:nowrap;" th:text="'Rp ' + ${#numbers.formatDecimal(s.total, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                                    <td class="fw-600" style="white-space:nowrap;" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(s.total, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
                                     <td class="text-center"><span class="badge" th:classappend="${s.status == 'COMPLETED' ? 'badge-green' : 'badge-red'}" th:text="${s.status == 'COMPLETED' ? 'Selesai' : 'Batal'}"></span></td>
                                 </tr>
                                 </tbody>
@@ -306,26 +306,62 @@
             const labels = /*[[${chartLabels}]]*/ [];
             const salesData = /*[[${chartSales}]]*/ [];
             const expData = /*[[${chartExpenses}]]*/ [];
-            new Chart(ctx, {
+
+            const getChartColors = () => {
+                const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+                return {
+                    text: dark ? '#CBD5E1' : '#475569',
+                    grid: dark ? 'rgba(148, 163, 184, 0.16)' : 'rgba(203, 213, 225, 0.55)',
+                    salesBar: dark ? '#3B82F6' : '#2563EB',
+                    expBar: dark ? '#F87171' : '#F87171'
+                };
+            };
+
+            const c = getChartColors();
+            const chart = new Chart(ctx, {
                 type: 'bar',
                 data: {
                     labels: labels,
                     datasets: [
-                        { label: 'Penjualan', data: salesData, backgroundColor: '#2563EB', borderRadius: 6 },
-                        { label: 'Pengeluaran', data: expData, backgroundColor: '#F87171', borderRadius: 6 }
+                        { label: 'Penjualan', data: salesData, backgroundColor: c.salesBar, borderRadius: 6 },
+                        { label: 'Pengeluaran', data: expData, backgroundColor: c.expBar, borderRadius: 6 }
                     ]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: { legend: { position: 'bottom' } },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: c.text }
+                        }
+                    },
                     scales: {
+                        x: {
+                            ticks: { color: c.text },
+                            grid: { color: c.grid }
+                        },
                         y: {
                             beginAtZero: true,
-                            ticks: { callback: v => 'Rp ' + Number(v).toLocaleString('id-ID') }
+                            ticks: {
+                                color: c.text,
+                                callback: v => CF.currencySymbol() + ' ' + Number(v).toLocaleString('id-ID')
+                            },
+                            grid: { color: c.grid }
                         }
                     }
                 }
+            });
+
+            window.addEventListener('cashflow:themechange', () => {
+                const nc = getChartColors();
+                chart.options.plugins.legend.labels.color = nc.text;
+                chart.options.scales.x.ticks.color = nc.text;
+                chart.options.scales.x.grid.color = nc.grid;
+                chart.options.scales.y.ticks.color = nc.text;
+                chart.options.scales.y.grid.color = nc.grid;
+                chart.data.datasets[0].backgroundColor = nc.salesBar;
+                chart.update('none');
             });
         })();
     </script>

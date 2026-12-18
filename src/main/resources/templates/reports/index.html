@@ -43,15 +43,15 @@
                 <div class="stat-card">
                     <div>
                         <div class="stat-label">Penjualan Bersih</div>
-                        <div class="stat-value" th:text="'Rp ' + ${#numbers.formatDecimal(totalSales, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
-                        <div class="stat-sub" th:text="'HPP: Rp ' + ${#numbers.formatDecimal(totalCogs, 1, 'POINT', 0, 'COMMA')}"></div>
+                        <div class="stat-value" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(totalSales, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
+                        <div class="stat-sub" th:text="'HPP: ' + ${currencySymbol} + ' ' + ${#numbers.formatDecimal(totalCogs, 1, 'POINT', 0, 'COMMA')}"></div>
                     </div>
                     <span class="stat-icon blue"><i data-lucide="shopping-bag"></i></span>
                 </div>
                 <div class="stat-card">
                     <div>
                         <div class="stat-label">Laba Kotor</div>
-                        <div class="stat-value" th:text="'Rp ' + ${#numbers.formatDecimal(grossProfit, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
+                        <div class="stat-value" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(grossProfit, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
                         <div class="stat-sub">Penjualan - HPP</div>
                     </div>
                     <span class="stat-icon green"><i data-lucide="trending-up"></i></span>
@@ -59,15 +59,15 @@
                 <div class="stat-card">
                     <div>
                         <div class="stat-label">Pengeluaran</div>
-                        <div class="stat-value text-red" th:text="'Rp ' + ${#numbers.formatDecimal(totalExpenses, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
-                        <div class="stat-sub" th:text="'Pemasukan lain: Rp ' + ${#numbers.formatDecimal(totalManualIncome, 1, 'POINT', 0, 'COMMA')}"></div>
+                        <div class="stat-value text-red" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(totalExpenses, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
+                        <div class="stat-sub" th:text="'Pemasukan lain: ' + ${currencySymbol} + ' ' + ${#numbers.formatDecimal(totalManualIncome, 1, 'POINT', 0, 'COMMA')}"></div>
                     </div>
                     <span class="stat-icon red"><i data-lucide="trending-down"></i></span>
                 </div>
                 <div class="stat-card">
                     <div>
                         <div class="stat-label">Estimasi Laba Bersih</div>
-                        <div class="stat-value text-green" th:text="'Rp ' + ${#numbers.formatDecimal(netProfit, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
+                        <div class="stat-value text-green" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(netProfit, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
                         <div class="stat-sub">Laba kotor + lain - biaya</div>
                     </div>
                     <span class="stat-icon yellow"><i data-lucide="award"></i></span>
@@ -79,7 +79,7 @@
                 <div class="panel">
                     <div class="panel-head">
                         <h2>Laporan Metode Pembayaran</h2>
-                        <span class="badge badge-blue" th:text="'QRIS: ' + ${qrisCount} + ' trx · Rp ' + ${#numbers.formatDecimal(qrisTotal, 1, 'POINT', 0, 'COMMA')}">QRIS: 0 trx</span>
+                        <span class="badge badge-blue" th:text="'QRIS: ' + ${qrisCount} + ' trx · ' + ${currencySymbol} + ' ' + ${#numbers.formatDecimal(qrisTotal, 1, 'POINT', 0, 'COMMA')}">QRIS: 0 trx</span>
                     </div>
                     <div class="table-wrap" th:if="${!#lists.isEmpty(paymentSummary)}">
                         <table class="table">
@@ -88,7 +88,7 @@
                             <tr th:each="ps : ${paymentSummary}">
                                 <td class="fw-600" th:text="${ps[0]}">CASH</td>
                                 <td class="text-right fw-600" th:text="${ps[1]} + ' trx'">0 trx</td>
-                                <td class="text-right fw-600" th:text="'Rp ' + ${#numbers.formatDecimal(ps[2], 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                                <td class="text-right fw-600" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(ps[2], 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
                             </tr>
                             </tbody>
                         </table>
@@ -106,7 +106,7 @@
                                 <td class="fw-600" th:text="${cs.name}">Kasir</td>
                                 <td><span class="badge badge-gray" th:text="${cs.role}">ROLE</span></td>
                                 <td class="text-right fw-600" th:text="${cs.count} + ' trx'">0 trx</td>
-                                <td class="text-right fw-600" th:text="'Rp ' + ${#numbers.formatDecimal(cs.total, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                                <td class="text-right fw-600" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(cs.total, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
                             </tr>
                             </tbody>
                         </table>
@@ -126,8 +126,8 @@
                             <td class="fw-600" th:text="${a.name}">Kas Utama</td>
                             <td><span class="badge badge-blue" th:text="${a.type}">CASH</span></td>
                             <td class="text-right fw-600" th:text="${a.count} + ' trx'">0 trx</td>
-                            <td class="text-right text-green" th:text="'Rp ' + ${#numbers.formatDecimal(a.totalIn, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
-                            <td class="text-right text-red" th:text="'Rp ' + ${#numbers.formatDecimal(a.totalOut, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                            <td class="text-right text-green" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(a.totalIn, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                            <td class="text-right text-red" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(a.totalOut, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
                         </tr>
                         </tbody>
                     </table>
@@ -144,9 +144,9 @@
                         <tr th:each="p : ${products}">
                             <td class="text-muted" th:text="${p.sku}">SKU</td>
                             <td class="fw-600" th:text="${p.name}">Produk</td>
-                            <td class="text-right" th:text="'Rp ' + ${#numbers.formatDecimal(p.purchasePrice, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                            <td class="text-right" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(p.purchasePrice, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
                             <td class="text-right" th:text="${#numbers.formatDecimal(p.stock, 1, 0)} + ' ' + ${p.unit}">0</td>
-                            <td class="text-right fw-600" th:text="'Rp ' + ${#numbers.formatDecimal(p.purchasePrice.multiply(p.stock), 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                            <td class="text-right fw-600" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(p.purchasePrice.multiply(p.stock), 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
                         </tr>
                         </tbody>
                     </table>

@@ -50,8 +50,8 @@
                             <td class="text-muted" th:text="${p.sku}">SKU-01</td>
                             <td class="fw-600" th:text="${p.name}">Produk</td>
                             <td th:text="${p.category != null ? p.category.name : '-'}">-</td>
-                            <td class="text-right" th:text="'Rp ' + ${#numbers.formatDecimal(p.purchasePrice, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
-                            <td class="text-right fw-600" th:text="'Rp ' + ${#numbers.formatDecimal(p.sellingPrice, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                            <td class="text-right" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(p.purchasePrice, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                            <td class="text-right fw-600" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(p.sellingPrice, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
                             <td class="text-right">
                                 <span class="badge"
                                       th:classappend="${p.stock.compareTo(p.minimumStock) <= 0 ? 'badge-red' : 'badge-green'}"
@@ -123,11 +123,11 @@
                 </div>
                 <div class="form-grid-2">
                     <div class="form-group">
-                        <label class="form-label" for="prodPurchase">Harga Modal (Rp) *</label>
+                        <label class="form-label" for="prodPurchase" th:text="'Harga Modal (' + ${currencySymbol} + ') *'">Harga Modal (Rp) *</label>
                         <input class="form-control" type="number" step="0.01" min="0" id="prodPurchase" name="purchasePrice" value="0" required>
                     </div>
                     <div class="form-group">
-                        <label class="form-label" for="prodSelling">Harga Jual (Rp) *</label>
+                        <label class="form-label" for="prodSelling" th:text="'Harga Jual (' + ${currencySymbol} + ') *'">Harga Jual (Rp) *</label>
                         <input class="form-control" type="number" step="0.01" min="0" id="prodSelling" name="sellingPrice" required>
                     </div>
                 </div>

@@ -79,15 +79,16 @@ class SecureAuthSecurityTest {
     }
 
     @Test
-    void passwordPolicy_rejectsWeakShortCommonAndIdentityPasswords() {
+    void passwordPolicy_rejectsWeakShortTooLongCommonAndIdentityPasswords() {
         assertThrows(BusinessException.class, () -> passwordPolicy.validate("Short1!", "budi", "budi@toko.id"));
-        assertThrows(BusinessException.class, () -> passwordPolicy.validate("password1234", "budi", "budi@toko.id"));
-        assertThrows(BusinessException.class, () -> passwordPolicy.validate("aaaaaaaaaaaa", "budi", "budi@toko.id"));
-        assertThrows(BusinessException.class, () -> passwordPolicy.validate("OnlyLettersHere", "budi", "budi@toko.id"));
-        assertThrows(BusinessException.class, () -> passwordPolicy.validate("MyBudiShop2026!", "budi", "x@toko.id"));
-        assertThrows(BusinessException.class, () -> passwordPolicy.validate("KasirUtama999!", "user1", "kasirut@toko.id"));
+        assertThrows(BusinessException.class, () -> passwordPolicy.validate("TerlaluPanjang123!", "budi", "budi@toko.id"));
+        assertThrows(BusinessException.class, () -> passwordPolicy.validate("password123", "budi", "budi@toko.id"));
+        assertThrows(BusinessException.class, () -> passwordPolicy.validate("aaaaaaaa", "budi", "budi@toko.id"));
+        assertThrows(BusinessException.class, () -> passwordPolicy.validate("OnlyLetters", "budi", "budi@toko.id"));
+        assertThrows(BusinessException.class, () -> passwordPolicy.validate("BudiShop26!", "budi", "x@toko.id"));
+        assertThrows(BusinessException.class, () -> passwordPolicy.validate("Kasirut99!", "user1", "kasirut@toko.id"));
 
-        assertDoesNotThrow(() -> passwordPolicy.validate("KopiSusu#2026Aman", "budi", "budi@toko.id"));
+        assertDoesNotThrow(() -> passwordPolicy.validate("Kopi#2026!", "budi", "budi@toko.id"));
     }
 
     @Test

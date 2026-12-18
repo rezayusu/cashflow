@@ -79,8 +79,11 @@ class ReportServiceTest {
         BusinessRepository bizRepo = stub(BusinessRepository.class, m -> Optional.of(biz));
         UserRepository userRepo = stub(UserRepository.class, m -> List.of(u));
         CashMovementRepository cmRepo = stub(CashMovementRepository.class, m -> List.of());
+        BusinessSetting bs = new BusinessSetting();
+        bs.setCurrency("IDR");
+        BusinessSettingRepository settingRepo = stub(BusinessSettingRepository.class, m -> Optional.of(bs));
 
-        ReportService svc = new ReportService(saleRepo, saleItemRepo, payRepo, expRepo, incRepo, prodRepo, bizRepo, userRepo, cmRepo);
+        ReportService svc = new ReportService(saleRepo, saleItemRepo, payRepo, expRepo, incRepo, prodRepo, bizRepo, userRepo, cmRepo, settingRepo);
         byte[] pdf = svc.exportPdf(2L, LocalDate.now().minusDays(7), LocalDate.now());
         assertNotNull(pdf);
         assertTrue(pdf.length > 500);

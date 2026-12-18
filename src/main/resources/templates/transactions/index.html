@@ -60,7 +60,7 @@
                             <td th:text="${#temporals.format(s.createdAt, 'dd MMM yyyy HH:mm')}">-</td>
                             <td th:text="${s.user != null ? s.user.name : '-'}">-</td>
                             <td th:text="${s.customer != null ? s.customer.name : 'Umum'}">Umum</td>
-                            <td class="fw-600" style="white-space:nowrap;" th:text="'Rp ' + ${#numbers.formatDecimal(s.total, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                            <td class="fw-600" style="white-space:nowrap;" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(s.total, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
                             <td class="text-center">
                                 <span class="badge" th:classappend="${s.status == 'COMPLETED' ? 'badge-green' : 'badge-red'}"
                                       th:text="${s.status == 'COMPLETED' ? 'Selesai' : 'Dibatalkan'}"></span>

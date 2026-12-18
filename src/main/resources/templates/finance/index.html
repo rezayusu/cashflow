@@ -29,8 +29,8 @@
                 <div class="stat-card" th:each="item : ${accountsWithBalance}">
                     <div>
                         <div class="stat-label" th:text="${item.account.name} + ' (' + ${item.account.accountType} + ')'">Kas Utama</div>
-                        <div class="stat-value" th:text="'Rp ' + ${#numbers.formatDecimal(item.balance, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
-                        <div class="stat-sub" th:text="'Saldo awal: Rp ' + ${#numbers.formatDecimal(item.account.openingBalance, 1, 'POINT', 0, 'COMMA')}"></div>
+                        <div class="stat-value" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(item.balance, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
+                        <div class="stat-sub" th:text="'Saldo awal: ' + ${currencySymbol} + ' ' + ${#numbers.formatDecimal(item.account.openingBalance, 1, 'POINT', 0, 'COMMA')}"></div>
                     </div>
                     <span class="stat-icon blue"><i data-lucide="wallet"></i></span>
                 </div>
@@ -67,7 +67,7 @@
                             </td>
                             <td th:text="${m.description}">-</td>
                             <td class="text-right fw-600" th:classappend="${m.direction == 'IN' ? ' text-green' : ' text-red'}"
-                                th:text="(${m.direction == 'IN' ? '+ ' : '- '}) + 'Rp ' + ${#numbers.formatDecimal(m.amount, 1, 'POINT', 0, 'COMMA')}"></td>
+                                th:text="(${m.direction == 'IN' ? '+ ' : '- '}) + ${currencySymbol} + ' ' + ${#numbers.formatDecimal(m.amount, 1, 'POINT', 0, 'COMMA')}"></td>
                         </tr>
                         </tbody>
                     </table>
@@ -92,7 +92,7 @@
                                 <td th:text="${e.expenseDate}">-</td>
                                 <td><span class="badge badge-gray" th:text="${e.category != null ? e.category.name : 'Umum'}"></span></td>
                                 <td th:text="${e.description}">-</td>
-                                <td class="text-right text-red" th:text="'Rp ' + ${#numbers.formatDecimal(e.amount, 1, 'POINT', 0, 'COMMA')}"></td>
+                                <td class="text-right text-red" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(e.amount, 1, 'POINT', 0, 'COMMA')}"></td>
                             </tr>
                             </tbody>
                         </table>
@@ -110,7 +110,7 @@
                                 <td th:text="${i.incomeDate}">-</td>
                                 <td th:text="${i.cashAccount.name}">-</td>
                                 <td th:text="${i.description}">-</td>
-                                <td class="text-right text-green" th:text="'Rp ' + ${#numbers.formatDecimal(i.amount, 1, 'POINT', 0, 'COMMA')}"></td>
+                                <td class="text-right text-green" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(i.amount, 1, 'POINT', 0, 'COMMA')}"></td>
                             </tr>
                             </tbody>
                         </table>
@@ -137,7 +137,7 @@
                 </div>
                 <div class="form-grid-2">
                     <div class="form-group">
-                        <label class="form-label">Nominal (Rp) *</label>
+                        <label class="form-label" th:text="'Nominal (' + ${currencySymbol} + ') *'">Nominal (Rp) *</label>
                         <input type="number" step="0.01" min="1" class="form-control" name="amount" required>
                     </div>
                     <div class="form-group">
@@ -181,7 +181,7 @@
                 </div>
                 <div class="form-grid-2">
                     <div class="form-group">
-                        <label class="form-label">Nominal (Rp) *</label>
+                        <label class="form-label" th:text="'Nominal (' + ${currencySymbol} + ') *'">Nominal (Rp) *</label>
                         <input type="number" step="0.01" min="1" class="form-control" name="amount" required>
                     </div>
                     <div class="form-group">
@@ -222,7 +222,7 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Saldo Awal (Rp)</label>
+                        <label class="form-label" th:text="'Saldo Awal (' + ${currencySymbol} + ')'">Saldo Awal (Rp)</label>
                         <input type="number" step="0.01" min="0" class="form-control" name="openingBalance" value="0">
                     </div>
                 </div>

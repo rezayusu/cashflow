@@ -12,16 +12,120 @@
   const openBtn = document.getElementById('menuToggle');
   const closeBtn = document.getElementById('sidebarClose');
 
+  function isRailMode() {
+    return window.matchMedia('(min-width: 768px)').matches;
+  }
+  function isDrawerMode() {
+    return !isRailMode();
+  }
+
   function toggleSidebar(open) {
     if (!sidebar) return;
+    sidebar.style.transition = '';
+    sidebar.style.transform = '';
     sidebar.classList.toggle('is-open', open);
     if (backdrop) backdrop.classList.toggle('is-open', open);
     document.body.style.overflow = open ? 'hidden' : '';
   }
 
+  function setRailExpanded(expanded) {
+    if (!sidebar) return;
+    sidebar.classList.toggle('is-touch-expanded', expanded);
+  }
+
   if (openBtn) openBtn.addEventListener('click', () => toggleSidebar(true));
   if (closeBtn) closeBtn.addEventListener('click', () => toggleSidebar(false));
   if (backdrop) backdrop.addEventListener('click', () => toggleSidebar(false));
+
+  /* Tutup drawer (HP) atau kecilkan rail (iPad) saat klik menu / klik di luar sidebar */
+  if (sidebar) {
+    sidebar.addEventListener('click', (e) => {
+      if (isDrawerMode() && e.target.closest('a.nav-item, a.sidebar-biz')) {
+        toggleSidebar(false);
+      } else if (isRailMode() && sidebar.classList.contains('is-touch-expanded') && e.target.closest('a.nav-item, a.sidebar-biz')) {
+        setRailExpanded(false);
+      }
+    });
+  }
+  document.addEventListener('click', (e) => {
+    if (isRailMode() && sidebar && sidebar.classList.contains('is-touch-expanded')) {
+      if (!e.target.closest('#sidebar')) setRailExpanded(false);
+    }
+  });
+
+  /* Gesture swipe:
+     - HP (< 768px): slide kanan dari tepi kiri untuk buka drawer, slide kiri untuk tutup drawer
+     - iPad/Tablet (>= 768px): slide kanan pada sidebar minimized untuk melebar (264px), slide kiri untuk mengecilkan kembali (72px) */
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let swipeMode = null; // 'drawer-open' | 'drawer-close' | 'rail-expand' | 'rail-collapse' | null
+  let lastDx = 0;
+
+  document.addEventListener('touchstart', (e) => {
+    if (!sidebar || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    touchStartX = t.clientX;
+    touchStartY = t.clientY;
+    lastDx = 0;
+
+    if (isDrawerMode()) {
+      if (sidebar.classList.contains('is-open')) {
+        swipeMode = 'drawer-close';
+      } else if (touchStartX <= 32) {
+        swipeMode = 'drawer-open';
+      } else {
+        swipeMode = null;
+      }
+    } else {
+      const expanded = sidebar.classList.contains('is-touch-expanded') || sidebar.classList.contains('is-pinned');
+      if (expanded && touchStartX <= 280) {
+        swipeMode = 'rail-collapse';
+      } else if (!expanded && touchStartX <= 92) {
+        swipeMode = 'rail-expand';
+      } else {
+        swipeMode = null;
+      }
+    }
+  }, { passive: true });
+
+  document.addEventListener('touchmove', (e) => {
+    if (!swipeMode || !sidebar || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const dx = t.clientX - touchStartX;
+    const dy = t.clientY - touchStartY;
+    if (Math.abs(dy) > Math.abs(dx) * 1.2 && Math.abs(lastDx) < 12) {
+      swipeMode = null;
+      sidebar.style.transition = '';
+      sidebar.style.transform = '';
+      return;
+    }
+    lastDx = dx;
+    if (swipeMode === 'drawer-close' && dx < 0) {
+      sidebar.style.transition = 'none';
+      sidebar.style.transform = 'translateX(' + Math.max(dx, -280) + 'px)';
+    }
+  }, { passive: true });
+
+  document.addEventListener('touchend', () => {
+    if (!swipeMode || !sidebar) return;
+    sidebar.style.transition = '';
+    sidebar.style.transform = '';
+    if (swipeMode === 'drawer-close' && lastDx < -50) {
+      toggleSidebar(false);
+    } else if (swipeMode === 'drawer-open' && lastDx > 50) {
+      toggleSidebar(true);
+    } else if (swipeMode === 'rail-expand' && lastDx > 32) {
+      setRailExpanded(true);
+    } else if (swipeMode === 'rail-collapse' && lastDx < -32) {
+      setRailExpanded(false);
+      if (sidebar.classList.contains('is-pinned')) {
+        localStorage.setItem('cf_sidebar_pinned', 'false');
+        applyPinnedState(false);
+      }
+    }
+    swipeMode = null;
+    lastDx = 0;
+  }, { passive: true });
 
   /* ---------- Sidebar desktop pin toggle (default: minimized icon rail) ---------- */
   const pinBtn = document.getElementById('sidebarPin');
@@ -384,5 +488,34 @@
   // Dukung tombol Back / Forward browser
   window.addEventListener('popstate', () => {
     navigate(window.location.href, false);
+  });
+
+  /* Delegated dropdown Notifikasi Stok Menipis di topbar (tetap aktif pasca PJAX) */
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest && e.target.closest('#lowStockNotifBtn');
+    const pop = document.getElementById('lowStockPopover');
+    if (!pop) return;
+    if (btn) {
+      e.stopPropagation();
+      const willOpen = pop.hidden;
+      pop.hidden = !willOpen;
+      btn.setAttribute('aria-expanded', String(willOpen));
+      return;
+    }
+    if (!pop.hidden && (!(e.target.closest && e.target.closest('#lowStockNotifWrap')) || e.target.closest('.notif-foot a'))) {
+      pop.hidden = true;
+      const b = document.getElementById('lowStockNotifBtn');
+      if (b) b.setAttribute('aria-expanded', 'false');
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const pop = document.getElementById('lowStockPopover');
+      if (pop && !pop.hidden) {
+        pop.hidden = true;
+        const b = document.getElementById('lowStockNotifBtn');
+        if (b) b.setAttribute('aria-expanded', 'false');
+      }
+    }
   });
 })();

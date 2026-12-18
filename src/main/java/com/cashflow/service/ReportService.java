@@ -57,10 +57,12 @@ public class ReportService {
     private final BusinessRepository businessRepository;
     private final UserRepository userRepository;
     private final CashMovementRepository cashMovementRepository;
+    private final BusinessSettingRepository settingRepository;
 
     @Value("${cashflow.upload-dir:uploads}")
     private String uploadDir;
 
+    @org.springframework.beans.factory.annotation.Autowired
     public ReportService(SaleRepository saleRepository,
                          SaleItemRepository saleItemRepository,
                          PaymentRepository paymentRepository,
@@ -69,7 +71,8 @@ public class ReportService {
                          ProductRepository productRepository,
                          BusinessRepository businessRepository,
                          UserRepository userRepository,
-                         CashMovementRepository cashMovementRepository) {
+                         CashMovementRepository cashMovementRepository,
+                         BusinessSettingRepository settingRepository) {
         this.saleRepository = saleRepository;
         this.saleItemRepository = saleItemRepository;
         this.paymentRepository = paymentRepository;
@@ -79,6 +82,19 @@ public class ReportService {
         this.businessRepository = businessRepository;
         this.userRepository = userRepository;
         this.cashMovementRepository = cashMovementRepository;
+        this.settingRepository = settingRepository;
+    }
+
+    private String resolveCurrencyCode(Long businessId) {
+        if (settingRepository == null) return "IDR";
+        return settingRepository.findByBusinessId(businessId)
+                .map(s -> com.cashflow.util.CurrencyUtil.normalizeCode(s.getCurrency()))
+                .orElse("IDR");
+    }
+
+    private String formatCurrency(Object value, String symbol, NumberFormat nf) {
+        BigDecimal num = value instanceof BigDecimal bd ? bd : BigDecimal.ZERO;
+        return symbol + " " + nf.format(num);
     }
 
     @Transactional(readOnly = true)
@@ -206,8 +222,11 @@ public class ReportService {
         String bizAddress = biz != null && biz.getAddress() != null ? biz.getAddress() : "";
         String bizPhone = biz != null && biz.getPhone() != null ? biz.getPhone() : "";
 
-        NumberFormat rp = NumberFormat.getCurrencyInstance(ID_LOCALE);
-        rp.setMaximumFractionDigits(0);
+        String currencyCode = resolveCurrencyCode(businessId);
+        String curSym = com.cashflow.util.CurrencyUtil.symbolOf(currencyCode);
+        NumberFormat numFmt = NumberFormat.getNumberInstance(ID_LOCALE);
+        numFmt.setMaximumFractionDigits(0);
+        java.util.function.Function<Object, String> rpFmt = v -> formatCurrency(v, curSym, numFmt);
         DateTimeFormatter dateFmt = DateTimeFormatter.ofPattern("dd MMM yyyy", ID_LOCALE);
         DateTimeFormatter dtf = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
         String periodText = ((LocalDate) r.get("startDate")).format(dateFmt) + " – " + ((LocalDate) r.get("endDate")).format(dateFmt);
@@ -292,10 +311,10 @@ public class ReportService {
         PdfPTable kpiGrid = new PdfPTable(4);
         kpiGrid.setWidthPercentage(100);
         kpiGrid.setSpacingAfter(16);
-        addKpiCard(kpiGrid, "PENJUALAN BERSIH", rp.format(r.get("totalSales")), fKpiLabel, fKpiVal, PDF_BLUE_BG, PDF_BLUE);
-        addKpiCard(kpiGrid, "LABA KOTOR", rp.format(r.get("grossProfit")), fKpiLabel, fKpiVal, PDF_ZEBRA, PDF_NAVY);
-        addKpiCard(kpiGrid, "PENGELUARAN", rp.format(r.get("totalExpenses")), fKpiLabel, fKpiRed, PDF_ZEBRA, PDF_RED);
-        addKpiCard(kpiGrid, "ESTIMASI LABA BERSIH", rp.format(r.get("netProfit")), fKpiLabel, fKpiGreen, PDF_GREEN_BG, PDF_GREEN);
+        addKpiCard(kpiGrid, "PENJUALAN BERSIH", rpFmt.apply(r.get("totalSales")), fKpiLabel, fKpiVal, PDF_BLUE_BG, PDF_BLUE);
+        addKpiCard(kpiGrid, "LABA KOTOR", rpFmt.apply(r.get("grossProfit")), fKpiLabel, fKpiVal, PDF_ZEBRA, PDF_NAVY);
+        addKpiCard(kpiGrid, "PENGELUARAN", rpFmt.apply(r.get("totalExpenses")), fKpiLabel, fKpiRed, PDF_ZEBRA, PDF_RED);
+        addKpiCard(kpiGrid, "ESTIMASI LABA BERSIH", rpFmt.apply(r.get("netProfit")), fKpiLabel, fKpiGreen, PDF_GREEN_BG, PDF_GREEN);
         doc.add(kpiGrid);
 
         // 3. TABEL RINGKASAN LABA RUGI
@@ -306,12 +325,12 @@ public class ReportService {
         summary.setSpacingAfter(14);
         addHeaderCell(summary, "Komponen Keuangan", fTh, Element.ALIGN_LEFT);
         addHeaderCell(summary, "Nominal", fTh, Element.ALIGN_RIGHT);
-        addSummaryRow(summary, "Total Penjualan Bersih", rp.format(r.get("totalSales")), fTd, false, null);
-        addSummaryRow(summary, "Harga Pokok Penjualan (HPP)", "(" + rp.format(r.get("totalCogs")) + ")", fTd, true, null);
-        addSummaryRow(summary, "Laba Kotor (Penjualan - HPP)", rp.format(r.get("grossProfit")), fTdBold, false, PDF_BLUE_BG);
-        addSummaryRow(summary, "Pemasukan Lainnya (Non-POS)", rp.format(r.get("totalManualIncome")), fTd, true, null);
-        addSummaryRow(summary, "Total Pengeluaran Operasional", "(" + rp.format(r.get("totalExpenses")) + ")", fRedBold, false, null);
-        addSummaryRow(summary, "Estimasi Laba Bersih", rp.format(r.get("netProfit")), fGreenBold, false, PDF_GREEN_BG);
+        addSummaryRow(summary, "Total Penjualan Bersih", rpFmt.apply(r.get("totalSales")), fTd, false, null);
+        addSummaryRow(summary, "Harga Pokok Penjualan (HPP)", "(" + rpFmt.apply(r.get("totalCogs")) + ")", fTd, true, null);
+        addSummaryRow(summary, "Laba Kotor (Penjualan - HPP)", rpFmt.apply(r.get("grossProfit")), fTdBold, false, PDF_BLUE_BG);
+        addSummaryRow(summary, "Pemasukan Lainnya (Non-POS)", rpFmt.apply(r.get("totalManualIncome")), fTd, true, null);
+        addSummaryRow(summary, "Total Pengeluaran Operasional", "(" + rpFmt.apply(r.get("totalExpenses")) + ")", fRedBold, false, null);
+        addSummaryRow(summary, "Estimasi Laba Bersih", rpFmt.apply(r.get("netProfit")), fGreenBold, false, PDF_GREEN_BG);
         doc.add(summary);
 
         // 4. RINGKASAN METODE PEMBAYARAN (TERMASUK QRIS) & TRANSAKSI PER AKUN PENGGUNA
@@ -321,7 +340,7 @@ public class ReportService {
         long qrisCount = (Long) r.get("qrisCount");
         BigDecimal qrisTotal = (BigDecimal) r.get("qrisTotal");
 
-        doc.add(sectionTitle("2. Metode Pembayaran (QRIS: " + qrisCount + " transaksi • " + rp.format(qrisTotal) + ") & Transaksi per Akun", fH2));
+        doc.add(sectionTitle("2. Metode Pembayaran (QRIS: " + qrisCount + " transaksi • " + rpFmt.apply(qrisTotal) + ") & Transaksi per Akun", fH2));
         PdfPTable split = new PdfPTable(new float[]{1f, 0.08f, 1.15f});
         split.setWidthPercentage(100);
         split.setSpacingBefore(4);
@@ -339,7 +358,7 @@ public class ReportService {
             pi++;
             addDataCell(payTbl, String.valueOf(ps[0]), fTdBold, Element.ALIGN_LEFT, bg);
             addDataCell(payTbl, String.valueOf(ps[1]), isQris ? fTdBold : fTd, Element.ALIGN_CENTER, bg);
-            addDataCell(payTbl, rp.format(ps[2]), isQris ? fTdBold : fTd, Element.ALIGN_RIGHT, bg);
+            addDataCell(payTbl, rpFmt.apply(ps[2]), isQris ? fTdBold : fTd, Element.ALIGN_RIGHT, bg);
         }
         if (paymentSummary.isEmpty()) {
             addEmptyRow(payTbl, 3, "Belum ada pembayaran", fTdMuted);
@@ -357,7 +376,7 @@ public class ReportService {
             addDataCell(cashTbl, String.valueOf(cs.get("name")), fTdBold, Element.ALIGN_LEFT, bg);
             addDataCell(cashTbl, String.valueOf(cs.get("role")), fTdMuted, Element.ALIGN_CENTER, bg);
             addDataCell(cashTbl, String.valueOf(cs.get("count")), fTdBold, Element.ALIGN_CENTER, bg);
-            addDataCell(cashTbl, rp.format(cs.get("total")), fTd, Element.ALIGN_RIGHT, bg);
+            addDataCell(cashTbl, rpFmt.apply(cs.get("total")), fTd, Element.ALIGN_RIGHT, bg);
         }
         if (cashierStats.isEmpty()) {
             addEmptyRow(cashTbl, 4, "Belum ada transaksi", fTdMuted);
@@ -391,8 +410,8 @@ public class ReportService {
                 addDataCell(accTbl, String.valueOf(a.get("name")), fTdBold, Element.ALIGN_LEFT, bg);
                 addDataCell(accTbl, String.valueOf(a.get("type")), fTdMuted, Element.ALIGN_CENTER, bg);
                 addDataCell(accTbl, String.valueOf(a.get("count")), fTdBold, Element.ALIGN_CENTER, bg);
-                addDataCell(accTbl, rp.format(a.get("totalIn")), fGreenBold, Element.ALIGN_RIGHT, bg);
-                addDataCell(accTbl, rp.format(a.get("totalOut")), fRedBold, Element.ALIGN_RIGHT, bg);
+                addDataCell(accTbl, rpFmt.apply(a.get("totalIn")), fGreenBold, Element.ALIGN_RIGHT, bg);
+                addDataCell(accTbl, rpFmt.apply(a.get("totalOut")), fRedBold, Element.ALIGN_RIGHT, bg);
             }
             doc.add(accTbl);
         }
@@ -420,7 +439,7 @@ public class ReportService {
             addDataCell(salesTable, s.getInvoiceNumber(), fTdBold, Element.ALIGN_LEFT, bg);
             addDataCell(salesTable, s.getCreatedAt().format(dtf), fTd, Element.ALIGN_LEFT, bg);
             addDataCell(salesTable, s.getUser() != null ? s.getUser().getName() : "-", fTd, Element.ALIGN_LEFT, bg);
-            addDataCell(salesTable, rp.format(s.getTotal()), fTdBold, Element.ALIGN_RIGHT, bg);
+            addDataCell(salesTable, rpFmt.apply(s.getTotal()), fTdBold, Element.ALIGN_RIGHT, bg);
             addDataCell(salesTable, ok ? "SELESAI" : "BATAL", ok ? fGreenBold : fRedBold, Element.ALIGN_CENTER, bg);
         }
         if (sales.isEmpty()) {
@@ -434,7 +453,7 @@ public class ReportService {
             totLabel.setHorizontalAlignment(Element.ALIGN_RIGHT);
             salesTable.addCell(totLabel);
 
-            PdfPCell totVal = new PdfPCell(new Phrase(rp.format(r.get("totalSales")), fTdBold));
+            PdfPCell totVal = new PdfPCell(new Phrase(rpFmt.apply(r.get("totalSales")), fTdBold));
             totVal.setColspan(2);
             totVal.setBackgroundColor(PDF_BLUE_BG);
             totVal.setBorderColor(PDF_BORDER);
@@ -464,7 +483,7 @@ public class ReportService {
                 addDataCell(expTable, e.getExpenseDate().format(dateFmt), fTd, Element.ALIGN_LEFT, bg);
                 addDataCell(expTable, e.getCategory() != null ? e.getCategory().getName() : "Umum", fTd, Element.ALIGN_LEFT, bg);
                 addDataCell(expTable, e.getDescription(), fTd, Element.ALIGN_LEFT, bg);
-                addDataCell(expTable, rp.format(e.getAmount()), fRedBold, Element.ALIGN_RIGHT, bg);
+                addDataCell(expTable, rpFmt.apply(e.getAmount()), fRedBold, Element.ALIGN_RIGHT, bg);
             }
             PdfPCell totExpLbl = new PdfPCell(new Phrase("TOTAL PENGELUARAN", fTdBold));
             totExpLbl.setColspan(4);
@@ -474,7 +493,7 @@ public class ReportService {
             totExpLbl.setHorizontalAlignment(Element.ALIGN_RIGHT);
             expTable.addCell(totExpLbl);
 
-            PdfPCell totExpVal = new PdfPCell(new Phrase(rp.format(r.get("totalExpenses")), fRedBold));
+            PdfPCell totExpVal = new PdfPCell(new Phrase(rpFmt.apply(r.get("totalExpenses")), fRedBold));
             totExpVal.setBackgroundColor(PDF_ZEBRA);
             totExpVal.setBorderColor(PDF_BORDER);
             totExpVal.setPadding(6);
@@ -601,8 +620,11 @@ public class ReportService {
         DateTimeFormatter dtf = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
         String periodText = ((LocalDate) r.get("startDate")).format(dateFmt) + " s/d " + ((LocalDate) r.get("endDate")).format(dateFmt);
 
+        String currencyCode = resolveCurrencyCode(businessId);
+        String curSym = com.cashflow.util.CurrencyUtil.symbolOf(currencyCode);
+
         try (XSSFWorkbook wb = new XSSFWorkbook(); ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-            ExcelStyles st = new ExcelStyles(wb);
+            ExcelStyles st = new ExcelStyles(wb, curSym);
 
             // ---------------- Sheet 1: Laba Rugi ----------------
             XSSFSheet s1 = wb.createSheet("Laba Rugi");
@@ -611,7 +633,7 @@ public class ReportService {
             Row h1 = s1.createRow(3);
             h1.setHeightInPoints(24);
             setCell(h1, 0, "Komponen Keuangan", st.headerLeft);
-            setCell(h1, 1, "Nominal (IDR)", st.headerRight);
+            setCell(h1, 1, "Nominal (" + currencyCode + ")", st.headerRight);
 
             Object[][] plRows = {
                     {"Total Penjualan Bersih", r.get("totalSales"), false, false},
@@ -923,9 +945,10 @@ public class ReportService {
         final XSSFCellStyle greenLabel;
         final XSSFCellStyle greenCurrency;
 
-        ExcelStyles(XSSFWorkbook wb) {
+        ExcelStyles(XSSFWorkbook wb, String currencySymbol) {
             DataFormat fmt = wb.createDataFormat();
-            short rpFmt = fmt.getFormat("\"Rp\" #,##0");
+            String safeSym = (currencySymbol != null && !currencySymbol.isBlank() ? currencySymbol : "Rp").replace("\"", "");
+            short rpFmt = fmt.getFormat("\"" + safeSym + "\" #,##0");
             short numFmt = fmt.getFormat("#,##0");
 
             IndexedColorMap colorMap = wb.getStylesSource().getIndexedColors();

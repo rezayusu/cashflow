@@ -604,4 +604,117 @@ html[data-theme="dark"] .qris-qr-frame {
   z-index: 40;
   box-shadow: var(--shadow-sm);
 }
+
+/* =========================================================
+   Password Strength Meter & Legal Modal
+   ========================================================= */
+.pw-meter {
+  margin-top: .5rem;
+  display: flex;
+  flex-direction: column;
+  gap: .38rem;
+}
+.pw-meter-bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: .3rem;
+}
+.pw-meter-bar {
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--gray-200);
+  transition: background 200ms var(--ease);
+}
+.pw-meter-bar.is-weak { background: var(--red-600); }
+.pw-meter-bar.is-fair { background: var(--yellow-600); }
+.pw-meter-bar.is-good { background: var(--blue-500); }
+.pw-meter-bar.is-strong { background: var(--green-600); }
+.pw-meter-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .25rem .6rem;
+  font-size: 11.5px;
+  color: var(--gray-500);
+}
+.pw-meter-label { font-weight: 700; }
+.pw-meter-label.is-weak { color: var(--red-600); }
+.pw-meter-label.is-fair { color: var(--yellow-600); }
+.pw-meter-label.is-good { color: var(--blue-600); }
+.pw-meter-label.is-strong { color: var(--green-600); }
+.pw-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem .65rem;
+  font-size: 11px;
+  color: var(--gray-500);
+}
+.pw-check { display: inline-flex; align-items: center; gap: .25rem; }
+.pw-check.is-ok { color: var(--green-600); font-weight: 600; }
+
+/* Modal Kebijakan Privasi & Ketentuan Penggunaan */
+.legal-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(15, 23, 42, .56);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.legal-modal-backdrop.is-open { display: flex; animation: fade-up .2s var(--ease); }
+.legal-modal {
+  width: 100%;
+  max-width: 560px;
+  max-height: 84vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--white);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+.legal-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.35rem;
+  border-bottom: 1px solid var(--color-border);
+}
+.legal-modal-head h3 { font-size: var(--fs-lg); }
+.legal-modal-body {
+  padding: 1.25rem 1.35rem;
+  overflow-y: auto;
+  font-size: var(--fs-sm);
+  color: var(--gray-600);
+  line-height: 1.65;
+  display: grid;
+  gap: .85rem;
+}
+.legal-modal-body h4 { font-size: var(--fs-sm); color: var(--gray-900); margin-bottom: .2rem; }
+.legal-modal-foot {
+  padding: .9rem 1.35rem;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  justify-content: flex-end;
+  gap: .5rem;
+  background: var(--gray-50);
+}
+.legal-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.legal-link:hover { color: var(--color-link-hover); }
 .cf-confirm-actions .btn { width: 100%; }

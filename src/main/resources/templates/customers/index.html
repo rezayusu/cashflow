@@ -31,7 +31,7 @@
                         <tr th:each="s : ${customerSales}">
                             <td class="fw-600" th:text="${s.invoiceNumber}"></td>
                             <td th:text="${#temporals.format(s.createdAt, 'dd MMM yyyy HH:mm')}"></td>
-                            <td class="text-right fw-600" th:text="'Rp ' + ${#numbers.formatDecimal(s.total, 1, 'POINT', 0, 'COMMA')}"></td>
+                            <td class="text-right fw-600" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(s.total, 1, 'POINT', 0, 'COMMA')}"></td>
                             <td><span class="badge" th:classappend="${s.status == 'COMPLETED' ? 'badge-green' : 'badge-red'}" th:text="${s.status}"></span></td>
                             <td class="text-right"><a th:href="@{/transactions/{id}(id=${s.id})}" class="btn btn-secondary btn-sm">Struk</a></td>
                         </tr>

@@ -31,7 +31,7 @@ public class RegisterRequest {
     private String phone;
 
     @NotBlank(message = "Password wajib diisi")
-    @Size(min = 12, max = 128, message = "Password minimal 12 karakter")
+    @Size(min = 8, max = 12, message = "Password harus 8 sampai 12 karakter")
     private String password;
 
     @NotBlank(message = "Konfirmasi password wajib diisi")

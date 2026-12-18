@@ -7,32 +7,32 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Validasi kebijakan keamanan password di sisi backend (OWASP ASVS).
- * Minimal 12 karakter, tidak umum/mudah ditebak, dan tidak memuat identitas akun.
+ * Validasi kebijakan keamanan password di sisi backend:
+ * 8 sampai 12 karakter, kombinasi huruf + angka/simbol,
+ * tidak umum/mudah ditebak, dan tidak memuat identitas akun.
  */
 @Service
 public class PasswordPolicyService {
 
-    public static final int MIN_LENGTH = 12;
-    public static final int MAX_LENGTH = 128;
+    public static final int MIN_LENGTH = 8;
+    public static final int MAX_LENGTH = 12;
 
     private static final Set<String> COMMON_PASSWORDS = Set.of(
-            "123456789012", "1234567890123", "password1234", "password12345",
-            "qwertyuiop12", "qwerty123456", "admin1234567", "administrator",
-            "cashflow1234", "cashflow2026", "iloveyou1234", "welcome12345",
-            "letmein12345", "indonesia123", "rahasia12345", "bisnis123456",
-            "aaaaaaaaaaaa", "111111111111", "000000000000", "abcdef123456"
+            "12345678", "123456789", "1234567890", "123456789012",
+            "password", "password1", "password12", "password123", "password1234",
+            "qwerty12", "qwerty123", "qwerty1234", "qwerty123456",
+            "admin123", "admin1234", "admin12345", "admin1234567",
+            "cashflow1", "cashflow12", "cashflow123", "cashflow1234", "cashflow2026",
+            "iloveyou1", "welcome123", "letmein123", "indonesia1", "rahasia123",
+            "aaaaaaaa", "11111111", "00000000", "abcdef12"
     );
 
     public void validate(String password, String username, String email) {
         if (password == null || password.isBlank()) {
             throw new BusinessException("Password wajib diisi.");
         }
-        if (password.length() < MIN_LENGTH) {
-            throw new BusinessException("Password minimal " + MIN_LENGTH + " karakter.");
-        }
-        if (password.length() > MAX_LENGTH) {
-            throw new BusinessException("Password maksimal " + MAX_LENGTH + " karakter.");
+        if (password.length() < MIN_LENGTH || password.length() > MAX_LENGTH) {
+            throw new BusinessException("Password harus terdiri dari " + MIN_LENGTH + " sampai " + MAX_LENGTH + " karakter.");
         }
 
         String lower = password.toLowerCase(Locale.ROOT);

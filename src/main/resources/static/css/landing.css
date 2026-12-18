@@ -243,7 +243,7 @@
   background: rgba(255, 255, 255, .12); font-size: var(--fs-xs); font-weight: 600; color: rgba(255, 255, 255, .9); cursor: pointer;
   backdrop-filter: blur(8px);
 }
-.pv-tab.is-active { background: var(--white); color: var(--blue-700); border-color: var(--white); }
+.pv-tab.is-active { background: var(--white); color: var(--blue-700); }
 .pv-live-dot { display: none; flex: 0 0 auto; align-items: center; gap: .4rem; margin-left: auto; font-size: 11px; color: var(--gray-500); font-weight: 500; white-space: nowrap; }
 .pv-live-dot i { width: 7px; height: 7px; border-radius: 50%; background: var(--green-600); box-shadow: 0 0 0 3px rgba(22,163,74,.2); }
 .pv-panel { display: none; animation: fade-up .25s var(--ease); }

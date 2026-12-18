@@ -70,7 +70,7 @@ public class SecurityConfig {
                     .hasAnyRole("OWNER", "ADMIN")
                 // Owner, Admin & Cashier
                 .requestMatchers("/dashboard/**", "/cashier/**", "/transactions/**",
-                        "/profile/**", "/help/**", "/api/onboarding/**")
+                        "/shifts/**", "/profile/**", "/help/**", "/api/onboarding/**")
                     .hasAnyRole("OWNER", "ADMIN", "CASHIER")
                 .anyRequest().authenticated())
             .formLogin(form -> form
