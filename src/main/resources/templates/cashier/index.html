@@ -12,7 +12,9 @@
         <main class="page-content">
             <div th:replace="~{fragments/layout :: flash}"></div>
 
-            <div class="pos-layout">
+            <div class="pos-layout" id="posLayout"
+                 th:data-midtrans-enabled="${midtransEnabled}"
+                 th:data-midtrans-production="${midtransProduction}">
                 <!-- Kiri: Pencarian, Kategori & Daftar Produk -->
                 <div>
                     <div class="pos-controls">
@@ -101,7 +103,14 @@
                         </div>
 
                         <div>
-                            <div class="form-label" style="font-size:12px;margin-bottom:.35rem;">Metode Pembayaran</div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.35rem;gap:.5rem;">
+                                <div class="form-label" style="font-size:12px;margin-bottom:0;">Metode Pembayaran</div>
+                                <span th:if="${midtransEnabled}"
+                                      class="badge"
+                                      th:classappend="${midtransProduction} ? 'badge-green' : 'badge-blue'"
+                                      style="font-size:10px;padding:.15rem .45rem;"
+                                      th:text="${midtransProduction} ? 'Midtrans Live' : 'Midtrans Sandbox'">Midtrans Sandbox</span>
+                            </div>
                             <div class="pay-methods">
                                 <button type="button" class="pay-method is-active" data-method="CASH"><i data-lucide="banknote" style="width:15px;height:15px;"></i> Tunai</button>
                                 <button type="button" class="pay-method" data-method="QRIS"><i data-lucide="qr-code" style="width:15px;height:15px;"></i> QRIS</button>
@@ -227,6 +236,7 @@
 <div th:replace="~{fragments/layout :: onboarding}"></div>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 <script th:src="@{/vendor/qrcode.min.js}"></script>
+<script type="text/javascript" th:if="${midtransEnabled}" th:src="${midtransSnapJsUrl}" th:data-client-key="${midtransClientKey}"></script>
 <script th:src="@{/js/pos.js}"></script>
 </body>
 </html>

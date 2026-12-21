@@ -152,8 +152,40 @@
                         </div>
                     </div>
 
-                    <!-- Kolom Kanan: Pembayaran QRIS & E-Wallet -->
+                    <!-- Kolom Kanan: Payment Gateway Midtrans & Pembayaran QRIS / E-Wallet -->
                     <div class="settings-col">
+                        <div class="panel">
+                            <div class="panel-head" style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;">
+                                <h2 class="settings-panel-title"><i data-lucide="credit-card"></i> Payment Gateway (Midtrans Snap)</h2>
+                                <span th:if="${midtransEnabled}"
+                                      class="badge"
+                                      th:classappend="${midtransProduction} ? 'badge-green' : 'badge-blue'"
+                                      th:text="${midtransProduction} ? 'Aktif · Production' : 'Aktif · Sandbox'">Aktif · Sandbox</span>
+                                <span th:unless="${midtransEnabled}" class="badge badge-gray">Belum Aktif (Fallback QRIS Manual)</span>
+                            </div>
+                            <div class="panel-body">
+                                <p style="font-size:var(--fs-xs);color:var(--gray-500);margin-bottom:.75rem;">
+                                    Konfigurasi Midtrans diatur secara global lewat Environment Variables
+                                    (<code>MIDTRANS_SERVER_KEY</code>, <code>MIDTRANS_CLIENT_KEY</code>, <code>MIDTRANS_IS_PRODUCTION</code>).
+                                    Saat aktif, pembayaran <strong>QRIS, E-Wallet, dan Transfer</strong> di Kasir otomatis membuka popup <strong>Midtrans Snap</strong>.
+                                </p>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label class="form-label">Payment Notification URL (Webhook Midtrans)</label>
+                                    <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;">
+                                        <input type="text" class="form-control" readonly id="midtransWebhookPath"
+                                               value="/api/midtrans/notification" style="flex:1;min-width:200px;font-family:monospace;font-size:12px;">
+                                        <button type="button" class="btn btn-secondary btn-sm"
+                                                onclick="const u = window.location.origin + '/api/midtrans/notification'; navigator.clipboard.writeText(u); CF.toast('URL Webhook Midtrans disalin: ' + u, 'success');">
+                                            <i data-lucide="copy"></i> Salin URL
+                                        </button>
+                                    </div>
+                                    <small style="font-size:11px;color:var(--gray-500);">
+                                        Tempel URL lengkap (<code>https://domain-anda/api/midtrans/notification</code>) ke Dashboard Midtrans &rarr; Settings &rarr; Configuration &rarr; Payment Notification URL.
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
                         <div class="panel">
                             <div class="panel-head">
                                 <h2 class="settings-panel-title"><i data-lucide="qr-code"></i> Pembayaran QRIS &amp; E-Wallet (DANA)</h2>
