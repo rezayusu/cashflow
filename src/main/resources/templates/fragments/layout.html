@@ -62,6 +62,9 @@
             <a th:href="@{/transactions}" class="nav-item" th:classappend="${#strings.startsWith(currentPath, '/transactions') ? ' is-active' : ''}">
                 <i data-lucide="receipt"></i><span>Riwayat Transaksi</span>
             </a>
+            <a th:href="@{/shifts}" class="nav-item" th:classappend="${#strings.startsWith(currentPath, '/shifts') ? ' is-active' : ''}">
+                <i data-lucide="clock"></i><span>Shift Kasir</span>
+            </a>
 
             <th:block sec:authorize="hasAnyRole('OWNER','ADMIN')">
                 <div class="nav-section">Produk &amp; Stok</div>
@@ -134,6 +137,37 @@
         <a th:href="@{/cashier}" class="btn btn-primary btn-sm" th:if="${currentPath != '/cashier'}">
             <i data-lucide="shopping-cart"></i><span>Kasir</span>
         </a>
+        <div class="notif-wrap" id="lowStockNotifWrap">
+            <button type="button" class="btn btn-ghost btn-sm notif-btn" id="lowStockNotifBtn"
+                    aria-label="Notifikasi stok menipis" aria-expanded="false" title="Notifikasi stok menipis">
+                <i data-lucide="bell"></i>
+                <span class="notif-badge" th:if="${lowStockCount != null && lowStockCount > 0}"
+                      th:text="${lowStockCount > 99 ? '99+' : lowStockCount}">0</span>
+            </button>
+            <div class="notif-popover" id="lowStockPopover" hidden>
+                <div class="notif-head">
+                    <strong>Stok Menipis</strong>
+                    <span class="badge" th:classappend="${lowStockCount != null && lowStockCount > 0 ? 'badge-red' : 'badge-green'}"
+                          th:text="${lowStockCount != null && lowStockCount > 0 ? lowStockCount + ' produk' : 'Semua aman'}">0 produk</span>
+                </div>
+                <div class="notif-list" th:if="${lowStockAlerts != null && !#lists.isEmpty(lowStockAlerts)}">
+                    <div class="notif-item" th:each="lp : ${lowStockAlerts}">
+                        <div class="notif-item-info">
+                            <strong th:text="${lp.name}">Produk</strong>
+                            <small th:text="'SKU: ' + ${lp.sku} + ' · Min: ' + ${#numbers.formatDecimal(lp.minimumStock, 1, 0)} + ' ' + ${lp.unit}">SKU</small>
+                        </div>
+                        <span class="badge badge-red" th:text="'Sisa ' + ${#numbers.formatDecimal(lp.stock, 1, 0)}">Sisa 0</span>
+                    </div>
+                </div>
+                <div class="notif-empty" th:if="${lowStockAlerts == null || #lists.isEmpty(lowStockAlerts)}">
+                    <i data-lucide="check-circle-2"></i>
+                    <span>Semua stok produk dalam batas aman.</span>
+                </div>
+                <div class="notif-foot" sec:authorize="hasAnyRole('OWNER','ADMIN')">
+                    <a th:href="@{/inventory}">Kelola Inventaris &amp; Stok →</a>
+                </div>
+            </div>
+        </div>
         <button type="button" class="theme-toggle" data-theme-toggle aria-label="Ganti ke mode gelap" aria-pressed="false" title="Mode gelap">
             <i data-lucide="sun" class="icon-sun"></i>
             <i data-lucide="moon" class="icon-moon"></i>

@@ -123,7 +123,7 @@
                         <div class="panel-body">
                             <div class="alert alert-info" style="margin-bottom:1rem;">
                                 <i data-lucide="shield-check"></i>
-                                <span>Masukkan password lama untuk verifikasi. Password baru minimal <strong>12 karakter</strong> (kombinasi huruf dan angka/simbol). Sesi perangkat lain akan dicabut otomatis.</span>
+                                <span>Masukkan password lama untuk verifikasi. Password baru <strong>8–12 karakter</strong> (kombinasi huruf dan angka/simbol). Sesi perangkat lain akan dicabut otomatis.</span>
                             </div>
                             <form th:action="@{/profile/password}" method="post" id="passwordForm">
                                 <div class="form-group">
@@ -142,10 +142,27 @@
                                     <div class="input-icon">
                                         <i data-lucide="key-round"></i>
                                         <input type="password" class="form-control" id="newPassword" name="newPassword"
-                                               autocomplete="new-password" minlength="12" placeholder="Minimal 12 karakter" required>
+                                               data-password-strength="profilePwMeter"
+                                               autocomplete="new-password" minlength="8" maxlength="12" placeholder="8-12 karakter" required>
                                         <button type="button" class="input-action" data-toggle-password="newPassword" aria-label="Tampilkan password">
                                             <i data-lucide="eye"></i>
                                         </button>
+                                    </div>
+                                    <div class="pw-meter" id="profilePwMeter" aria-live="polite">
+                                        <div class="pw-meter-bars">
+                                            <span class="pw-meter-bar"></span>
+                                            <span class="pw-meter-bar"></span>
+                                            <span class="pw-meter-bar"></span>
+                                            <span class="pw-meter-bar"></span>
+                                        </div>
+                                        <div class="pw-meter-meta">
+                                            <span>Kekuatan: <span class="pw-meter-label" data-pw-label>Belum diisi</span></span>
+                                            <div class="pw-checks">
+                                                <span class="pw-check" data-pw-check="len">✓ 8–12 karakter</span>
+                                                <span class="pw-check" data-pw-check="mix">✓ Huruf &amp; angka/simbol</span>
+                                                <span class="pw-check" data-pw-check="uniq">✓ Tidak umum</span>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                                 <div class="form-group">
@@ -153,7 +170,7 @@
                                     <div class="input-icon">
                                         <i data-lucide="key-round"></i>
                                         <input type="password" class="form-control" id="confirmPassword" name="confirmPassword"
-                                               autocomplete="new-password" minlength="12" placeholder="Ulangi password baru" required>
+                                               autocomplete="new-password" minlength="8" maxlength="12" placeholder="Ulangi password baru" required>
                                         <button type="button" class="input-action" data-toggle-password="confirmPassword" aria-label="Tampilkan password">
                                             <i data-lucide="eye"></i>
                                         </button>

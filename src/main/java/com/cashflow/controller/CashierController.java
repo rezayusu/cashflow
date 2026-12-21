@@ -6,6 +6,7 @@ import com.cashflow.entity.BusinessSetting;
 import com.cashflow.exception.BusinessException;
 import com.cashflow.repository.*;
 import com.cashflow.security.SecurityUtil;
+import com.cashflow.service.MidtransService;
 import com.cashflow.service.PosService;
 import com.cashflow.service.QrisPaymentSessionService;
 import com.cashflow.service.QrisService;
@@ -30,6 +31,7 @@ public class CashierController {
     private final PosService posService;
     private final QrisService qrisService;
     private final QrisPaymentSessionService qrisSessionService;
+    private final MidtransService midtransService;
 
     public CashierController(ProductRepository productRepository,
                              CategoryRepository categoryRepository,
@@ -38,7 +40,8 @@ public class CashierController {
                              BusinessSettingRepository settingRepository,
                              PosService posService,
                              QrisService qrisService,
-                             QrisPaymentSessionService qrisSessionService) {
+                             QrisPaymentSessionService qrisSessionService,
+                             MidtransService midtransService) {
         this.productRepository = productRepository;
         this.categoryRepository = categoryRepository;
         this.customerRepository = customerRepository;
@@ -47,6 +50,7 @@ public class CashierController {
         this.posService = posService;
         this.qrisService = qrisService;
         this.qrisSessionService = qrisSessionService;
+        this.midtransService = midtransService;
     }
 
     @GetMapping
@@ -61,6 +65,10 @@ public class CashierController {
         model.addAttribute("taxEnabled", setting != null && Boolean.TRUE.equals(setting.getTaxEnabled()));
         model.addAttribute("taxRate", setting != null && setting.getTaxRate() != null ? setting.getTaxRate() : BigDecimal.ZERO);
         model.addAttribute("qris", qris);
+        model.addAttribute("midtransEnabled", midtransService.isConfigured());
+        model.addAttribute("midtransClientKey", midtransService.getProperties().getClientKey());
+        model.addAttribute("midtransSnapJsUrl", midtransService.getProperties().getSnapJsUrl());
+        model.addAttribute("midtransProduction", midtransService.getProperties().isProduction());
         return "cashier/index";
     }
 
@@ -131,6 +139,50 @@ public class CashierController {
     @ResponseBody
     public ResponseEntity<?> qrisCancel(@PathVariable String token) {
         qrisSessionService.cancelSession(token, SecurityUtil.currentBusinessId());
+        return ResponseEntity.ok(Map.of("ok", true));
+    }
+
+    /**
+     * Membuat transaksi Midtrans Snap untuk keranjang kasir saat ini.
+     */
+    @PostMapping("/midtrans/snap-token")
+    @ResponseBody
+    public ResponseEntity<?> midtransSnapToken(@RequestBody PosCheckoutRequest request) {
+        try {
+            Map<String, Object> result = midtransService.createSnapTransaction(
+                    SecurityUtil.currentBusinessId(), SecurityUtil.currentUserId(), request);
+            return ResponseEntity.ok(result);
+        } catch (BusinessException | IllegalArgumentException ex) {
+            return ResponseEntity.badRequest().body(Map.of("error", ex.getMessage()));
+        } catch (Exception ex) {
+            return ResponseEntity.internalServerError()
+                    .body(Map.of("error", "Gagal membuat transaksi Midtrans: " + ex.getMessage()));
+        }
+    }
+
+    /**
+     * Memeriksa & menyinkronkan status transaksi Midtrans langsung dari server Midtrans.
+     * Jika sudah lunas (settlement/capture), checkout POS otomatis diselesaikan secara idempoten.
+     */
+    @GetMapping("/midtrans/status/{orderId}")
+    @ResponseBody
+    public ResponseEntity<?> midtransStatus(@PathVariable String orderId) {
+        try {
+            Map<String, Object> result = midtransService.checkAndSyncStatus(
+                    orderId, SecurityUtil.currentBusinessId());
+            return ResponseEntity.ok(result);
+        } catch (BusinessException ex) {
+            return ResponseEntity.badRequest().body(Map.of("error", ex.getMessage()));
+        } catch (Exception ex) {
+            return ResponseEntity.internalServerError()
+                    .body(Map.of("error", "Gagal memeriksa status Midtrans: " + ex.getMessage()));
+        }
+    }
+
+    @PostMapping("/midtrans/cancel/{orderId}")
+    @ResponseBody
+    public ResponseEntity<?> midtransCancel(@PathVariable String orderId) {
+        midtransService.cancelLocalSession(orderId, SecurityUtil.currentBusinessId());
         return ResponseEntity.ok(Map.of("ok", true));
     }
 

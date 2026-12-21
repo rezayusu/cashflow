@@ -50,7 +50,7 @@ public class SecurityConfig {
         http
             .addFilterBefore(loginRateLimitFilter, UsernamePasswordAuthenticationFilter.class)
             .csrf(csrf -> csrf
-                .ignoringRequestMatchers("/api/qris/notify"))
+                .ignoringRequestMatchers("/api/qris/notify", "/api/midtrans/notification"))
             .headers(headers -> headers
                 .frameOptions(frame -> frame.deny())
                 .contentTypeOptions(c -> {})
@@ -59,7 +59,7 @@ public class SecurityConfig {
                 .requestMatchers("/", "/login", "/register",
                         "/verify-email", "/resend-verification",
                         "/forgot-password", "/reset-password", "/verify-email-change",
-                        "/error", "/error/**", "/api/qris/notify",
+                        "/error", "/error/**", "/api/qris/notify", "/api/midtrans/notification",
                         "/css/**", "/js/**", "/vendor/**", "/images/**", "/icons/**", "/uploads/**", "/favicon.ico")
                     .permitAll()
                 // Owner only
@@ -70,7 +70,7 @@ public class SecurityConfig {
                     .hasAnyRole("OWNER", "ADMIN")
                 // Owner, Admin & Cashier
                 .requestMatchers("/dashboard/**", "/cashier/**", "/transactions/**",
-                        "/profile/**", "/help/**", "/api/onboarding/**")
+                        "/shifts/**", "/profile/**", "/help/**", "/api/onboarding/**")
                     .hasAnyRole("OWNER", "ADMIN", "CASHIER")
                 .anyRequest().authenticated())
             .formLogin(form -> form

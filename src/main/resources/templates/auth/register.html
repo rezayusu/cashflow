@@ -129,7 +129,8 @@
                         <div class="input-icon">
                             <i data-lucide="lock"></i>
                             <input class="form-control" type="password" id="password" th:field="*{password}"
-                                   autocomplete="new-password" minlength="12" placeholder="Min. 12 karakter" required>
+                                   data-password-strength="regPwMeter"
+                                   autocomplete="new-password" minlength="8" maxlength="12" placeholder="8-12 karakter" required>
                             <button type="button" class="input-action" data-toggle-password="password" aria-label="Tampilkan password">
                                 <i data-lucide="eye"></i>
                             </button>
@@ -142,7 +143,7 @@
                         <div class="input-icon">
                             <i data-lucide="lock"></i>
                             <input class="form-control" type="password" id="confirmPassword" th:field="*{confirmPassword}"
-                                   autocomplete="new-password" minlength="12" placeholder="Ulangi password" required>
+                                   autocomplete="new-password" minlength="8" maxlength="12" placeholder="Ulangi password" required>
                             <button type="button" class="input-action" data-toggle-password="confirmPassword" aria-label="Tampilkan password">
                                 <i data-lucide="eye"></i>
                             </button>
@@ -151,11 +152,32 @@
                     </div>
                 </div>
 
-                <p class="auth-hint">Gunakan minimal 12 karakter kombinasi huruf dan angka/simbol. Hindari password yang mudah ditebak.</p>
+                <div class="pw-meter" id="regPwMeter" aria-live="polite">
+                    <div class="pw-meter-bars">
+                        <span class="pw-meter-bar"></span>
+                        <span class="pw-meter-bar"></span>
+                        <span class="pw-meter-bar"></span>
+                        <span class="pw-meter-bar"></span>
+                    </div>
+                    <div class="pw-meter-meta">
+                        <span>Kekuatan: <span class="pw-meter-label" data-pw-label>Belum diisi</span></span>
+                        <div class="pw-checks">
+                            <span class="pw-check" data-pw-check="len">✓ 8–12 karakter</span>
+                            <span class="pw-check" data-pw-check="mix">✓ Huruf &amp; angka/simbol</span>
+                            <span class="pw-check" data-pw-check="uniq">✓ Tidak umum</span>
+                        </div>
+                    </div>
+                </div>
 
-                <label class="checkbox" style="margin:.75rem 0 .25rem;align-items:flex-start;">
+                <label class="checkbox" style="margin:.85rem 0 .25rem;align-items:flex-start;">
                     <input type="checkbox" id="acceptTerms" th:field="*{acceptTerms}" required style="margin-top:2px;">
-                    <span style="font-size:12.5px;line-height:1.45;">Saya menyetujui <strong>Kebijakan Privasi</strong> dan <strong>Ketentuan Penggunaan</strong> CASHFLOW.</span>
+                    <span style="font-size:12.5px;line-height:1.45;">
+                        Saya menyetujui
+                        <button type="button" class="legal-link" data-legal-open="privacyModal">Kebijakan Privasi</button>
+                        dan
+                        <button type="button" class="legal-link" data-legal-open="termsModal">Ketentuan Penggunaan</button>
+                        CASHFLOW.
+                    </span>
                 </label>
                 <span class="form-error" th:if="${#fields.hasErrors('acceptTerms')}" th:errors="*{acceptTerms}"></span>
 
@@ -168,6 +190,60 @@
             <p class="auth-back"><a th:href="@{/}"><i data-lucide="arrow-left"></i> Kembali ke beranda</a></p>
         </div>
     </main>
+</div>
+
+<!-- Modal Kebijakan Privasi -->
+<div class="legal-modal-backdrop" id="privacyModal" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
+    <div class="legal-modal">
+        <div class="legal-modal-head">
+            <h3 id="privacyTitle">Kebijakan Privasi CASHFLOW</h3>
+            <button type="button" class="btn btn-ghost btn-sm" data-legal-close="privacyModal" aria-label="Tutup"><i data-lucide="x"></i></button>
+        </div>
+        <div class="legal-modal-body">
+            <div>
+                <h4>1. Data yang Kami Kumpulkan</h4>
+                <p>CASHFLOW menyimpan data identitas akun (nama, username, email, nomor telepon usaha) serta data operasional usaha (produk, stok, transaksi, keuangan) yang Anda inputkan secara sadar.</p>
+            </div>
+            <div>
+                <h4>2. Perlindungan &amp; Isolasi Data</h4>
+                <p>Seluruh password di-hash menggunakan BCrypt dan tidak pernah disimpan dalam bentuk teks asli. Seluruh data keuangan terisolasi ketat berdasarkan akun bisnis Anda dan tidak dapat diakses oleh usaha lain.</p>
+            </div>
+            <div>
+                <h4>3. Penggunaan Email</h4>
+                <p>Alamat email hanya digunakan untuk verifikasi pendaftaran, pemulihan akun (reset password), dan konfirmasi perubahan email — bukan untuk spam.</p>
+            </div>
+        </div>
+        <div class="legal-modal-foot">
+            <button type="button" class="btn btn-primary btn-sm" data-legal-close="privacyModal">Saya Mengerti</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Ketentuan Penggunaan -->
+<div class="legal-modal-backdrop" id="termsModal" role="dialog" aria-modal="true" aria-labelledby="termsTitle">
+    <div class="legal-modal">
+        <div class="legal-modal-head">
+            <h3 id="termsTitle">Ketentuan Penggunaan CASHFLOW</h3>
+            <button type="button" class="btn btn-ghost btn-sm" data-legal-close="termsModal" aria-label="Tutup"><i data-lucide="x"></i></button>
+        </div>
+        <div class="legal-modal-body">
+            <div>
+                <h4>1. Tanggung Jawab Akun</h4>
+                <p>Pemilik usaha (Owner) bertanggung jawab menjaga kerahasiaan password dan mengelola hak akses akun Admin serta Kasir yang dibuat di dalam usahanya.</p>
+            </div>
+            <div>
+                <h4>2. Penggunaan Layanan</h4>
+                <p>CASHFLOW disediakan sebagai platform manajemen bisnis, kasir (POS), inventaris, dan pelaporan keuangan. Pengguna dilarang menyalahgunakan sistem atau mencoba mengakses data akun lain tanpa izin.</p>
+            </div>
+            <div>
+                <h4>3. Keamanan Sesi</h4>
+                <p>Demi keamanan, sistem menerapkan pembatasan percobaan login (rate limit &amp; penguncian sementara) serta pencabutan otomatis sesi perangkat lain saat password diganti.</p>
+            </div>
+        </div>
+        <div class="legal-modal-foot">
+            <button type="button" class="btn btn-primary btn-sm" data-legal-close="termsModal">Tutup</button>
+        </div>
+    </div>
 </div>
 
 <th:block th:replace="~{fragments/public :: scripts}"></th:block>

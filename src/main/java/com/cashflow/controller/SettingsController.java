@@ -9,6 +9,7 @@ import com.cashflow.repository.BusinessSettingRepository;
 import com.cashflow.repository.CashAccountRepository;
 import com.cashflow.security.SecurityUtil;
 import com.cashflow.service.ActivityLogService;
+import com.cashflow.service.MidtransService;
 import com.cashflow.service.QrisService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
@@ -33,6 +34,7 @@ public class SettingsController {
     private final CashAccountRepository cashAccountRepository;
     private final ActivityLogService activityLogService;
     private final QrisService qrisService;
+    private final MidtransService midtransService;
 
     @Value("${cashflow.upload-dir:uploads}")
     private String uploadDir;
@@ -41,12 +43,14 @@ public class SettingsController {
                               BusinessSettingRepository settingRepository,
                               CashAccountRepository cashAccountRepository,
                               ActivityLogService activityLogService,
-                              QrisService qrisService) {
+                              QrisService qrisService,
+                              MidtransService midtransService) {
         this.businessRepository = businessRepository;
         this.settingRepository = settingRepository;
         this.cashAccountRepository = cashAccountRepository;
         this.activityLogService = activityLogService;
         this.qrisService = qrisService;
+        this.midtransService = midtransService;
     }
 
     @GetMapping
@@ -64,6 +68,8 @@ public class SettingsController {
         model.addAttribute("setting", setting);
         model.addAttribute("qris", qrisService.readConfig(setting));
         model.addAttribute("payAccounts", qrisAccounts(bizId));
+        model.addAttribute("midtransEnabled", midtransService.isConfigured());
+        model.addAttribute("midtransProduction", midtransService.getProperties().isProduction());
         return "settings/index";
     }
 

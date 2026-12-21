@@ -38,14 +38,14 @@
                 <div class="stat-card">
                     <div>
                         <div class="stat-label">Total Pembelian</div>
-                        <div class="stat-value" th:text="'Rp ' + ${#numbers.formatDecimal(purchase.total, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
+                        <div class="stat-value" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(purchase.total, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
                     </div>
                     <span class="stat-icon blue"><i data-lucide="shopping-bag"></i></span>
                 </div>
                 <div class="stat-card">
                     <div>
                         <div class="stat-label">Sudah Dibayar</div>
-                        <div class="stat-value text-green" th:text="'Rp ' + ${#numbers.formatDecimal(paidAmount, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
+                        <div class="stat-value text-green" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(paidAmount, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
                     </div>
                     <span class="stat-icon green"><i data-lucide="wallet"></i></span>
                 </div>
@@ -53,7 +53,7 @@
                     <div>
                         <div class="stat-label">Sisa Pembayaran</div>
                         <div class="stat-value" th:classappend="${remainingAmount.compareTo(T(java.math.BigDecimal).ZERO) > 0 ? ' text-red' : ' text-green'}"
-                             th:text="'Rp ' + ${#numbers.formatDecimal(remainingAmount, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
+                             th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(remainingAmount, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
                     </div>
                     <span class="stat-icon yellow"><i data-lucide="receipt"></i></span>
                 </div>
@@ -82,14 +82,14 @@
                                     <div class="text-muted" style="font-size:11px;" th:text="${item.product.sku}">SKU</div>
                                 </td>
                                 <td class="text-right" th:text="${#numbers.formatDecimal(item.quantity, 1, 0)} + ' ' + ${item.product.unit}">0</td>
-                                <td class="text-right" th:text="'Rp ' + ${#numbers.formatDecimal(item.purchasePrice, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
-                                <td class="text-right fw-600" th:text="'Rp ' + ${#numbers.formatDecimal(item.subtotal, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                                <td class="text-right" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(item.purchasePrice, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                                <td class="text-right fw-600" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(item.subtotal, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
                             </tr>
                             </tbody>
                             <tfoot>
                             <tr>
                                 <th colspan="3" class="text-right">Total PO</th>
-                                <th class="text-right" th:text="'Rp ' + ${#numbers.formatDecimal(purchase.total, 1, 'POINT', 0, 'COMMA')}">Rp 0</th>
+                                <th class="text-right" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(purchase.total, 1, 'POINT', 0, 'COMMA')}">Rp 0</th>
                             </tr>
                             </tfoot>
                         </table>
@@ -111,7 +111,7 @@
                             <tr th:each="pay : ${payments}">
                                 <td th:text="${#temporals.format(pay.paymentDate, 'dd MMM yyyy HH:mm')}">-</td>
                                 <td class="fw-600" th:text="${pay.cashAccount.name}">Kas</td>
-                                <td class="text-right text-red" th:text="'Rp ' + ${#numbers.formatDecimal(pay.amount, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                                <td class="text-right text-red" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(pay.amount, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
                             </tr>
                             </tbody>
                         </table>
@@ -146,13 +146,13 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Nominal Pembayaran (Rp) *</label>
+                    <label class="form-label" th:text="'Nominal Pembayaran (' + ${currencySymbol} + ') *'">Nominal Pembayaran (Rp) *</label>
                     <input type="number" step="0.01" min="0.01" max="9999999999999.99" class="form-control"
                            name="amount" th:value="${remainingAmount}" required>
                 </div>
                 <div class="alert alert-info" style="margin:0;">
                     <i data-lucide="info"></i>
-                    <span th:text="'Sisa tagihan saat ini: Rp ' + ${#numbers.formatDecimal(remainingAmount, 1, 'POINT', 0, 'COMMA')}"></span>
+                    <span th:text="'Sisa tagihan saat ini: ' + ${currencySymbol} + ' ' + ${#numbers.formatDecimal(remainingAmount, 1, 'POINT', 0, 'COMMA')}"></span>
                 </div>
             </div>
             <div class="modal-foot">

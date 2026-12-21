@@ -1,7 +1,6 @@
 package com.cashflow.service;
 
 import com.cashflow.entity.BusinessSetting;
-import com.cashflow.entity.User;
 import com.cashflow.exception.BusinessException;
 import com.cashflow.repository.BusinessSettingRepository;
 import com.cashflow.repository.UserRepository;

@@ -39,7 +39,7 @@
                             </td>
                             <td th:text="${p.purchaseDate}">-</td>
                             <td th:text="${p.supplier.name}">Supplier</td>
-                            <td class="text-right fw-600" th:text="'Rp ' + ${#numbers.formatDecimal(p.total, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
+                            <td class="text-right fw-600" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(p.total, 1, 'POINT', 0, 'COMMA')}">Rp 0</td>
                             <td>
                                 <span class="badge" th:classappend="${p.status == 'RECEIVED' ? 'badge-green' : (p.status == 'CANCELLED' ? 'badge-red' : 'badge-yellow')}"
                                       th:text="${p.status == 'RECEIVED' ? 'Diterima' : (p.status == 'CANCELLED' ? 'Batal' : 'Draft')}"></span>
@@ -92,7 +92,7 @@
                 <div class="purchase-items" id="purchaseItems"></div>
                 <div class="purchase-total-bar">
                     <span>Total PO</span>
-                    <strong id="purchaseTotal">Rp 0</strong>
+                    <strong id="purchaseTotal" th:text="${currencySymbol} + ' 0'">Rp 0</strong>
                 </div>
 
                 <div class="form-grid-2" style="margin-top:.75rem;">
@@ -150,7 +150,7 @@
         if (!container || !rowTpl || !optionTpl) return;
 
         function rupiah(value) {
-            return 'Rp ' + new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(Number(value) || 0);
+            return CF.currencySymbol() + ' ' + new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(Number(value) || 0);
         }
 
         function rows() {

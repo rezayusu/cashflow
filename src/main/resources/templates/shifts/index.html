@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('Shift Kasir & Rekap Laci')}"></th:block>
+</head>
+<body class="app-body" th:attr="data-onboarding-completed=${onboardingCompleted}">
+<div class="app-shell">
+    <th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Shift Kasir & Rekap Laci')}"></header>
+        <main class="page-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="page-header">
+                <div>
+                    <h1>Shift Kasir &amp; Rekap Laci Kas</h1>
+                    <p>Catat modal awal laci saat buka toko dan verifikasi uang fisik saat tutup shift untuk mendeteksi selisih kas.</p>
+                </div>
+                <a th:href="@{/cashier}" class="btn btn-primary">
+                    <i data-lucide="shopping-cart"></i> Buka Kasir (POS)
+                </a>
+            </div>
+
+            <!-- Belum ada shift aktif -> Form Buka Shift -->
+            <div class="panel" th:if="${activeShift == null}" style="margin-bottom:1.25rem;">
+                <div class="panel-head">
+                    <h2 class="settings-panel-title"><i data-lucide="play-circle"></i> Buka Shift Baru</h2>
+                    <span class="badge badge-gray">Belum Ada Shift Aktif</span>
+                </div>
+                <div class="panel-body">
+                    <form th:action="@{/shifts/open}" method="post">
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label class="form-label" for="openingCash" th:text="'Modal Awal Laci Kas (' + ${currencySymbol} + ') *'">Modal Awal Laci Kas (Rp) *</label>
+                                <input type="number" class="form-control" id="openingCash" name="openingCash" min="0" step="1" value="0" required>
+                                <span class="form-hint">Jumlah uang tunai yang tersedia di laci kasir sebelum transaksi pertama.</span>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="openNote">Catatan Pembukaan (opsional)</label>
+                                <input type="text" class="form-control" id="openNote" name="openNote" maxlength="150" placeholder="Contoh: Shift Pagi — Kasir 1">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i data-lucide="play"></i> Mulai Shift Kasir</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Shift Sedang Aktif -> Statistik Live + Form Tutup Shift -->
+            <th:block th:if="${activeShift != null}">
+                <div class="stats-grid cols-4" style="margin-bottom:1.25rem;">
+                    <div class="stat-card">
+                        <div>
+                            <div class="stat-label">Modal Awal Laci</div>
+                            <div class="stat-value" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(activeShift.openingCash, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
+                            <div class="stat-sub" th:text="'Dibuka oleh ' + ${activeShift.openedByName}">Kasir</div>
+                        </div>
+                        <span class="stat-icon blue"><i data-lucide="wallet"></i></span>
+                    </div>
+                    <div class="stat-card">
+                        <div>
+                            <div class="stat-label">Penjualan Tunai (Shift Ini)</div>
+                            <div class="stat-value text-green" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(activeShift.cashSales, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
+                            <div class="stat-sub" th:text="${activeShift.transactionCount} + ' total transaksi'">0 transaksi</div>
+                        </div>
+                        <span class="stat-icon green"><i data-lucide="banknote"></i></span>
+                    </div>
+                    <div class="stat-card">
+                        <div>
+                            <div class="stat-label">Penjualan Non-Tunai</div>
+                            <div class="stat-value" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(activeShift.nonCashSales, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
+                            <div class="stat-sub">QRIS · Transfer · E-Wallet</div>
+                        </div>
+                        <span class="stat-icon yellow"><i data-lucide="qr-code"></i></span>
+                    </div>
+                    <div class="stat-card">
+                        <div>
+                            <div class="stat-label">Kas Seharusnya di Laci</div>
+                            <div class="stat-value" id="expectedCashVal"
+                                 th:data-expected="${activeShift.expectedCash}"
+                                 th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(activeShift.expectedCash, 1, 'POINT', 0, 'COMMA')}">Rp 0</div>
+                            <div class="stat-sub">Modal Awal + Penjualan Tunai</div>
+                        </div>
+                        <span class="stat-icon blue"><i data-lucide="calculator"></i></span>
+                    </div>
+                </div>
+
+                <div class="panel" style="margin-bottom:1.25rem;">
+                    <div class="panel-head">
+                        <h2 class="settings-panel-title"><i data-lucide="check-square"></i> Tutup Shift &amp; Rekonsiliasi Kas</h2>
+                        <span class="badge badge-green">Shift Sedang Berjalan</span>
+                    </div>
+                    <div class="panel-body">
+                        <form th:action="@{/shifts/close}" method="post"
+                              data-confirm="Shift akan ditutup dan hasil rekap kas akan disimpan permanen ke riwayat."
+                              data-confirm-title="Tutup Shift Kasir?"
+                              data-confirm-ok="Ya, Tutup Shift"
+                              data-confirm-type="primary">
+                            <div class="form-grid-2">
+                                <div class="form-group">
+                                    <label class="form-label" for="actualCash" th:text="'Uang Tunai Fisik di Laci (' + ${currencySymbol} + ') *'">Uang Tunai Fisik di Laci (Rp) *</label>
+                                    <input type="number" class="form-control" id="actualCash" name="actualCash" min="0" step="1"
+                                           th:value="${#numbers.formatDecimal(activeShift.expectedCash, 1, 0)}" required>
+                                    <div id="shiftDiffPreview" style="margin-top:.4rem;font-size:12.5px;font-weight:600;"></div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="closeNote">Catatan Penutupan (opsional)</label>
+                                    <input type="text" class="form-control" id="closeNote" name="closeNote" maxlength="150" placeholder="Contoh: Uang laci sudah disetor ke owner">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-danger"><i data-lucide="square"></i> Tutup Shift &amp; Simpan Rekap</button>
+                        </form>
+                    </div>
+                </div>
+            </th:block>
+
+            <!-- Riwayat Shift -->
+            <div class="panel">
+                <div class="panel-head"><h2>Riwayat Shift Kasir</h2></div>
+                <div class="table-wrap" th:if="${!#lists.isEmpty(history)}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Kasir</th>
+                            <th>Waktu Shift</th>
+                            <th>Modal Awal</th>
+                            <th>Tunai</th>
+                            <th>Non-Tunai</th>
+                            <th>Seharusnya</th>
+                            <th>Fisik</th>
+                            <th>Selisih</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="h : ${history}">
+                            <td>
+                                <div class="fw-600" th:text="${h.openedByName}">Kasir</div>
+                                <small class="text-muted" th:if="${h.closeNote != null}" th:text="${h.closeNote}"></small>
+                            </td>
+                            <td style="font-size:12px;white-space:nowrap;">
+                                <div th:text="'Buka: ' + ${h.openedAt != null ? #strings.replace(#strings.substring(h.openedAt, 0, 16), 'T', ' ') : '-'}"></div>
+                                <div class="text-muted" th:text="'Tutup: ' + ${h.closedAt != null ? #strings.replace(#strings.substring(h.closedAt, 0, 16), 'T', ' ') : '-'}"></div>
+                            </td>
+                            <td th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(h.openingCash, 1, 'POINT', 0, 'COMMA')}">0</td>
+                            <td th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(h.cashSales, 1, 'POINT', 0, 'COMMA')}">0</td>
+                            <td th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(h.nonCashSales, 1, 'POINT', 0, 'COMMA')}">0</td>
+                            <td class="fw-600" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(h.expectedCash, 1, 'POINT', 0, 'COMMA')}">0</td>
+                            <td class="fw-600" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(h.actualCash, 1, 'POINT', 0, 'COMMA')}">0</td>
+                            <td>
+                                <span class="badge badge-green" th:if="${h.difference != null && h.difference.compareTo(T(java.math.BigDecimal).ZERO) == 0}">Cocok</span>
+                                <span class="badge badge-blue" th:if="${h.difference != null && h.difference.compareTo(T(java.math.BigDecimal).ZERO) > 0}"
+                                      th:text="'+ ' + ${currencySymbol} + ' ' + ${#numbers.formatDecimal(h.difference, 1, 'POINT', 0, 'COMMA')}">Lebih</span>
+                                <span class="badge badge-red" th:if="${h.difference != null && h.difference.compareTo(T(java.math.BigDecimal).ZERO) < 0}"
+                                      th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(h.difference, 1, 'POINT', 0, 'COMMA')}">Kurang</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(history)}">
+                    <i data-lucide="clock"></i>
+                    <h3>Belum ada riwayat shift</h3>
+                    <p>Buka dan tutup shift kasir untuk mulai mencatat rekonsiliasi laci kas harian.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: onboarding}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    (function () {
+        const input = document.getElementById('actualCash');
+        const expectedEl = document.getElementById('expectedCashVal');
+        const preview = document.getElementById('shiftDiffPreview');
+        if (!input || !expectedEl || !preview) return;
+        const expected = parseFloat(expectedEl.dataset.expected || '0') || 0;
+        const update = () => {
+            const actual = parseFloat(input.value || '0') || 0;
+            const diff = actual - expected;
+            if (diff === 0) {
+                preview.innerHTML = '<span class="text-green">✓ Kas fisik cocok dengan catatan sistem (selisih 0).</span>';
+            } else if (diff > 0) {
+                preview.innerHTML = '<span style="color:var(--blue-600);">▲ Kas fisik lebih ' + CF.rupiah(diff) + ' dari catatan sistem.</span>';
+            } else {
+                preview.innerHTML = '<span class="text-red">▼ Kas fisik kurang ' + CF.rupiah(Math.abs(diff)) + ' dari catatan sistem.</span>';
+            }
+        };
+        input.addEventListener('input', update);
+        update();
+    })();
+</script>
+</body>
+</html>

@@ -31,7 +31,7 @@
                         <tr th:each="p : ${supplierPurchases}">
                             <td class="fw-600" th:text="${p.invoiceNumber}"></td>
                             <td th:text="${p.purchaseDate}"></td>
-                            <td class="text-right fw-600" th:text="'Rp ' + ${#numbers.formatDecimal(p.total, 1, 'POINT', 0, 'COMMA')}"></td>
+                            <td class="text-right fw-600" th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(p.total, 1, 'POINT', 0, 'COMMA')}"></td>
                             <td><span class="badge" th:classappend="${p.status == 'RECEIVED' ? 'badge-green' : 'badge-yellow'}" th:text="${p.status}"></span></td>
                         </tr>
                         </tbody>

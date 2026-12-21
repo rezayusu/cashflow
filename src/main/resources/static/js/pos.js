@@ -9,7 +9,11 @@
   let qrisBusy = false;
   let activeQrisToken = null;
   let qrisPollTimer = null;
+  let midtransBusy = false;
+  let activeMidtransOrderId = null;
+  let midtransPollTimer = null;
 
+  const posLayout = document.getElementById('posLayout');
   const grid = document.getElementById('posGrid');
   const searchInput = document.getElementById('posSearch');
   const catButtons = document.querySelectorAll('.pos-cat');
@@ -55,6 +59,7 @@
   const taxEnabled = grid ? grid.dataset.taxEnabled === 'true' : false;
   const taxRate = grid ? parseFloat(grid.dataset.taxRate || '0') : 0;
   const defaultQrisAccountId = grid ? (grid.dataset.qrisAccountId || '').trim() : '';
+  const midtransEnabled = posLayout ? posLayout.dataset.midtransEnabled === 'true' : false;
 
   let activeCat = 'ALL';
 
@@ -546,6 +551,135 @@
     });
   }
 
+  /* ---------------- Midtrans Snap Payment Gateway ---------------- */
+  function stopMidtransPolling() {
+    if (midtransPollTimer) {
+      clearInterval(midtransPollTimer);
+      midtransPollTimer = null;
+    }
+    activeMidtransOrderId = null;
+  }
+
+  async function syncMidtransStatus(orderId, expectPaid) {
+    try {
+      const res = await fetch('/cashier/midtrans/status/' + encodeURIComponent(orderId));
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (data.status === 'PAID' && data.sale) {
+        stopMidtransPolling();
+        showPaymentSuccessAnimation(data.sale, data.paymentMethod || selectedMethod);
+        return data;
+      }
+      if (expectPaid && data.status === 'PENDING') {
+        // Webhook/settlement Midtrans kadang butuh 1-2 detik untuk tersinkronisasi
+        startMidtransPolling(orderId);
+      }
+      return data;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function startMidtransPolling(orderId) {
+    stopMidtransPolling();
+    if (!orderId) return;
+    activeMidtransOrderId = orderId;
+    let attempts = 0;
+    midtransPollTimer = setInterval(async () => {
+      attempts += 1;
+      if (!activeMidtransOrderId || attempts > 100) {
+        stopMidtransPolling();
+        return;
+      }
+      const data = await syncMidtransStatus(activeMidtransOrderId, false);
+      if (data && (data.status === 'EXPIRED' || data.status === 'CANCELLED')) {
+        stopMidtransPolling();
+        CF.toast('Transaksi Midtrans dibatalkan atau kedaluwarsa.', 'warning');
+      }
+    }, 3000);
+  }
+
+  async function payWithMidtransSnap(totals) {
+    if (midtransBusy) return;
+    midtransBusy = true;
+    stopMidtransPolling();
+    payBtn.classList.add('is-loading');
+    payBtn.disabled = true;
+
+    try {
+      const payload = buildPayload(totals, '');
+      const res = await fetch('/cashier/midtrans/snap-token', {
+        method: 'POST',
+        headers: Object.assign({ 'Content-Type': 'application/json' }, CF.csrfHeaders()),
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        CF.toast(data.error || 'Gagal memulai pembayaran Midtrans.', 'error');
+        payBtn.classList.remove('is-loading');
+        payBtn.disabled = cart.size === 0;
+        midtransBusy = false;
+        return;
+      }
+
+      const orderId = data.orderId;
+      payBtn.classList.remove('is-loading');
+
+      if (window.snap && typeof window.snap.pay === 'function') {
+        window.snap.pay(data.snapToken, {
+          onSuccess: async () => {
+            CF.toast('Memverifikasi pembayaran Midtrans...', 'info', 2500);
+            const result = await syncMidtransStatus(orderId, true);
+            if (!result || result.status !== 'PAID') {
+              payBtn.disabled = cart.size === 0;
+            }
+            midtransBusy = false;
+          },
+          onPending: () => {
+            CF.toast('Menunggu pembayaran diselesaikan. Sistem otomatis mendeteksi saat lunas.', 'info', 5000);
+            startMidtransPolling(orderId);
+            payBtn.disabled = cart.size === 0;
+            midtransBusy = false;
+          },
+          onError: (result) => {
+            console.error('Midtrans Snap error:', result);
+            fetch('/cashier/midtrans/cancel/' + encodeURIComponent(orderId), {
+              method: 'POST',
+              headers: CF.csrfHeaders()
+            }).catch(() => {});
+            const detail = (result && result.status_message) ? (' (' + result.status_message + ')') : '';
+            CF.toast('Pembayaran Midtrans gagal' + detail + '. Silakan coba lagi.', 'error', 6000);
+            payBtn.disabled = cart.size === 0;
+            midtransBusy = false;
+          },
+          onClose: async () => {
+            const check = await syncMidtransStatus(orderId, false);
+            if (!check || check.status !== 'PAID') {
+              CF.toast('Popup Midtrans ditutup sebelum pembayaran selesai.', 'warning');
+              payBtn.disabled = cart.size === 0;
+            }
+            midtransBusy = false;
+          }
+        });
+      } else if (data.redirectUrl) {
+        window.open(data.redirectUrl, '_blank', 'noopener');
+        CF.toast('Halaman pembayaran Midtrans dibuka di tab baru. Menunggu konfirmasi...', 'info', 5000);
+        startMidtransPolling(orderId);
+        payBtn.disabled = cart.size === 0;
+        midtransBusy = false;
+      } else {
+        CF.toast('Skrip Midtrans Snap gagal dimuat. Muat ulang halaman kasir.', 'error');
+        payBtn.disabled = cart.size === 0;
+        midtransBusy = false;
+      }
+    } catch (err) {
+      CF.toast('Terjadi gangguan koneksi saat menghubungi Midtrans.', 'error');
+      payBtn.classList.remove('is-loading');
+      payBtn.disabled = cart.size === 0;
+      midtransBusy = false;
+    }
+  }
+
   if (payBtn) {
     payBtn.addEventListener('click', async () => {
       if (cart.size === 0) return;
@@ -561,6 +695,11 @@
       }
       if (!accountSelect.value) {
         CF.toast('Pilih akun kas/rekening terlebih dahulu.', 'error');
+        return;
+      }
+
+      if (midtransEnabled && (selectedMethod === 'QRIS' || selectedMethod === 'EWALLET' || selectedMethod === 'BANK_TRANSFER')) {
+        await payWithMidtransSnap(totals);
         return;
       }
 

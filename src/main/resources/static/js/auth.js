@@ -39,6 +39,96 @@
       input.addEventListener('input', () => input.classList.remove('is-invalid')));
   });
 
+  /* Indikator Kekuatan Password real-time (8-12 karakter, huruf + angka/simbol) */
+  const COMMON_PW = new Set([
+    '12345678', '123456789', '1234567890', '123456789012',
+    'password', 'password1', 'password12', 'password123', 'password1234',
+    'qwerty12', 'qwerty123', 'qwerty1234', 'qwerty123456',
+    'admin123', 'admin1234', 'admin12345', 'cashflow123', 'cashflow1234',
+    'cashflow2026', 'aaaaaaaa', '11111111', '00000000'
+  ]);
+
+  document.querySelectorAll('[data-password-strength]').forEach(input => {
+    const targetId = input.dataset.passwordStrength;
+    const meter = document.getElementById(targetId);
+    if (!meter) return;
+
+    const bars = meter.querySelectorAll('.pw-meter-bar');
+    const labelEl = meter.querySelector('[data-pw-label]');
+    const chkLen = meter.querySelector('[data-pw-check="len"]');
+    const chkMix = meter.querySelector('[data-pw-check="mix"]');
+    const chkUniq = meter.querySelector('[data-pw-check="uniq"]');
+
+    const evaluate = () => {
+      const val = input.value || '';
+      const hasLen = val.length >= 8 && val.length <= 12;
+      const hasLetter = /[a-zA-Z]/.test(val);
+      const hasNumOrSym = /[^a-zA-Z]/.test(val);
+      const hasMix = hasLetter && hasNumOrSym;
+      const distinct = new Set(val.toLowerCase()).size;
+      const notCommon = val.length > 0 && !COMMON_PW.has(val.toLowerCase()) && distinct > 2;
+
+      if (chkLen) chkLen.classList.toggle('is-ok', hasLen);
+      if (chkMix) chkMix.classList.toggle('is-ok', hasMix);
+      if (chkUniq) chkUniq.classList.toggle('is-ok', notCommon);
+
+      let score = 0;
+      if (val.length >= 4) score = 1;
+      if (hasLen && hasMix) score = 3;
+      else if (val.length >= 8 && val.length <= 12 && (hasLetter || hasNumOrSym)) score = 2;
+      if (hasLen && hasMix && notCommon && /[A-Z]/.test(val) && /[a-z]/.test(val) && /[^a-zA-Z0-9]/.test(val)) {
+        score = 4;
+      }
+      if ((!notCommon || val.length > 12) && val.length > 0) score = Math.min(score, 1);
+      if (!val.length) score = 0;
+
+      const levels = [
+        { cls: '', text: 'Belum diisi' },
+        { cls: 'is-weak', text: 'Lemah' },
+        { cls: 'is-fair', text: 'Cukup' },
+        { cls: 'is-good', text: 'Kuat' },
+        { cls: 'is-strong', text: 'Sangat Kuat' }
+      ];
+      const lv = levels[score];
+      bars.forEach((b, idx) => {
+        b.className = 'pw-meter-bar' + (idx < score ? ' ' + lv.cls : '');
+      });
+      if (labelEl) {
+        labelEl.className = 'pw-meter-label' + (lv.cls ? ' ' + lv.cls : '');
+        labelEl.textContent = lv.text;
+      }
+    };
+
+    input.addEventListener('input', evaluate);
+    evaluate();
+  });
+
+  /* Modal Kebijakan Privasi & Ketentuan Penggunaan */
+  document.querySelectorAll('[data-legal-open]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const modal = document.getElementById(btn.dataset.legalOpen);
+      if (modal) modal.classList.add('is-open');
+    });
+  });
+  document.querySelectorAll('[data-legal-close]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const modal = document.getElementById(btn.dataset.legalClose);
+      if (modal) modal.classList.remove('is-open');
+    });
+  });
+  document.querySelectorAll('.legal-modal-backdrop').forEach(bd => {
+    bd.addEventListener('click', (e) => {
+      if (e.target === bd) bd.classList.remove('is-open');
+    });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.legal-modal-backdrop.is-open').forEach(m => m.classList.remove('is-open'));
+    }
+  });
+
   /* Mesh biru cerah & putih bergerak pelan di panel kiri auth */
   const canvas = document.getElementById('authMeshCanvas');
   if (!canvas) return;
