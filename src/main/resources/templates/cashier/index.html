@@ -69,7 +69,7 @@
                 </div>
 
                 <!-- Kanan: Keranjang & Pembayaran -->
-                <div class="pos-cart">
+                <div class="pos-cart" id="posCartPanel">
                     <div class="pos-cart-head">
                         <div>
                             <strong>Keranjang Belanja</strong>
@@ -102,15 +102,28 @@
                             </div>
                         </div>
 
-                        <div>
-                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.35rem;gap:.5rem;">
-                                <div class="form-label" style="font-size:12px;margin-bottom:0;">Metode Pembayaran</div>
-                                <span th:if="${midtransEnabled}"
-                                      class="badge"
+                        <!-- Jika Midtrans aktif: cukup 2 tab (Tunai vs Non-Tunai Midtrans langsung tampil inline) -->
+                        <div th:if="${midtransEnabled}">
+                            <div class="pm-section-head">
+                                <span class="form-label" style="font-size:12px;margin-bottom:0;">Metode Pembayaran</span>
+                                <span class="badge"
                                       th:classappend="${midtransProduction} ? 'badge-green' : 'badge-blue'"
-                                      style="font-size:10px;padding:.15rem .45rem;"
+                                      style="font-size:10px;padding:.14rem .48rem;"
                                       th:text="${midtransProduction} ? 'Midtrans Live' : 'Midtrans Sandbox'">Midtrans Sandbox</span>
                             </div>
+                            <div class="pay-mode-tabs" role="tablist" aria-label="Pilih mode pembayaran">
+                                <button type="button" class="pay-mode-tab pay-method is-active" data-method="CASH" role="tab" aria-selected="true">
+                                    <i data-lucide="banknote" aria-hidden="true"></i> Tunai
+                                </button>
+                                <button type="button" class="pay-mode-tab pay-method" data-method="MIDTRANS" role="tab" aria-selected="false">
+                                    <i data-lucide="credit-card" aria-hidden="true"></i> Non-Tunai
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Fallback jika Midtrans tidak aktif -->
+                        <div th:unless="${midtransEnabled}">
+                            <div class="form-label" style="font-size:12px;margin-bottom:.35rem;">Metode Pembayaran</div>
                             <div class="pay-methods">
                                 <button type="button" class="pay-method is-active" data-method="CASH"><i data-lucide="banknote" style="width:15px;height:15px;"></i> Tunai</button>
                                 <button type="button" class="pay-method" data-method="QRIS"><i data-lucide="qr-code" style="width:15px;height:15px;"></i> QRIS</button>
@@ -125,7 +138,7 @@
                         </div>
                         <div class="sum-row sum-total"><span>Total Bayar</span><span id="sumTotal" th:text="${currencySymbol} + ' 0'">Rp 0</span></div>
 
-                        <div class="form-group" style="margin-bottom:0;">
+                        <div class="form-group" id="paidWrap" style="margin-bottom:0;">
                             <div style="display:flex;justify-content:space-between;align-items:center;">
                                 <label class="form-label" for="posPaid" style="font-size:12px;" th:text="'Uang Diterima (' + ${currencySymbol} + ')'">Uang Diterima (Rp)</label>
                                 <button type="button" class="btn btn-ghost btn-sm" id="btnExact" style="min-height:26px;padding:0 .5rem;">Uang Pas</button>
@@ -141,6 +154,24 @@
                         <div class="change-box" id="changeWrap">
                             <span>Kembalian</span>
                             <span id="posChange" th:text="${currencySymbol} + ' 0'">Rp 0</span>
+                        </div>
+
+                        <!-- Area Midtrans Snap Inline (langsung tampil daftar All Payment Methods Midtrans) -->
+                        <div id="snapInlineView" class="snap-inline-box" th:if="${midtransEnabled}" style="display:none;" aria-live="polite">
+                            <div class="snap-inline-status" role="status">
+                                <span class="snap-inline-status-left">
+                                    <span class="qris-pulse-dot" aria-hidden="true"></span>
+                                    <span id="snapInlineStatusText">Pilih metode pembayaran</span>
+                                </span>
+                                <button type="button" class="btn btn-ghost btn-sm snap-refresh-btn" id="snapRefreshBtn" title="Muat ulang Midtrans">
+                                    <i data-lucide="refresh-cw" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            <div id="snapInlineEmpty" class="snap-inline-empty" style="display:none;">
+                                <i data-lucide="shopping-bag" aria-hidden="true"></i>
+                                <span>Tambahkan produk ke keranjang untuk menampilkan metode pembayaran Midtrans.</span>
+                            </div>
+                            <div id="snap-container" class="snap-embed-container"></div>
                         </div>
 
                         <button type="button" class="btn btn-success btn-lg btn-block" id="posPayBtn" disabled>

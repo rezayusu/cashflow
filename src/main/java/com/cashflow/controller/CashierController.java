@@ -147,10 +147,12 @@ public class CashierController {
      */
     @PostMapping("/midtrans/snap-token")
     @ResponseBody
-    public ResponseEntity<?> midtransSnapToken(@RequestBody PosCheckoutRequest request) {
+    public ResponseEntity<?> midtransSnapToken(
+            @RequestParam(required = false) String channel,
+            @RequestBody PosCheckoutRequest request) {
         try {
             Map<String, Object> result = midtransService.createSnapTransaction(
-                    SecurityUtil.currentBusinessId(), SecurityUtil.currentUserId(), request);
+                    SecurityUtil.currentBusinessId(), SecurityUtil.currentUserId(), request, channel);
             return ResponseEntity.ok(result);
         } catch (BusinessException | IllegalArgumentException ex) {
             return ResponseEntity.badRequest().body(Map.of("error", ex.getMessage()));

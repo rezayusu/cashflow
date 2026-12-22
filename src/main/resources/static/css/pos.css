@@ -1,7 +1,8 @@
 /* =========================================================
    CASHFLOW — Halaman Kasir (POS) Responsive
    ========================================================= */
-.pos-layout { display: grid; grid-template-columns: 1fr; gap: 1.15rem; align-items: start; }
+.pos-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.15rem; align-items: start; }
+.pos-layout > * { min-width: 0; }
 
 .pos-controls { display: flex; flex-direction: column; gap: .75rem; margin-bottom: 1rem; }
 .pos-shortcut-hint { font-size: 11px; color: var(--gray-500); margin-top: .35rem; }
@@ -49,13 +50,54 @@
 .sum-row { display: flex; justify-content: space-between; align-items: center; font-size: var(--fs-sm); color: var(--gray-600); }
 .sum-total { font-size: var(--fs-xl); font-weight: 700; color: var(--gray-900); padding-top: .5rem; border-top: 1px solid var(--color-border); }
 
+/* Tab Mode Pembayaran (Tunai vs Non-Tunai Midtrans) + Fallback Grid */
+.pm-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  margin-bottom: .4rem;
+}
+.pay-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: .4rem;
+  padding: .28rem;
+  background: var(--gray-100);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+.pay-mode-tab {
+  min-height: 40px;
+  padding: .45rem .65rem;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--gray-600);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  transition: background-color var(--t-fast), color var(--t-fast), box-shadow var(--t-fast);
+}
+.pay-mode-tab svg { width: 15px; height: 15px; flex-shrink: 0; }
+.pay-mode-tab:hover { color: var(--gray-900); }
+.pay-mode-tab.is-active {
+  background: var(--white);
+  color: var(--blue-700);
+  box-shadow: var(--shadow-xs);
+}
+
 .pay-methods { display: grid; grid-template-columns: repeat(2, 1fr); gap: .45rem; }
-.pay-method {
+.pay-method:not(.pay-mode-tab) {
   padding: .55rem .6rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm);
   background: var(--white); font-size: var(--fs-xs); font-weight: 600; color: var(--gray-700);
   cursor: pointer; display: flex; align-items: center; justify-content: center; gap: .35rem;
 }
-.pay-method.is-active { background: var(--blue-50); border-color: var(--color-primary); color: var(--blue-700); }
+.pay-method:not(.pay-mode-tab).is-active { background: var(--blue-50); border-color: var(--color-primary); color: var(--blue-700); }
 
 .change-box {
   display: flex; justify-content: space-between; align-items: center;
@@ -81,7 +123,7 @@
   .pos-grid { grid-template-columns: repeat(3, 1fr); }
 }
 @media (min-width: 1024px) {
-  .pos-layout { grid-template-columns: 1.45fr 1fr; }
+  .pos-layout { grid-template-columns: minmax(0, 1.35fr) minmax(380px, 1fr); }
   .pos-cart { position: sticky; top: 84px; }
 }
 @media print {
@@ -221,4 +263,99 @@
   height: 100%; width: 0%;
   background: linear-gradient(90deg, var(--green-600), var(--blue-600));
   transition: width 1.9s linear;
+}
+
+/* =========================================================
+   Area Midtrans Snap Inline (Responsive di Semua Layar)
+   ========================================================= */
+.snap-inline-box {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--white);
+  overflow: hidden;
+  box-shadow: var(--shadow-xs);
+}
+.snap-inline-status {
+  padding: .48rem .75rem;
+  background: var(--blue-50);
+  border-bottom: 1px solid var(--blue-100);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+.snap-inline-status-left {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--blue-700);
+}
+.snap-refresh-btn {
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: var(--blue-700);
+  flex-shrink: 0;
+}
+.snap-refresh-btn svg { width: 14px; height: 14px; }
+.snap-inline-empty {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .45rem;
+  font-size: var(--fs-xs);
+  color: var(--gray-500);
+}
+.snap-inline-empty svg { width: 22px; height: 22px; color: var(--gray-400); }
+.snap-embed-container {
+  width: 100%;
+  min-height: 560px;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  background: var(--white);
+}
+.snap-embed-container iframe {
+  width: 100%;
+  min-height: 560px;
+  border: 0;
+  display: block;
+}
+
+@media (max-width: 640px) {
+  .pos-summary {
+    padding: .85rem;
+  }
+  .pay-mode-tabs {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pay-mode-tab {
+    font-size: 11.5px;
+    padding: .42rem .45rem;
+  }
+  .snap-inline-box {
+    width: calc(100% + 1.7rem);
+    max-width: calc(100% + 1.7rem);
+    margin-left: -.85rem;
+    margin-right: -.85rem;
+    border-left: 0;
+    border-right: 0;
+    border-radius: 0;
+  }
+  .snap-embed-container,
+  .snap-embed-container iframe {
+    min-height: 580px;
+  }
 }

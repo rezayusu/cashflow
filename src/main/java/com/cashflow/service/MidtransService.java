@@ -77,6 +77,15 @@ public class MidtransService {
      * Membuat sesi pembayaran Midtrans Snap dan meminta {@code snapToken} ke API Midtrans.
      */
     public Map<String, Object> createSnapTransaction(Long businessId, Long userId, PosCheckoutRequest request) {
+        return createSnapTransaction(businessId, userId, request, null);
+    }
+
+    /**
+     * Membuat sesi pembayaran Midtrans Snap dengan filter opsional {@code enabled_payments}
+     * sesuai metode/bank yang dipilih kasir (mis. {@code qris}, {@code gopay}, {@code shopeepay},
+     * {@code bca_va}, {@code bni_va}, {@code bri_va}, {@code echannel}, {@code permata_va}).
+     */
+    public Map<String, Object> createSnapTransaction(Long businessId, Long userId, PosCheckoutRequest request, String channel) {
         if (!properties.isConfigured()) {
             throw new BusinessException("Midtrans belum dikonfigurasi. Isi MIDTRANS_SERVER_KEY dan MIDTRANS_CLIENT_KEY terlebih dahulu.");
         }
@@ -96,6 +105,11 @@ public class MidtransService {
                 "gross_amount", grossAmount
         ));
 
+        List<String> enabledPayments = resolveEnabledPayments(channel);
+        if (!enabledPayments.isEmpty()) {
+            body.put("enabled_payments", enabledPayments);
+        }
+
         Map<String, Object> customerDetails = buildCustomerDetails(businessId, request.getCustomerId());
         if (!customerDetails.isEmpty()) {
             body.put("customer_details", customerDetails);
@@ -108,8 +122,9 @@ public class MidtransService {
             throw new BusinessException("Midtrans tidak mengembalikan Snap token.");
         }
 
-        log.info("Midtrans Snap token dibuat: orderId={}, grossAmount={}, mode={}",
-                orderId, grossAmount, properties.isProduction() ? "PRODUCTION" : "SANDBOX");
+        log.info("Midtrans Snap token dibuat: orderId={}, grossAmount={}, channel={}, mode={}",
+                orderId, grossAmount, channel != null ? channel : "all",
+                properties.isProduction() ? "PRODUCTION" : "SANDBOX");
 
         MidtransSession session = new MidtransSession(orderId, businessId, userId, grossAmount, request, snapToken, redirectUrl);
         sessions.put(orderId, session);
@@ -120,6 +135,23 @@ public class MidtransService {
         res.put("redirectUrl", redirectUrl);
         res.put("total", total);
         return res;
+    }
+
+    private static List<String> resolveEnabledPayments(String channel) {
+        if (channel == null || channel.isBlank() || "all".equalsIgnoreCase(channel.trim())) {
+            return List.of();
+        }
+        return switch (channel.trim().toLowerCase(Locale.ROOT)) {
+            case "qris", "other_qris" -> List.of("other_qris");
+            case "gopay" -> List.of("gopay");
+            case "shopeepay" -> List.of("shopeepay");
+            case "bca_va" -> List.of("bca_va");
+            case "bni_va" -> List.of("bni_va");
+            case "bri_va" -> List.of("bri_va");
+            case "echannel", "mandiri_bill" -> List.of("echannel");
+            case "permata_va" -> List.of("permata_va");
+            default -> List.of();
+        };
     }
 
     /**

@@ -12,6 +12,9 @@
   let midtransBusy = false;
   let activeMidtransOrderId = null;
   let midtransPollTimer = null;
+  let midtransFinalizedOrderId = null;
+  let snapDebounceTimer = null;
+  let lastSnapKey = '';
 
   const posLayout = document.getElementById('posLayout');
   const grid = document.getElementById('posGrid');
@@ -23,6 +26,7 @@
   const taxEl = document.getElementById('sumTax');
   const totalEl = document.getElementById('sumTotal');
   const discountInput = document.getElementById('posDiscount');
+  const paidWrap = document.getElementById('paidWrap');
   const paidInput = document.getElementById('posPaid');
   const changeEl = document.getElementById('posChange');
   const changeWrap = document.getElementById('changeWrap');
@@ -32,6 +36,13 @@
   const accountSelect = document.getElementById('posAccount');
   const payBtn = document.getElementById('posPayBtn');
   const clearBtn = document.getElementById('posClearBtn');
+
+  // Panel Midtrans Inline (Snap Embed langsung di panel pembayaran)
+  const snapInlineView = document.getElementById('snapInlineView');
+  const snapInlineEmpty = document.getElementById('snapInlineEmpty');
+  const snapInlineStatusText = document.getElementById('snapInlineStatusText');
+  const snapContainer = document.getElementById('snap-container');
+  const snapRefreshBtn = document.getElementById('snapRefreshBtn');
 
   // Modal QRIS / E-Wallet
   const qrisModal = document.getElementById('qrisModal');
@@ -131,18 +142,37 @@
     if (taxEl) taxEl.textContent = CF.rupiah(tax);
     totalEl.textContent = CF.rupiah(total);
 
-    if (selectedMethod !== 'CASH') {
+    if (midtransEnabled && selectedMethod === 'MIDTRANS') {
       paidInput.value = total;
+      if (paidWrap) paidWrap.style.display = 'none';
+      changeWrap.style.display = 'none';
+      refWrap.style.display = 'none';
+      if (payBtn) payBtn.style.display = 'none';
+      if (snapInlineView) snapInlineView.style.display = 'flex';
+      scheduleInlineMidtransEmbed(false);
+    } else if (selectedMethod !== 'CASH') {
+      paidInput.value = total;
+      if (paidWrap) paidWrap.style.display = 'block';
       changeWrap.style.display = 'none';
       refWrap.style.display = 'flex';
+      if (payBtn) {
+        payBtn.style.display = '';
+        payBtn.disabled = cart.size === 0;
+      }
+      closeSnapInline(true);
     } else {
+      if (paidWrap) paidWrap.style.display = 'block';
       changeWrap.style.display = 'flex';
       refWrap.style.display = 'none';
       const paid = parseFloat(paidInput.value || '0') || 0;
       const change = Math.max(0, paid - total);
       changeEl.textContent = CF.rupiah(change);
+      if (payBtn) {
+        payBtn.style.display = '';
+        payBtn.disabled = cart.size === 0;
+      }
+      closeSnapInline(true);
     }
-    payBtn.disabled = cart.size === 0;
   }
 
   function renderCart() {
@@ -231,10 +261,14 @@
 
   document.querySelectorAll('.pay-method').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.pay-method').forEach(b => b.classList.remove('is-active'));
+      document.querySelectorAll('.pay-method').forEach(b => {
+        b.classList.remove('is-active');
+        b.setAttribute('aria-selected', 'false');
+      });
       btn.classList.add('is-active');
+      btn.setAttribute('aria-selected', 'true');
       selectedMethod = btn.dataset.method;
-      if (selectedMethod === 'QRIS' || selectedMethod === 'EWALLET') {
+      if (selectedMethod !== 'CASH') {
         applyDefaultQrisAccount();
       }
       updateSummary();
@@ -259,7 +293,7 @@
     return {
       customerId: customerSelect.value ? Number(customerSelect.value) : null,
       discount: totals.discount,
-      paymentMethod: selectedMethod,
+      paymentMethod: selectedMethod === 'MIDTRANS' ? 'QRIS' : selectedMethod,
       cashAccountId: Number(accountSelect.value),
       paidAmount: selectedMethod === 'CASH'
           ? (parseFloat(paidInput.value || '0') || 0)
@@ -560,14 +594,94 @@
     activeMidtransOrderId = null;
   }
 
+  function closeSnapInline(cancelOnServer) {
+    if (snapDebounceTimer) {
+      clearTimeout(snapDebounceTimer);
+      snapDebounceTimer = null;
+    }
+    const oid = activeMidtransOrderId;
+    stopMidtransPolling();
+    if (cancelOnServer && oid && midtransFinalizedOrderId !== oid) {
+      fetch('/cashier/midtrans/cancel/' + encodeURIComponent(oid), {
+        method: 'POST',
+        headers: CF.csrfHeaders()
+      }).catch(() => {});
+    }
+    lastSnapKey = '';
+    try {
+      if (window.snap && typeof window.snap.hide === 'function') {
+        window.snap.hide();
+      }
+    } catch (_) {}
+    if (snapContainer) snapContainer.innerHTML = '';
+    if (snapInlineView) snapInlineView.style.display = 'none';
+    midtransBusy = false;
+  }
+
+  function buildSnapFingerprint(totals) {
+    const itemsKey = Array.from(cart.values()).map(i => i.id + ':' + i.qty).join(',');
+    return itemsKey + '|' + totals.total + '|' + (customerSelect.value || '') + '|' + (accountSelect.value || '');
+  }
+
+  function scheduleInlineMidtransEmbed(forceReload) {
+    if (!midtransEnabled || selectedMethod !== 'MIDTRANS' || !snapInlineView) return;
+    if (snapDebounceTimer) {
+      clearTimeout(snapDebounceTimer);
+      snapDebounceTimer = null;
+    }
+
+    if (cart.size === 0) {
+      stopMidtransPolling();
+      lastSnapKey = '';
+      if (snapContainer) {
+        snapContainer.innerHTML = '';
+        snapContainer.style.display = 'none';
+      }
+      if (snapInlineEmpty) snapInlineEmpty.style.display = 'flex';
+      if (snapInlineStatusText) snapInlineStatusText.textContent = 'Keranjang masih kosong';
+      CF.icons();
+      return;
+    }
+
+    const totals = calcTotals();
+    const fp = buildSnapFingerprint(totals);
+    if (!forceReload && fp === lastSnapKey && activeMidtransOrderId) {
+      return;
+    }
+
+    if (snapInlineEmpty) snapInlineEmpty.style.display = 'none';
+    if (snapContainer) snapContainer.style.display = 'block';
+    if (snapInlineStatusText) snapInlineStatusText.textContent = 'Memuat metode pembayaran Midtrans...';
+
+    snapDebounceTimer = setTimeout(() => {
+      payWithMidtransSnap(calcTotals(), fp);
+    }, forceReload ? 0 : 450);
+  }
+
+  function finalizeMidtransPaid(orderId, data) {
+    if (midtransFinalizedOrderId === orderId) return;
+    midtransFinalizedOrderId = orderId;
+    stopMidtransPolling();
+    midtransBusy = false;
+    lastSnapKey = '';
+    if (snapContainer) snapContainer.innerHTML = '';
+    if (snapInlineView) snapInlineView.style.display = 'none';
+    try {
+      if (window.snap && typeof window.snap.hide === 'function') {
+        window.snap.hide();
+      }
+    } catch (_) {}
+    showPaymentSuccessAnimation(data.sale, data.paymentMethod || selectedMethod);
+  }
+
   async function syncMidtransStatus(orderId, expectPaid) {
+    if (midtransFinalizedOrderId === orderId) return { status: 'PAID' };
     try {
       const res = await fetch('/cashier/midtrans/status/' + encodeURIComponent(orderId));
       if (!res.ok) return null;
       const data = await res.json();
       if (data.status === 'PAID' && data.sale) {
-        stopMidtransPolling();
-        showPaymentSuccessAnimation(data.sale, data.paymentMethod || selectedMethod);
+        finalizeMidtransPaid(orderId, data);
         return data;
       }
       if (expectPaid && data.status === 'PENDING') {
@@ -582,100 +696,129 @@
 
   function startMidtransPolling(orderId) {
     stopMidtransPolling();
-    if (!orderId) return;
+    if (!orderId || midtransFinalizedOrderId === orderId) return;
     activeMidtransOrderId = orderId;
     let attempts = 0;
     midtransPollTimer = setInterval(async () => {
       attempts += 1;
-      if (!activeMidtransOrderId || attempts > 100) {
+      if (!activeMidtransOrderId || attempts > 180) {
         stopMidtransPolling();
         return;
       }
       const data = await syncMidtransStatus(activeMidtransOrderId, false);
       if (data && (data.status === 'EXPIRED' || data.status === 'CANCELLED')) {
         stopMidtransPolling();
+        try {
+          if (window.snap && typeof window.snap.hide === 'function') window.snap.hide();
+        } catch (_) {}
         CF.toast('Transaksi Midtrans dibatalkan atau kedaluwarsa.', 'warning');
+        payBtn.disabled = cart.size === 0;
+        midtransBusy = false;
       }
-    }, 3000);
+    }, 2500);
   }
 
-  async function payWithMidtransSnap(totals) {
+  async function payWithMidtransSnap(totals, fingerprint) {
+    if (cart.size === 0 || !accountSelect.value) return;
     if (midtransBusy) return;
     midtransBusy = true;
+    midtransFinalizedOrderId = null;
+
+    const prevOrder = activeMidtransOrderId;
     stopMidtransPolling();
-    payBtn.classList.add('is-loading');
-    payBtn.disabled = true;
+    if (prevOrder) {
+      fetch('/cashier/midtrans/cancel/' + encodeURIComponent(prevOrder), {
+        method: 'POST',
+        headers: CF.csrfHeaders()
+      }).catch(() => {});
+    }
 
     try {
-      const payload = buildPayload(totals, '');
-      const res = await fetch('/cashier/midtrans/snap-token', {
-        method: 'POST',
-        headers: Object.assign({ 'Content-Type': 'application/json' }, CF.csrfHeaders()),
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
+      let res;
+      let data;
+      try {
+        const payload = buildPayload(totals, '');
+        res = await fetch('/cashier/midtrans/snap-token', {
+          method: 'POST',
+          headers: Object.assign({ 'Content-Type': 'application/json' }, CF.csrfHeaders()),
+          body: JSON.stringify(payload)
+        });
+        data = await res.json();
+      } catch (netErr) {
+        console.error('Midtrans fetch error:', netErr);
+        if (snapInlineStatusText) snapInlineStatusText.textContent = 'Gangguan koneksi ke server';
+        CF.toast('Terjadi gangguan koneksi saat menghubungi server CASHFLOW.', 'error');
+        midtransBusy = false;
+        return;
+      }
+
       if (!res.ok) {
+        if (snapInlineStatusText) snapInlineStatusText.textContent = data.error || 'Gagal memuat Midtrans';
         CF.toast(data.error || 'Gagal memulai pembayaran Midtrans.', 'error');
-        payBtn.classList.remove('is-loading');
-        payBtn.disabled = cart.size === 0;
         midtransBusy = false;
         return;
       }
 
       const orderId = data.orderId;
-      payBtn.classList.remove('is-loading');
+      lastSnapKey = fingerprint || buildSnapFingerprint(totals);
+      if (snapInlineStatusText) snapInlineStatusText.textContent = 'Pilih metode pembayaran';
 
-      if (window.snap && typeof window.snap.pay === 'function') {
-        window.snap.pay(data.snapToken, {
-          onSuccess: async () => {
-            CF.toast('Memverifikasi pembayaran Midtrans...', 'info', 2500);
-            const result = await syncMidtransStatus(orderId, true);
-            if (!result || result.status !== 'PAID') {
-              payBtn.disabled = cart.size === 0;
-            }
-            midtransBusy = false;
-          },
-          onPending: () => {
-            CF.toast('Menunggu pembayaran diselesaikan. Sistem otomatis mendeteksi saat lunas.', 'info', 5000);
+      const snapCallbacks = {
+        onSuccess: async () => {
+          if (midtransFinalizedOrderId === orderId) return;
+          CF.toast('Memverifikasi pembayaran Midtrans...', 'info', 2500);
+          await syncMidtransStatus(orderId, true);
+        },
+        onPending: () => {
+          if (midtransFinalizedOrderId === orderId) return;
+          CF.toast('Menunggu pembayaran diselesaikan. Sistem otomatis mendeteksi saat lunas.', 'info', 4000);
+          startMidtransPolling(orderId);
+        },
+        onError: (result) => {
+          console.error('Midtrans Snap error:', result);
+          const detail = (result && result.status_message) ? (' (' + result.status_message + ')') : '';
+          CF.toast('Pembayaran Midtrans gagal' + detail + '. Klik refresh untuk mencoba lagi.', 'error', 6000);
+        },
+        onClose: async () => {
+          if (midtransFinalizedOrderId === orderId) return;
+          await syncMidtransStatus(orderId, false);
+        }
+      };
+
+      if (window.snap && typeof window.snap.embed === 'function' && snapContainer) {
+        try {
+          if (typeof window.snap.hide === 'function') window.snap.hide();
+        } catch (_) {}
+        snapContainer.innerHTML = '';
+        snapContainer.style.display = 'block';
+        try {
+          window.snap.embed(data.snapToken, Object.assign({ embedId: 'snap-container' }, snapCallbacks));
+          startMidtransPolling(orderId);
+        } catch (embedErr) {
+          console.error('Midtrans snap.embed error:', embedErr);
+          if (typeof window.snap.pay === 'function') {
+            window.snap.pay(data.snapToken, snapCallbacks);
             startMidtransPolling(orderId);
-            payBtn.disabled = cart.size === 0;
-            midtransBusy = false;
-          },
-          onError: (result) => {
-            console.error('Midtrans Snap error:', result);
-            fetch('/cashier/midtrans/cancel/' + encodeURIComponent(orderId), {
-              method: 'POST',
-              headers: CF.csrfHeaders()
-            }).catch(() => {});
-            const detail = (result && result.status_message) ? (' (' + result.status_message + ')') : '';
-            CF.toast('Pembayaran Midtrans gagal' + detail + '. Silakan coba lagi.', 'error', 6000);
-            payBtn.disabled = cart.size === 0;
-            midtransBusy = false;
-          },
-          onClose: async () => {
-            const check = await syncMidtransStatus(orderId, false);
-            if (!check || check.status !== 'PAID') {
-              CF.toast('Popup Midtrans ditutup sebelum pembayaran selesai.', 'warning');
-              payBtn.disabled = cart.size === 0;
-            }
-            midtransBusy = false;
+          } else if (data.redirectUrl) {
+            window.open(data.redirectUrl, '_blank', 'noopener');
+            startMidtransPolling(orderId);
           }
-        });
+        }
+      } else if (window.snap && typeof window.snap.pay === 'function') {
+        window.snap.pay(data.snapToken, snapCallbacks);
+        startMidtransPolling(orderId);
       } else if (data.redirectUrl) {
         window.open(data.redirectUrl, '_blank', 'noopener');
         CF.toast('Halaman pembayaran Midtrans dibuka di tab baru. Menunggu konfirmasi...', 'info', 5000);
         startMidtransPolling(orderId);
-        payBtn.disabled = cart.size === 0;
-        midtransBusy = false;
       } else {
         CF.toast('Skrip Midtrans Snap gagal dimuat. Muat ulang halaman kasir.', 'error');
-        payBtn.disabled = cart.size === 0;
-        midtransBusy = false;
       }
+      midtransBusy = false;
     } catch (err) {
-      CF.toast('Terjadi gangguan koneksi saat menghubungi Midtrans.', 'error');
-      payBtn.classList.remove('is-loading');
-      payBtn.disabled = cart.size === 0;
+      console.error('Midtrans unexpected error:', err);
+      if (snapInlineStatusText) snapInlineStatusText.textContent = 'Gagal menampilkan Midtrans';
+      CF.toast('Gagal menampilkan Midtrans: ' + (err && err.message ? err.message : 'coba muat ulang.'), 'error');
       midtransBusy = false;
     }
   }
@@ -698,7 +841,7 @@
         return;
       }
 
-      if (midtransEnabled && (selectedMethod === 'QRIS' || selectedMethod === 'EWALLET' || selectedMethod === 'BANK_TRANSFER')) {
+      if (midtransEnabled && selectedMethod !== 'CASH') {
         await payWithMidtransSnap(totals);
         return;
       }
@@ -711,6 +854,10 @@
       await submitCheckout(buildPayload(totals, refInput ? refInput.value : ''), payBtn);
     });
   }
+
+  if (snapRefreshBtn) snapRefreshBtn.addEventListener('click', () => scheduleInlineMidtransEmbed(true));
+  if (customerSelect) customerSelect.addEventListener('change', () => { if (selectedMethod === 'MIDTRANS') scheduleInlineMidtransEmbed(false); });
+  if (accountSelect) accountSelect.addEventListener('change', () => { if (selectedMethod === 'MIDTRANS') scheduleInlineMidtransEmbed(false); });
 
   /* ---------------- Shortcut Keyboard ---------------- */
   document.addEventListener('keydown', (event) => {

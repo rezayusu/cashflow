@@ -1,0 +1,55 @@
+{
+  "properties": [
+    {
+      "name": "cashflow.upload-dir",
+      "type": "java.lang.String",
+      "description": "Direktori penyimpanan file unggahan (logo, avatar, gambar QRIS).",
+      "defaultValue": "uploads"
+    },
+    {
+      "name": "cashflow.app.base-url",
+      "type": "java.lang.String",
+      "description": "URL dasar aplikasi untuk tautan verifikasi email dan reset password.",
+      "defaultValue": "http://localhost:8080"
+    },
+    {
+      "name": "cashflow.mail.from",
+      "type": "java.lang.String",
+      "description": "Alamat pengirim email SMTP.",
+      "defaultValue": "no-reply@cashflow.local"
+    },
+    {
+      "name": "cashflow.auth.remember-me-key",
+      "type": "java.lang.String",
+      "description": "Kunci rahasia untuk fitur remember-me Spring Security."
+    },
+    {
+      "name": "cashflow.auth.require-email-verification",
+      "type": "java.lang.Boolean",
+      "description": "Wajib verifikasi email sebelum akun dapat login.",
+      "defaultValue": true
+    },
+    {
+      "name": "cashflow.midtrans.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Mengaktifkan payment gateway Midtrans Snap secara global.",
+      "defaultValue": true
+    },
+    {
+      "name": "cashflow.midtrans.is-production",
+      "type": "java.lang.Boolean",
+      "description": "Mode Midtrans: false untuk Sandbox, true untuk Production.",
+      "defaultValue": false
+    },
+    {
+      "name": "cashflow.midtrans.server-key",
+      "type": "java.lang.String",
+      "description": "Server Key Midtrans dari Dashboard Midtrans."
+    },
+    {
+      "name": "cashflow.midtrans.client-key",
+      "type": "java.lang.String",
+      "description": "Client Key Midtrans dari Dashboard Midtrans."
+    }
+  ]
+}
